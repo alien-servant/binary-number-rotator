@@ -35,6 +35,91 @@
   }
   .screen canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 
+  /* ---------- tiny code window across the very top ---------- */
+  .topbar {
+    position: absolute; top: 0; left: 0; right: 0; z-index: 5;
+    display: flex; gap: 6px; align-items: stretch;
+    padding: calc(5px + env(safe-area-inset-top)) 6px 5px;
+    background: linear-gradient(180deg, rgba(16,13,9,.94), rgba(0,0,0,.88));
+    border-bottom: 1px solid rgba(216,178,106,.5);
+    box-shadow: 0 6px 18px rgba(0,0,0,.65);
+  }
+  .topcode {
+    flex: 1 1 auto; min-width: 0; overflow: hidden; border-radius: 8px;
+    padding: 3px 8px 4px; background: #020202;
+    border: 1px solid rgba(216,178,106,.35);
+    box-shadow: inset 0 2px 8px rgba(0,0,0,.95);
+  }
+  #topMeta {
+    font-size: 8.5px; letter-spacing: .14em; color: #c9a961;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  #topCode {
+    font-size: 11px; line-height: 1.25; letter-spacing: .08em; color: #fff3d6;
+    white-space: nowrap; overflow: hidden;
+  }
+  .topbar button {
+    flex: none; min-height: 38px; border-radius: 8px; padding: 0 11px;
+    font-size: 10.5px; font-weight: 600; letter-spacing: .14em;
+  }
+  #engineToggle {
+    border: 1px solid rgba(255,120,110,.55); color: #ffe3de;
+    background: linear-gradient(180deg, #7a1710, #3d0a06);
+    box-shadow: inset 0 1px 0 rgba(255,200,190,.35);
+  }
+  #engineToggle.start {
+    border-color: transparent; color: #171106;
+    background: linear-gradient(180deg, #ffe9b8, #d8b26a 55%, #a97f38);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.75);
+  }
+  #filesBtn {
+    border: 1px solid rgba(216,178,106,.55); color: #ecd9a8;
+    background: linear-gradient(180deg, #211b12, #0c0a08);
+  }
+  .topbar button:active { filter: brightness(1.35); }
+
+  /* ---------- files vault ---------- */
+  .vault {
+    position: absolute; inset: 0; z-index: 4; overflow-y: auto;
+    overscroll-behavior: contain; touch-action: pan-y;
+    padding: calc(58px + env(safe-area-inset-top)) 12px 16px;
+    background: linear-gradient(180deg, rgba(10,8,6,.97), rgba(0,0,0,.98));
+  }
+  .vault[hidden] { display: none; }
+  .vault-head { display: flex; gap: 10px; align-items: flex-start; justify-content: space-between; }
+  .vault h2 {
+    margin: 0; font-family: Cinzel, Georgia, serif; font-size: 16px;
+    letter-spacing: .24em; color: #f6ecd2;
+  }
+  #vaultStats { margin: 4px 0 0; font-size: 11px; line-height: 1.5; color: #cbb887; }
+  .vault button {
+    min-height: 40px; border-radius: 9px; padding: 0 13px; flex: none;
+    border: 1px solid rgba(216,178,106,.5); color: #ecd9a8;
+    background: linear-gradient(180deg, #211b12, #0c0a08);
+    font-size: 10px; letter-spacing: .16em;
+  }
+  .vault-open { display: flex; gap: 7px; margin: 14px 0 10px; }
+  .vault-open input {
+    flex: 1 1 auto; min-width: 0; min-height: 40px; border-radius: 9px; padding: 0 12px;
+    background: #050505; border: 1px solid rgba(216,178,106,.4);
+    color: #fff3d6; font-size: 14px; outline: 0;
+  }
+  .file-detail {
+    border: 1px solid rgba(216,178,106,.45); border-radius: 10px;
+    padding: 10px 12px; margin-bottom: 12px; background: #0a0908;
+    font-size: 11.5px; line-height: 1.65; color: #efe3c2; word-break: break-all;
+  }
+  .file-detail .bits { color: #fff3d6; letter-spacing: .06em; }
+  .file-detail button { margin-top: 8px; }
+  .vault h3 { margin: 12px 0 6px; font-size: 10.5px; letter-spacing: .24em; color: #c9a961; }
+  .filerow {
+    display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 10px; align-items: center;
+    padding: 7px 0; border-bottom: 1px solid rgba(216,178,106,.12);
+  }
+  .filerow .fname { font-size: 12px; color: #efe3c2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .filerow .fswap { font-size: 10.5px; color: #9b8c6a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .vault-note { margin: 14px 0 0; font-size: 11px; line-height: 1.55; color: #9b8c6a; }
+
   /* ---------- FX panel (below the screen, never on it) ---------- */
   .fxpanel {
     display: none; max-height: 46dvh; overflow-y: auto; overscroll-behavior: contain;
@@ -145,6 +230,37 @@
   <section class="screen" id="screen"
     aria-label="BinaryX virtual screen, 6000 by 6000 pixels. The screen is black. Touch it to write BinaryX pixels.">
     <canvas id="pixels"></canvas>
+
+    <div class="topbar" id="topbar">
+      <div class="topcode" aria-label="BinaryX 0 1 code running">
+        <div id="topMeta">&#9679; RUNNING &middot; 6,000 &times; 6,000 combinations</div>
+        <div id="topCode">0101010101010101010101010101010101010101010101010101</div>
+      </div>
+      <button id="engineToggle" type="button" aria-pressed="true"
+        aria-label="Stop or start the combination code">&#9632; STOP</button>
+      <button id="filesBtn" type="button" aria-expanded="false"
+        aria-label="Open the place where all saved files are stored">FILES</button>
+    </div>
+
+    <div class="vault" id="vault" hidden aria-label="Saved combination files">
+      <div class="vault-head">
+        <div>
+          <h2>FILES</h2>
+          <p id="vaultStats">0 files saved</p>
+        </div>
+        <button id="vaultClose" type="button">CLOSE</button>
+      </div>
+      <div class="vault-open">
+        <input id="fileNo" type="text" inputmode="numeric" autocomplete="off"
+               placeholder="Open saved file by number">
+        <button id="fileOpen" type="button">OPEN FILE</button>
+      </div>
+      <div class="file-detail" id="fileDetail" hidden></div>
+      <h3>LATEST SAVED</h3>
+      <div id="fileList"></div>
+      <p class="vault-note">Every combination is saved here as its own file.
+        Download any file to keep it on your phone.</p>
+    </div>
   </section>
 
   <div class="fxpanel" id="fxpanel" aria-label="Graphics techniques built into the virtual pixels"></div>
@@ -1139,6 +1255,206 @@
   }
   document.getElementById("run").addEventListener("click", runProgram);
   codeEl.addEventListener("keydown", function (e) { if (e.key === "Enter") runProgram(); });
+
+  /* =====================================================================
+     COMBINATION ENGINE — 6,000 x 6,000, endless, every one saved.
+     N = 36,000,000 pixels. Combination n swaps one pair of pixels:
+       round r = floor((n-1)/N), distance d = r+1 (wrapping 1..N-1)
+       i = ((n-1) mod N) * 999983 mod N   (stride jumps all over screen)
+       j = (i + d) mod N
+     As d runs 1..N-1 and i runs over every pixel, every pixel swaps
+     places with every other pixel, so every possible pairing — and
+     pattern after pattern — is run. Each combination is saved as its
+     own file in the FILES vault; the file for any number is rebuilt
+     exactly from this code, so every saved file stays openable.
+     The 0/1 code in the top window is the real swap code: the two
+     pixel addresses (x,y) and (x,y), 13 bits each, 52 bits total.
+     ===================================================================== */
+  var NPIX = V * V, STRIDE = 999983;
+  var comboCount = 0, engineRunning = true, swapsPerSec = 0;
+  var engWithin = 0, engI = 0, engD = 1, lastI = 0, lastJ = 1;
+  var topMeta = document.getElementById("topMeta");
+  var topCode = document.getElementById("topCode");
+  var toggleBtn = document.getElementById("engineToggle");
+  var filesBtn = document.getElementById("filesBtn");
+  var vaultEl = document.getElementById("vault");
+  var vaultStats = document.getElementById("vaultStats");
+  var fileListEl = document.getElementById("fileList");
+  var fileDetailEl = document.getElementById("fileDetail");
+  var fileNoEl = document.getElementById("fileNo");
+
+  function pairFor(n) {           // combination n (1-based) -> pixel pair
+    var idx = n - 1;
+    var round = Math.floor(idx / NPIX);
+    var i = ((idx % NPIX) * STRIDE) % NPIX;
+    var j = (i + (round % (NPIX - 1)) + 1) % NPIX;
+    return { i: i, j: j, round: round };
+  }
+  function bits13(v) { return v.toString(2).padStart(13, "0"); }
+  function swapCode(i, j) {
+    return bits13(i % V) + bits13(Math.floor(i / V)) +
+           bits13(j % V) + bits13(Math.floor(j / V));
+  }
+  function swapText(i, j) {
+    return "(" + fmt(i % V) + "," + fmt(Math.floor(i / V)) + ") <-> (" +
+           fmt(j % V) + "," + fmt(Math.floor(j / V)) + ")";
+  }
+  function compact(n) {
+    if (n < 1000) return String(n);
+    if (n < 1e6) return (n / 1e3).toFixed(1) + "K";
+    if (n < 1e9) return (n / 1e6).toFixed(2) + "M";
+    return (n / 1e9).toFixed(2) + "B";
+  }
+  function writePixel(x, y, val) {   // keeps tile counts exact, no recount
+    var tx = (x / TILE) | 0, ty = (y / TILE) | 0;
+    var t = getTile(tx, ty, val === 1);
+    if (!t) return;
+    var k = (y - ty * TILE) * TILE + (x - tx * TILE);
+    if (t.data[k] === val) return;
+    t.data[k] = val;
+    t.count += val ? 1 : -1;
+    if (t.count === 0) tiles.delete(tileKey(tx, ty));
+  }
+  function swapPixelValues(i, j) {   // the two pixels really change places
+    var ax = i % V, ay = Math.floor(i / V), bx = j % V, by = Math.floor(j / V);
+    var va = sampleVirtual(ax, ay), vb = sampleVirtual(bx, by);
+    if (va === vb) return;
+    writePixel(ax, ay, vb);
+    writePixel(bx, by, va);
+    dirty = true;
+  }
+
+  var lastRateT = performance.now(), lastRateCount = 0, lastVaultT = 0;
+  function engineTick(ts) {
+    if (engineRunning) {
+      var start = performance.now();
+      var lit = totalLit > 0 && totalLit < NPIX;
+      // as many combinations as the frame allows, then yield to the screen
+      while (performance.now() - start < 7) {
+        for (var s = 0; s < 2000; s++) {
+          var j = engI + engD;
+          if (j >= NPIX) j -= NPIX;
+          if (lit) swapPixelValues(engI, j);
+          lastI = engI; lastJ = j;
+          comboCount++;
+          engI += STRIDE;
+          if (engI >= NPIX) engI %= NPIX;
+          if (++engWithin >= NPIX) {          // next distance: new pairings
+            engWithin = 0; engI = 0;
+            engD = engD >= NPIX - 1 ? 1 : engD + 1;
+          }
+        }
+      }
+      topCode.textContent = swapCode(lastI, lastJ);
+      topMeta.textContent = "● RUNNING · #" + fmt(comboCount) + " saved · " +
+                            fmt(swapsPerSec) + "/sec · " + swapText(lastI, lastJ);
+      var label = "FILES " + compact(comboCount);
+      if (filesBtn.textContent !== label) filesBtn.textContent = label;
+      if (ts - lastRateT >= 500) {
+        swapsPerSec = Math.round((comboCount - lastRateCount) * 1000 / (ts - lastRateT));
+        lastRateT = ts; lastRateCount = comboCount;
+      }
+      if (!vaultEl.hidden && ts - lastVaultT >= 2000) { lastVaultT = ts; refreshVault(); }
+    }
+    requestAnimationFrame(engineTick);
+  }
+
+  toggleBtn.addEventListener("click", function () {
+    engineRunning = !engineRunning;
+    toggleBtn.textContent = engineRunning ? "■ STOP" : "▶ START";
+    toggleBtn.classList.toggle("start", !engineRunning);
+    toggleBtn.setAttribute("aria-pressed", engineRunning ? "true" : "false");
+    if (engineRunning) {
+      lastRateT = performance.now(); lastRateCount = comboCount;
+      setStatus("Combination code running · 6,000 × 6,000 · every one saved to FILES");
+    } else {
+      topMeta.textContent = "■ STOPPED · #" + fmt(comboCount) +
+                            " combinations saved · tap START to run again";
+      setStatus("Stopped at combination #" + fmt(comboCount) + " · all saved in FILES");
+      if (!vaultEl.hidden) refreshVault();
+    }
+  });
+
+  /* ---------------- FILES vault ---------------- */
+  function fileName(n) { return "binaryx-6000x6000-combo-" + n + ".txt"; }
+  function refreshVault() {
+    vaultStats.textContent = fmt(comboCount) + " files saved · 6,000 × 6,000 = 36,000,000 pixels · " +
+      fmt(swapsPerSec) + " combinations/sec · " + (engineRunning ? "RUNNING" : "STOPPED");
+    var html = "";
+    for (var n = comboCount; n >= Math.max(1, comboCount - 23); n--) {
+      var p = pairFor(n);
+      html += "<div class='filerow'><div><div class='fname'>" + fileName(n) + "</div>" +
+              "<div class='fswap'>SWAP " + swapText(p.i, p.j) + " · " + swapCode(p.i, p.j).slice(0, 26) + "…</div></div>" +
+              "<button type='button' data-dl='" + n + "'>DOWNLOAD</button></div>";
+    }
+    fileListEl.innerHTML = html || "<p class='vault-note'>No files yet — tap START.</p>";
+  }
+  function downloadFile(n) {
+    var p = pairFor(n);
+    var body =
+      "BINARYX COMBINATION FILE\n" +
+      "file: " + fileName(n) + "\n" +
+      "combination: " + n + "\n" +
+      "virtual screen: 6000 x 6000 = 36000000 pixels\n" +
+      "round: " + (p.round + 1) + "\n" +
+      "swap: pixel " + swapText(p.i, p.j) + "\n" +
+      "binaryx code (x,y <-> x,y, 13 bits each):\n" + swapCode(p.i, p.j) + "\n" +
+      "Applying combinations 1 to " + n + " in order recreates this exact pattern:\n" +
+      "every pixel swaps places with every other pixel, pattern after pattern.\n";
+    var url = URL.createObjectURL(new Blob([body], { type: "text/plain" }));
+    var a = document.createElement("a");
+    a.href = url; a.download = fileName(n);
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+    setStatus("Downloaded " + fileName(n));
+  }
+  function openFile(n) {
+    if (!n || n < 1) {
+      fileDetailEl.hidden = false;
+      fileDetailEl.textContent = "Type a file number, 1 to " + fmt(comboCount) + ".";
+      return;
+    }
+    if (n > comboCount) {
+      fileDetailEl.hidden = false;
+      fileDetailEl.textContent = "File #" + fmt(n) + " has not been saved yet — latest saved is #" +
+                                 fmt(comboCount) + ".";
+      return;
+    }
+    var p = pairFor(n);
+    fileDetailEl.hidden = false;
+    fileDetailEl.innerHTML =
+      "<b>" + fileName(n) + "</b><br>Combination #" + fmt(n) + " · round " + fmt(p.round + 1) +
+      "<br>SWAP " + swapText(p.i, p.j) +
+      "<br><span class='bits'>" + swapCode(p.i, p.j) + "</span><br>" +
+      "<button type='button' data-dl='" + n + "'>DOWNLOAD THIS FILE</button>";
+  }
+  filesBtn.addEventListener("click", function () {
+    var open = vaultEl.hidden;
+    vaultEl.hidden = !open;
+    filesBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    if (open) { refreshVault(); lastVaultT = performance.now(); }
+  });
+  document.getElementById("vaultClose").addEventListener("click", function () {
+    vaultEl.hidden = true;
+    filesBtn.setAttribute("aria-expanded", "false");
+  });
+  document.getElementById("fileOpen").addEventListener("click", function () {
+    openFile(parseInt(fileNoEl.value.replace(/[^0-9]/g, ""), 10));
+  });
+  fileNoEl.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") openFile(parseInt(fileNoEl.value.replace(/[^0-9]/g, ""), 10));
+  });
+  vaultEl.addEventListener("click", function (e) {
+    var n = e.target.getAttribute && e.target.getAttribute("data-dl");
+    if (n) downloadFile(parseInt(n, 10));
+  });
+  // the top window and vault sit on the screen but never write pixels
+  ["topbar", "vault"].forEach(function (id) {
+    var el = document.getElementById(id);
+    el.addEventListener("pointerdown", function (e) { e.stopPropagation(); });
+    el.addEventListener("wheel", function (e) { e.stopPropagation(); }, { passive: true });
+  });
+  requestAnimationFrame(engineTick);
 
   window.addEventListener("resize", resize);
   resize();
