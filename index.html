@@ -26,7 +26,7 @@
   .pair-head h2{margin:0;font-size:22px;font-weight:900;letter-spacing:.02em}
   .remove{min-height:40px;padding:6px 14px;border-radius:999px;font-size:14px;font-weight:800;
     color:var(--muted);background:transparent;border:1px solid var(--line)}
-  .flips{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+  .flips{display:grid;grid-template-columns:repeat(8,1fr);gap:8px}
   @media(max-width:640px){.flips{grid-template-columns:repeat(4,1fr)}}
   .flip{min-height:68px;border-radius:12px;padding:8px 2px;color:#fff;
     border:1px solid rgba(255,214,180,.45);background:#2c0b05}
@@ -83,13 +83,13 @@
 <script>
 (function(){
   "use strict";
-  /* The 7 flips of every pair. */
-  var FLIPS = ["0110","1111","0000","0110","1110","1101","1010"];
+  /* The 8 flips of every pair, numbered 0 to 7. */
+  var FLIPS = ["1001","0110","1111","0000","0110","1110","1101","1010"];
   var MAX_PAIRS = 5;
 
-  /* picks[pair] = chosen flip number, 1 to 7. Starts with pair 1 only;
+  /* picks[pair] = chosen flip number, 0 to 7. Starts with pair 1 only;
      COMBINE adds pair 2, then pair 3, and so on. */
-  var picks = [1];
+  var picks = [0];
 
   var pairsEl = document.getElementById("pairs");
   var combineBtn = document.getElementById("combineBtn");
@@ -105,11 +105,11 @@
         html += '<button class="remove" type="button" data-remove="' + p + '">✕ Remove</button>';
       }
       html += '</div><div class="flips">';
-      for (var f = 0; f < 7; f++){
-        var on = picks[p] === f+1;
+      for (var f = 0; f < 8; f++){
+        var on = picks[p] === f;
         html += '<button class="flip' + (on ? ' on' : '') + '" type="button" aria-pressed="' + on +
-          '" data-pair="' + p + '" data-flip="' + (f+1) + '">' +
-          '<span class="n">' + (f+1) + '</span><span class="p">' + FLIPS[f] + '</span></button>';
+          '" data-pair="' + p + '" data-flip="' + f + '">' +
+          '<span class="n">' + f + '</span><span class="p">' + FLIPS[f] + '</span></button>';
       }
       html += '</div></section>';
     }
@@ -125,23 +125,23 @@
 
   function renderCombined(){
     var digits = "";
-    for (var p = 0; p < picks.length; p++) digits += FLIPS[picks[p]-1];
+    for (var p = 0; p < picks.length; p++) digits += FLIPS[picks[p]];
     digitsEl.textContent = digits;
   }
 
-  /* Every possible combination, in order: pair 1's 7 flips with pair 2's
-     7 flips, and so on for every pair added. One combination per line,
+  /* Every possible combination, in order: pair 1's 8 flips with pair 2's
+     8 flips, and so on for every pair added. One combination per line,
      nothing extra. Tap a line to pick it. */
   function allCombinations(){
     var out = [], combo = [];
     function walk(pair){
       if (pair === picks.length){
         var digits = "";
-        for (var i = 0; i < combo.length; i++) digits += FLIPS[combo[i]-1];
+        for (var i = 0; i < combo.length; i++) digits += FLIPS[combo[i]];
         out.push({ combo: combo.slice(), digits: digits });
         return;
       }
-      for (var f = 1; f <= 7; f++){ combo[pair] = f; walk(pair + 1); }
+      for (var f = 0; f <= 7; f++){ combo[pair] = f; walk(pair + 1); }
     }
     walk(0);
     return out;
@@ -191,7 +191,7 @@
   });
 
   combineBtn.addEventListener("click", function(){
-    if (picks.length < MAX_PAIRS){ picks.push(1); render(); }
+    if (picks.length < MAX_PAIRS){ picks.push(0); render(); }
   });
 
   listEl.addEventListener("click", function(e){
