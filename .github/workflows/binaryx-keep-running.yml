@@ -10,9 +10,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Advance BinaryX combination
+      - name: Advance BinaryX combination every 39 seconds
         run: |
-          python3 - <<'PY'
+          for i in 1 2 3 4 5 6 7; do
+            python3 - <<'PY'
           import json, datetime
           try:
               st = json.load(open('state.json'))
@@ -27,10 +28,10 @@ jobs:
           open('state.json', 'w').write(json.dumps(st))
           print('advanced to count', count)
           PY
-      - name: Commit state
-        run: |
-          git config user.name "binaryx-bot"
-          git config user.email "binaryx-bot@users.noreply.github.com"
-          git add state.json
-          git commit -m "BinaryX advance: keep combinations running" || echo "nothing to commit"
-          git push
+            git config user.name "binaryx-bot"
+            git config user.email "binaryx-bot@users.noreply.github.com"
+            git add state.json
+            git commit -m "BinaryX advance: keep combinations running" || echo "nothing to commit"
+            git push
+            sleep 39
+          done
