@@ -8,1728 +8,201 @@
 <title>Binary Number Rotator</title>
 <style>
   :root{
-    --bg:#0d0100; --panel:#1c0503; --panel2:#2a0a05; --ink:#fff7f2; --muted:#e8bda9;
-    --red:#ff2413; --red-deep:#c40d00; --amber:#ffd76e; --line:#7c2113;
+    --bg:#120100; --panel:#210603; --ink:#fff7f2; --muted:#e8bda9;
+    --red:#ff2413; --gold:#ffd700; --line:#7c2113;
     --mono:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
-    --sans:"Avenir Next",Avenir,system-ui,-apple-system,"Segoe UI",sans-serif;
+    --sans:system-ui,-apple-system,"Segoe UI",sans-serif;
   }
   *{box-sizing:border-box}
   html,body{margin:0;padding:0}
-  body{
-    background:
-      radial-gradient(1000px 520px at 50% -140px,rgba(255,64,32,.34),transparent 62%),
-      radial-gradient(700px 420px at 90% 8%,rgba(255,170,60,.16),transparent 60%),
-      linear-gradient(180deg,#1a0300,var(--bg) 55%);
-    background-attachment:fixed;
-    color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;
-  }
-  button,input{font-family:inherit}
-  button{cursor:pointer}
-  .wrap{max-width:1120px;margin:0 auto;padding:18px 14px 44px}
-  h1{margin:2px 0 6px;font-size:clamp(27px,5vw,42px);letter-spacing:-.02em;line-height:1.02;
-     text-shadow:0 0 22px rgba(255,80,45,.5),0 10px 26px rgba(0,0,0,.6)}
-  .sub{margin:0 0 16px;color:var(--muted);font-size:15.5px;line-height:1.55;max-width:74ch}
-  .sub b{color:#fff}
+  body{background:linear-gradient(180deg,#1d0300,var(--bg) 320px);color:var(--ink);
+    font-family:var(--sans);-webkit-font-smoothing:antialiased}
+  button{font-family:inherit;cursor:pointer}
+  .wrap{max-width:860px;margin:0 auto;padding:16px 14px 40px}
 
-  .top{display:grid;grid-template-columns:minmax(300px,460px) 1fr;gap:16px;align-items:start}
-  @media(max-width:820px){.top{grid-template-columns:1fr}}
-  .card{
-    position:relative;border:1px solid #a33a1c;border-radius:20px;padding:18px;
-    background:radial-gradient(640px 280px at 50% -90px,rgba(255,90,40,.34),transparent 64%),
-               linear-gradient(168deg,#38100a,#170301 58%,#0d0100);
-    box-shadow:inset 0 1px 0 rgba(255,226,180,.5),inset 0 -26px 44px rgba(0,0,0,.6),
-               0 28px 56px rgba(0,0,0,.55),0 0 44px rgba(255,70,30,.28);
-  }
-  .screw{position:absolute;width:14px;height:14px;border-radius:50%;z-index:2;
-    background:radial-gradient(circle at 35% 30%,#f4f4f4,#a8a8ae 42%,#5a5a61 78%,#2b2b30);
-    box-shadow:inset 0 -2px 3px rgba(0,0,0,.7),0 3px 6px rgba(0,0,0,.65),0 0 10px rgba(255,120,70,.3)}
-  .screw::after{content:"";position:absolute;left:1px;right:1px;top:50%;height:2px;margin-top:-1px;
-    background:#232327;border-radius:2px;transform:rotate(38deg)}
-  .screw.tl{top:8px;left:8px}.screw.tr{top:8px;right:8px}
-  .screw.bl{bottom:8px;left:8px}.screw.br{bottom:8px;right:8px}
+  .pair{background:var(--panel);border:1px solid var(--line);border-radius:16px;
+    padding:14px;margin-bottom:12px}
+  .pair-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+  .pair-head h2{margin:0;font-size:22px;font-weight:900;letter-spacing:.02em}
+  .remove{min-height:40px;padding:6px 14px;border-radius:999px;font-size:14px;font-weight:800;
+    color:var(--muted);background:transparent;border:1px solid var(--line)}
+  .flips{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+  @media(max-width:640px){.flips{grid-template-columns:repeat(4,1fr)}}
+  .flip{min-height:68px;border-radius:12px;padding:8px 2px;color:#fff;
+    border:1px solid rgba(255,214,180,.45);background:#2c0b05}
+  .flip .n{display:block;font-size:19px;font-weight:1000;line-height:1.1}
+  .flip .p{display:block;margin-top:4px;font-family:var(--mono);font-size:15px;font-weight:800;letter-spacing:.08em}
+  .flip.on{color:#3d2400;background:linear-gradient(180deg,#fff8c9,var(--gold) 55%,#d99a00);
+    border-color:#fff3b0;box-shadow:0 0 20px rgba(255,215,0,.75)}
 
-  /* ---------- Calculator ---------- */
-  .calc-label{font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#ffb4a6;margin:2px 0 8px}
-  .calc-display{
-    border-radius:14px;padding:14px 16px;border:1px solid #7c2113;
-    background:linear-gradient(165deg,#431209,#1c0401 60%,#310b06);
-    box-shadow:inset 0 12px 26px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,190,150,.4),0 0 26px rgba(255,36,19,.25);
-  }
-  .calc-expr{font-family:var(--mono);font-size:14px;color:#ffb4a6;min-height:20px;word-break:break-all}
-  .calc-row{display:flex;align-items:baseline;gap:10px}
-  .calc-eq{font-family:var(--mono);font-size:34px;font-weight:900;color:var(--amber);
-    text-shadow:0 0 8px #fff,0 0 22px rgba(255,200,90,.95),0 0 44px rgba(255,70,30,.9)}
-  #bitsInput{
-    flex:1;min-width:0;background:transparent;border:0;outline:none;color:#fff;
-    font-family:var(--mono);font-size:44px;font-weight:900;letter-spacing:.04em;padding:2px 0;
-    text-shadow:0 0 6px #fff,0 0 20px rgba(255,220,150,.95),0 0 42px rgba(255,80,35,.9);
-  }
-  .calc-unit{font-family:var(--mono);font-size:14px;color:#ffb4a6;white-space:nowrap}
-  .keys{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:14px}
-  .key{
-    min-height:56px;border-radius:13px;font-family:var(--mono);font-size:22px;font-weight:800;color:#fff;
-    border:1px solid rgba(255,214,180,.5);
-    background:linear-gradient(180deg,#5a2015,#2c0b05 55%,#180301);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -9px 16px rgba(0,0,0,.55),0 10px 20px rgba(0,0,0,.45);
-    transition:transform .07s,filter .12s;
-  }
-  .key:hover{filter:brightness(1.25)}
-  .key:active{transform:translateY(2px)}
-  .key.util{color:var(--amber);font-size:18px}
-  .key.equals{
-    background:linear-gradient(180deg,#ff8a70,var(--red) 48%,#8f0a00);font-size:28px;
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 -10px 18px rgba(90,0,0,.5),
-               0 12px 26px rgba(160,16,0,.45),0 0 30px rgba(255,60,30,.55);
-  }
-  .run-btn{
-    width:100%;min-height:78px;margin-top:12px;border-radius:15px;border:2px solid #fff3b0;
-    font-size:30px;font-weight:1000;letter-spacing:.04em;color:#3d2400;
-    background:linear-gradient(180deg,#fff8c9,#ffd700 46%,#d99a00 78%,#a86e00);
-    box-shadow:inset 0 2px 0 #fff,inset 0 -10px 18px rgba(120,70,0,.45),
-               0 0 38px rgba(255,215,0,.9),0 0 76px rgba(255,150,30,.55),0 16px 32px rgba(0,0,0,.5);
-    transition:transform .07s,filter .12s;
-  }
-  .run-btn:hover{filter:brightness(1.07)}
-  .run-btn:active{transform:translateY(2px)}
+  .combine{width:100%;min-height:72px;border-radius:15px;border:2px solid #ffb4a6;
+    font-size:clamp(22px,5.5vw,30px);font-weight:1000;letter-spacing:.04em;color:#fff;
+    background:linear-gradient(180deg,#ff6a52,var(--red) 48%,#8f0a00);
+    box-shadow:0 0 32px rgba(255,36,19,.65)}
+  .combine:active{transform:translateY(2px)}
+  .combine:disabled{opacity:.45;box-shadow:none;cursor:default}
 
-  /* ---------- The two big buttons ---------- */
-  .big-actions{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:0 0 16px}
-  @media(max-width:620px){.big-actions{grid-template-columns:1fr}}
-  .big-btn{min-height:112px;border-radius:20px;padding:16px 20px;text-align:center;
-    transition:transform .07s,filter .12s}
-  .big-btn:hover{filter:brightness(1.08)}
-  .big-btn:active{transform:translateY(3px)}
-  .big-btn .big-title{display:block;font-size:clamp(34px,6.5vw,48px);font-weight:1000;
-    letter-spacing:.03em;line-height:1.05}
-  .big-btn .big-sub{display:block;margin-top:7px;font-size:14.5px;font-weight:800;line-height:1.4}
-  .big-gold{color:#3d2400;border:3px solid #fff3b0;
-    background:linear-gradient(180deg,#fff8c9,#ffd700 44%,#e0a400 76%,#a86e00);
-    box-shadow:inset 0 2px 0 #fff,inset 0 -14px 24px rgba(120,70,0,.5),
-               0 0 44px rgba(255,215,0,.95),0 0 90px rgba(255,150,30,.55),0 20px 40px rgba(0,0,0,.55)}
-  .big-gold .big-title{text-shadow:0 1px 0 #fff8c9,0 3px 10px rgba(120,70,0,.45)}
-  .big-red{color:#fff;border:3px solid #ffb4a6;
-    background:linear-gradient(180deg,#ff8a70,#ff1600 46%,#c40d00 76%,#7d0600);
-    box-shadow:inset 0 2px 0 rgba(255,255,255,.75),inset 0 -14px 24px rgba(90,0,0,.55),
-               0 0 44px rgba(255,36,19,.95),0 0 90px rgba(255,80,30,.5),0 20px 40px rgba(0,0,0,.55)}
-  .big-red .big-title{text-shadow:0 0 10px rgba(255,255,255,.75),0 3px 12px rgba(90,0,0,.7)}
-  .presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-  .preset{
-    min-height:42px;padding:8px 15px;border-radius:999px;font-family:var(--mono);font-size:14px;font-weight:800;
-    color:#ffe9d6;border:1px solid rgba(255,217,168,.55);
-    background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(60,8,0,.62) 55%,rgba(24,2,0,.85));
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 9px 20px rgba(0,0,0,.42);
-  }
-  .preset.on{background:linear-gradient(180deg,#ff8a70,var(--red) 52%,#8f0a00);color:#fff;border-color:#ffe3bb;
-    box-shadow:0 0 22px rgba(255,80,50,.9),0 10px 22px rgba(0,0,0,.45)}
-  .error{display:none;margin:12px 0 0;color:#ffb4a6;font-weight:800;font-size:14px}
-  .error.show{display:block}
-  .calc-note{margin:12px 0 0;font-size:13.5px;line-height:1.55;color:var(--muted)}
-  .calc-note b{color:#fff}
+  .combined{margin-top:12px;background:var(--panel);border:2px solid var(--gold);
+    border-radius:16px;padding:14px;text-align:center}
+  .combined .digits{font-family:var(--mono);font-weight:900;
+    font-size:clamp(30px,8vw,48px);letter-spacing:.18em;line-height:1.2;word-break:break-all}
 
-  /* ---------- Bulb (animation kept) ---------- */
-  .bulb-card{text-align:center;overflow:hidden}
-  .sun-wrap{position:relative;width:min(300px,78vw);aspect-ratio:1;margin:2px auto 0}
-  .rays{position:absolute;inset:-22%;border-radius:50%;z-index:0;
-    background:repeating-conic-gradient(from 0deg,rgba(255,220,130,.34) 0deg 5deg,transparent 5deg 13deg);
-    -webkit-mask-image:radial-gradient(circle,#000 0 52%,transparent 72%);
-    mask-image:radial-gradient(circle,#000 0 52%,transparent 72%);
-    animation:rayspin 26s linear infinite;filter:drop-shadow(0 0 22px rgba(255,170,70,.55))}
-  @keyframes rayspin{to{transform:rotate(360deg)}}
-  .ring{position:absolute;left:1%;right:1%;top:35%;height:33%;z-index:1;border-radius:50%;
-    border:3px solid rgba(255,225,160,.75);
-    box-shadow:0 0 30px rgba(255,180,80,.85),inset 0 0 30px rgba(255,150,60,.55);
-    animation:resonate 2.2s ease-out infinite}
-  .ring.r2{z-index:3;animation-delay:.73s}
-  .ring.r3{animation-delay:1.46s}
-  @keyframes resonate{0%{transform:rotateX(63deg) scale(.72);opacity:.95}
-                      100%{transform:rotateX(63deg) scale(1.16);opacity:0}}
-  .bulb-shadow{position:absolute;left:50%;bottom:0;width:62%;height:9%;z-index:1;transform:translateX(-50%);
-    background:radial-gradient(ellipse at center,rgba(0,0,0,.72),rgba(120,10,0,.42) 42%,transparent 72%);filter:blur(7px)}
-  .bulb3d{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;
-    animation:breathe 1.6s ease-in-out infinite;transform-origin:50% 72%}
-  @keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.018)}}
-  .bulb-glass{position:relative;flex:none;width:64%;height:67%;margin-top:2%;overflow:hidden;
-    border-radius:50% 50% 47% 47%/60% 60% 40% 40%;border:2px solid rgba(255,244,214,.85);
-    background:radial-gradient(circle at 34% 24%,rgba(255,255,255,.98),rgba(255,252,230,.92) 12%,rgba(255,238,160,.72) 30%,rgba(255,190,70,.38) 52%,rgba(255,90,30,.30) 74%,rgba(150,18,0,.46)),
-               radial-gradient(circle at 50% 56%,#fff,#fff8d8 32%,#ffd76e 54%,#ff7a26 78%,#8f0a00);
-    box-shadow:0 0 120px 26px rgba(255,215,120,.95),0 0 96px 38px rgba(255,110,40,.58),
-               0 0 190px 78px rgba(255,50,20,.40),0 34px 54px rgba(0,0,0,.55),
-               inset 0 -26px 42px rgba(140,24,0,.55),inset 0 22px 34px rgba(255,255,255,.75),
-               inset -22px 0 38px rgba(160,30,0,.38),inset 18px 0 30px rgba(255,255,255,.42);
-    transition:filter .15s}
-  .bulb-card.flash .bulb-glass{filter:brightness(1.4)}
-  .bulb-glass::before{content:"";position:absolute;left:7%;top:5%;width:30%;height:58%;z-index:3;
-    border-radius:50%;transform:rotate(18deg);filter:blur(3px);opacity:.9;
-    background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,.28) 55%,transparent)}
-  .bulb-inner-glow{position:absolute;left:50%;top:54%;width:86%;height:70%;z-index:1;transform:translate(-50%,-50%);
-    border-radius:50%;filter:blur(2px);
-    background:radial-gradient(circle,#fff,rgba(255,248,205,.96) 26%,rgba(255,214,110,.72) 52%,rgba(255,120,40,.28) 74%,transparent)}
-  .bulb-filament{position:absolute;left:50%;bottom:7%;width:74%;height:58%;z-index:2;transform:translateX(-50%);overflow:visible;
-    filter:drop-shadow(0 0 5px #fff) drop-shadow(0 0 13px rgba(255,220,130,.98))
-           drop-shadow(0 0 27px rgba(255,130,40,.95)) drop-shadow(0 0 46px rgba(255,50,20,.85))}
-  .bulb-filament .wire{fill:none;stroke:rgba(92,38,8,.72);stroke-width:3;stroke-linecap:round}
-  .bulb-filament .stem{stroke:rgba(120,52,12,.55);stroke-width:5}
-  .bulb-filament .filament-wire{fill:none;stroke:#ff9a2e;stroke-width:8.5;stroke-linejoin:round;stroke-linecap:round;opacity:.85}
-  .bulb-filament .filament-core{fill:none;stroke:#fffef4;stroke-width:4.2;stroke-linejoin:round;stroke-linecap:round}
-  .bulb-highlight{position:absolute;left:16%;top:9%;width:17%;height:30%;z-index:4;border-radius:50%;
-    transform:rotate(22deg);filter:blur(2px);
-    background:radial-gradient(ellipse at center,rgba(255,255,255,.98),rgba(255,255,255,.22) 62%,transparent 78%)}
-  .bulb-neck{flex:none;width:27%;height:7.5%;margin-top:-3.2%;z-index:1;
-    clip-path:polygon(6% 0,94% 0,82% 100%,18% 100%);
-    background:linear-gradient(90deg,#5c1503,#c94a18 22%,#ffd9a0 46%,#ff8a3c 62%,#6d1a04)}
-  .bulb-base{position:relative;flex:none;width:31%;height:13.5%;margin-top:-.5%;z-index:1;overflow:hidden;
-    border-radius:9% 9% 13% 13%/12% 12% 22% 22%;border:1px solid rgba(230,230,238,.55);
-    background:repeating-linear-gradient(174deg,rgba(255,255,255,.5) 0 3px,rgba(40,40,46,.55) 3px 6px,rgba(150,150,160,.35) 6px 10px),
-               linear-gradient(90deg,#26262c,#6d6d76 18%,#e8e8ee 42%,#9a9aa4 60%,#3a3a42 84%,#17171c);
-    box-shadow:0 16px 30px rgba(0,0,0,.62),0 0 34px rgba(255,140,60,.42),
-               inset 0 3px 5px rgba(255,255,255,.75),inset 0 -12px 18px rgba(0,0,0,.62)}
-  .bulb-base i{display:block;height:25%;border-bottom:2px solid rgba(18,18,22,.62);
-    box-shadow:0 2px 3px rgba(255,255,255,.34),inset 0 -4px 6px rgba(0,0,0,.4)}
-  .bulb-tip{flex:none;width:13%;height:3.6%;margin-top:.4%;border-radius:0 0 50% 50%/0 0 100% 100%;
-    background:linear-gradient(90deg,#101014,#55555e 42%,#c9c9d2 55%,#232329);
-    box-shadow:0 8px 16px rgba(0,0,0,.6),inset 0 -3px 5px rgba(0,0,0,.7)}
-  .bulb-status{position:relative;z-index:4;margin:8px 0 0;font-family:var(--mono);font-size:14px;color:#ffe9d6;line-height:1.6}
-  .bulb-status b{color:#fff}
-
-  /* ---------- Instant results ---------- */
-  .results{margin-top:16px}
-  .results h2,.library h2{margin:0;font-size:clamp(21px,4vw,30px);font-weight:900;letter-spacing:-.01em;
-    text-shadow:0 0 8px rgba(255,255,255,.7),0 0 26px rgba(255,120,50,.8)}
-  .stats{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
-  .stat{flex:1 1 150px;min-width:140px;border-radius:14px;padding:10px 14px;
-    background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.04) 46%,rgba(0,0,0,.3));
-    border:1px solid rgba(255,196,150,.3);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.34),inset 0 -12px 20px rgba(0,0,0,.34),0 14px 28px rgba(0,0,0,.38)}
-  .stat .k{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#ffd9b8}
-  .stat .v{font-family:var(--mono);font-weight:800;font-size:20px;line-height:1.35;color:#fff;
-    word-break:break-all;overflow-wrap:anywhere;text-shadow:0 0 10px rgba(255,210,130,.9),0 0 26px rgba(255,80,35,.8)}
-  .stat.wide{flex-basis:100%}
-  .stat .v.total{font-size:15px}
-
-  .digit-block{margin-top:14px;border-radius:14px;padding:16px 18px;position:relative;overflow:hidden;
-    border:1px solid #7c2113;
-    background:radial-gradient(560px 220px at 50% -70px,rgba(255,110,60,.34),transparent 64%),
-               linear-gradient(165deg,#52180c,#260703 52%,#3a0e07);
-    box-shadow:inset 0 1px 0 rgba(255,190,150,.4),inset 0 14px 30px rgba(0,0,0,.5),
-               inset 0 -18px 34px rgba(0,0,0,.62),0 22px 44px rgba(0,0,0,.5),0 0 30px rgba(255,36,19,.24)}
-  .digit-block::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;
-    background:linear-gradient(100deg,transparent 30%,rgba(255,240,200,.5) 50%,transparent 70%);
-    transform:translateX(-110%)}
-  .digit-block.sweep::after{animation:sweep .9s ease-out}
-  @keyframes sweep{0%{opacity:1;transform:translateX(-110%)}100%{opacity:0;transform:translateX(110%)}}
-  .digit-head{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;justify-content:space-between;margin-bottom:9px}
-  .digit-head .name{font-weight:900;font-size:16px}
-  .digit-head .rule{font-family:var(--mono);font-size:13px;color:#ffd9b8}
-  .digit-head .count{font-family:var(--mono);font-size:12.5px;color:#ffb4a6}
-  .digits{font-family:var(--mono);font-weight:800;font-size:clamp(12px,1.9vw,16px);line-height:1.75;
-    letter-spacing:.14em;word-break:break-all;color:#fff7f2;
-    text-shadow:0 0 4px #fff,0 0 11px rgba(255,216,170,.9),0 0 22px rgba(255,96,54,.9),0 0 40px rgba(255,36,19,.85)}
-  .digits .d{display:inline-block;animation:flipover .55s ease both;text-shadow:none}
-  .digits .d.changed{color:var(--amber)}
-  @keyframes flipover{0%{transform:rotateX(0);opacity:1}
-                      45%{transform:rotateX(88deg) scale(1.25);opacity:.12}
-                      55%{transform:rotateX(-88deg) scale(1.25);opacity:.12}
-                      100%{transform:rotateX(0);opacity:1}}
-  .flip-head{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;margin-top:14px}
-  .flip-head .flip-title{font-weight:900;font-size:17px;letter-spacing:.02em;
-    text-shadow:0 0 8px rgba(255,255,255,.7),0 0 24px rgba(255,120,50,.85)}
-  .flip-head .flip-title span{display:block;font-weight:700;font-size:13px;color:#ffd9b8;margin-top:2px}
-  .flip-btns{display:flex;flex-wrap:wrap;gap:8px}
-  .pair-progress{height:11px;border-radius:999px;overflow:hidden;border:1px solid rgba(255,214,180,.45);
-    background:rgba(0,0,0,.5);box-shadow:inset 0 3px 8px rgba(0,0,0,.7)}
-  #pairProgressFill{height:100%;width:0;border-radius:999px;transition:width .15s linear;
-    background:linear-gradient(90deg,var(--red-deep),var(--red) 55%,var(--amber));
-    box-shadow:0 0 16px rgba(255,120,50,.9)}
-  .pair-saved{margin:9px 0 0;font-family:var(--mono);font-size:12.5px;line-height:1.55;color:#ffe9b8;word-break:break-all}
-  .pair-row{margin-top:12px}
-  .pair-row-label{font-family:var(--mono);font-size:13px;color:#ffd9b8;margin-bottom:3px}
-  .pair-added{color:var(--amber);display:inline-block}
-  .pair-view{margin-top:14px}
-  .flip-live{margin-top:14px;border-radius:14px;padding:14px 16px;
-    border:2px solid rgba(255,215,110,.7);
-    background:linear-gradient(165deg,rgba(255,215,0,.16),rgba(60,30,0,.45) 55%,rgba(20,2,0,.7));
-    box-shadow:inset 0 1px 0 rgba(255,240,190,.6),0 0 30px rgba(255,190,60,.45)}
-  .flip-live-label{font-weight:1000;font-size:clamp(15px,3.4vw,20px);line-height:1.4;color:var(--amber);
-    text-shadow:0 0 10px rgba(255,215,110,.8),0 2px 10px rgba(0,0,0,.6)}
-  .flip-live-digits{margin-top:7px;font-size:clamp(22px,5.5vw,36px);line-height:1.5}
-  .flip-live-digits.small{font-size:clamp(12px,1.9vw,16px);line-height:1.75}
-  .pair-row{padding:8px 10px;border-radius:10px;border:1px solid transparent;
-    transition:border-color .15s,background .15s}
-  .pair-row.active{border-color:rgba(255,215,110,.7);background:rgba(255,215,0,.09);
-    box-shadow:0 0 20px rgba(255,190,60,.35)}
-  .pair-row.active .pair-row-label{color:#fff;font-weight:900}
-
-  .combo-list{margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
-  @media(max-width:720px){.combo-list{grid-template-columns:1fr}}
-  .combo-box{border-radius:14px;padding:14px 16px;border:1px solid rgba(255,196,150,.3);
-    background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(0,0,0,.32));
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 14px 28px rgba(0,0,0,.38)}
-  .combo-box h3{margin:0 0 9px;font-size:15px;font-weight:900}
-  .combo-box .lines{font-family:var(--mono);font-size:12.5px;line-height:1.8;color:#ffe9d6;
-    word-break:break-all;white-space:pre-wrap}
-  .note{margin:14px 0 0;font-size:13.5px;line-height:1.6;color:var(--muted)}
-  .note b{color:#fff}
-
-  /* ---------- Library ---------- */
-  .library{margin-top:16px}
-  .lib-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
-  .lib-count{font-family:var(--mono);font-size:13px;font-weight:800;color:#7d0600;
-    background:linear-gradient(180deg,#fff,#ffd98f);border-radius:999px;padding:5px 14px;
-    box-shadow:0 0 18px rgba(255,220,140,.9)}
-  .lib-sub{margin:8px 0 0;color:var(--muted);font-size:14px;line-height:1.55}
-  .lib-sub b{color:#fff}
-  .lib-filter{width:100%;margin-top:14px;min-height:48px;border-radius:12px;padding:10px 14px;
-    border:1px solid #7c2113;background:linear-gradient(165deg,#431209,#1c0401 60%,#310b06);
-    color:#fff;font-family:var(--mono);font-size:15px;outline:none;
-    box-shadow:inset 0 10px 22px rgba(0,0,0,.6),0 0 20px rgba(255,36,19,.2)}
-  .lib-filter::placeholder{color:#ffb4a6}
-  .lib-list{margin-top:14px;display:flex;flex-direction:column;gap:9px;max-height:460px;overflow-y:auto;padding-right:2px}
-  .lib-item{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;
-    border-radius:13px;padding:11px 14px;border:1px solid rgba(255,196,150,.3);
-    background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(0,0,0,.34));
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 12px 24px rgba(0,0,0,.38)}
-  .lib-item.open{border-color:#ffe3bb;box-shadow:0 0 24px rgba(255,90,45,.65),0 12px 24px rgba(0,0,0,.4)}
-  .lib-meta{flex:1 1 220px;min-width:0}
-  .lib-name{font-family:var(--mono);font-size:13.5px;font-weight:800;color:#ffe9b8;word-break:break-all}
-  .lib-desc{font-size:12.5px;color:var(--muted);margin-top:2px;line-height:1.45}
-  .lib-btn{min-height:44px;padding:9px 18px;border-radius:999px;font-size:14px;font-weight:900;
-    border:1px solid rgba(255,214,180,.65);color:#fff;
-    background:linear-gradient(180deg,#ff6a52,var(--red) 45%,var(--red-deep));
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 10px 22px rgba(160,16,0,.4),0 0 20px rgba(255,60,30,.4)}
-  .lib-btn.ghost{color:#ffe9d6;background:linear-gradient(180deg,#4a1c10,#220703);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 9px 20px rgba(0,0,0,.42)}
-  .lib-btn:active{transform:translateY(1px)}
-  .lib-btn:disabled{opacity:.55;cursor:default}
-  .lib-empty{color:var(--muted);font-size:14px}
-  .library{transition:box-shadow .3s,border-color .3s}
-  .library.storage-flash{border-color:#ffe3bb;
-    box-shadow:inset 0 1px 0 rgba(255,226,180,.6),0 0 70px rgba(255,36,19,.95),0 28px 56px rgba(0,0,0,.55)}
-  .storage-head{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between;
-    margin-top:6px;padding:12px 15px;border-radius:13px;border:1px solid rgba(255,215,0,.55);
-    background:linear-gradient(180deg,rgba(255,215,0,.22),rgba(80,50,0,.4));
-    font-size:17px;font-weight:1000;color:#ffe98a}
-  .storage-head span{font-family:var(--mono);font-size:12.5px;color:#ffe9b8}
-  .folder-head{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;
-    margin-top:14px;padding:15px;border-radius:15px;border:2px solid #ffb4a6;
-    background:linear-gradient(165deg,rgba(255,60,30,.4),rgba(90,8,0,.55) 60%,rgba(40,3,0,.8));
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 0 34px rgba(255,60,30,.65),0 16px 32px rgba(0,0,0,.45)}
-  .folder-icon{font-size:44px;line-height:1;filter:drop-shadow(0 0 14px rgba(255,190,80,.9))}
-  .folder-title{font-size:28px;font-weight:1000;line-height:1.05;color:#fff;
-    text-shadow:0 0 10px rgba(255,255,255,.7),0 0 28px rgba(255,120,50,.9)}
-  .folder-sub{margin-top:4px;font-size:13.5px;font-weight:700;line-height:1.5;color:#ffe9d6}
-  .folder-head .lib-count{margin-left:auto}
-  .lib-file-no{display:inline-block;font-family:var(--mono);font-size:12px;font-weight:1000;
-    color:#3d2400;background:linear-gradient(180deg,#fff8c9,#ffd700);border-radius:999px;
-    padding:3px 11px;margin:0 8px 5px 0;box-shadow:0 0 14px rgba(255,215,0,.8);vertical-align:middle}
-  .lib-pair{font-size:16px;font-weight:1000;color:#fff;vertical-align:middle}
-
-  .reader{margin-top:14px;border-radius:14px;padding:16px 18px;position:relative;
-    border:1px solid #ffe3bb;background:linear-gradient(165deg,#2c0b05,#120201 60%,#1d0502);
-    box-shadow:inset 0 1px 0 rgba(255,226,180,.55),0 0 34px rgba(255,90,45,.45),0 22px 44px rgba(0,0,0,.5)}
-  .reader[hidden]{display:none}
-  .reader-head{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between}
-  .reader-title{font-family:var(--mono);font-size:15px;font-weight:900;color:#ffe9b8;word-break:break-all}
-  .reader-body{margin:12px 0 0;max-height:520px;overflow:auto;padding:14px;border-radius:11px;
-    background:#0a0100;border:1px solid #5a1a0d;
-    font-family:var(--mono);font-size:13px;line-height:1.75;color:#fff3e2;
-    white-space:pre-wrap;word-break:break-all;
-    box-shadow:inset 0 10px 24px rgba(0,0,0,.6)}
-  footer{margin-top:16px;color:var(--muted);font-size:13px;line-height:1.6}
-
-  /* ---------- Vampire folders + Merge ---------- */
-  .merge-panel{margin-top:14px;border-radius:16px;padding:16px;border:2px solid #ffd76e;
-    background:linear-gradient(165deg,rgba(255,215,0,.20),rgba(90,8,0,.55) 55%,rgba(25,2,0,.85));
-    box-shadow:inset 0 1px 0 rgba(255,240,190,.7),0 0 36px rgba(255,190,60,.5),0 18px 36px rgba(0,0,0,.5)}
-  .merge-panel h3{margin:0;font-size:clamp(20px,4vw,27px);font-weight:1000;color:#ffe98a;
-    text-shadow:0 0 12px rgba(255,215,110,.85),0 2px 12px rgba(0,0,0,.6)}
-  .merge-panel p{margin:7px 0 0;color:#ffe9d6;font-size:14px;line-height:1.6}
-  .merge-panel p b{color:#fff}
-  .merge-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
-  .merge-label{font-family:var(--mono);font-size:12.5px;font-weight:900;letter-spacing:.06em;
-    text-transform:uppercase;color:#ffd9b8}
-  .flip-pick{min-height:46px;min-width:52px;padding:8px 12px;border-radius:12px;
-    font-family:var(--mono);font-size:15px;font-weight:1000;color:#ffe9d6;
-    border:1px solid rgba(255,214,180,.6);background:linear-gradient(180deg,#4a1c10,#220703);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 9px 20px rgba(0,0,0,.42)}
-  .flip-pick.on{color:#3d2400;border-color:#fff3b0;
-    background:linear-gradient(180deg,#fff8c9,#ffd700 52%,#d99a00);
-    box-shadow:0 0 22px rgba(255,215,0,.9),0 10px 22px rgba(0,0,0,.45)}
-  .merge-input{flex:1 1 220px;min-height:48px;border-radius:12px;padding:10px 14px;
-    border:1px solid #7c2113;background:linear-gradient(165deg,#431209,#1c0401 60%,#310b06);
-    color:#fff;font-family:var(--mono);font-size:15px;outline:none;
-    box-shadow:inset 0 10px 22px rgba(0,0,0,.6)}
-  .merge-input::placeholder{color:#ffb4a6}
-  .merge-go{min-height:62px;padding:12px 26px;border-radius:14px;border:2px solid #fff3b0;
-    font-size:21px;font-weight:1000;letter-spacing:.03em;color:#3d2400;
-    background:linear-gradient(180deg,#fff8c9,#ffd700 46%,#d99a00 78%,#a86e00);
-    box-shadow:inset 0 2px 0 #fff,0 0 34px rgba(255,215,0,.9),0 14px 30px rgba(0,0,0,.5)}
-  .merge-go:disabled{opacity:.5;cursor:default;box-shadow:none}
-  .merge-count{font-family:var(--mono);font-size:13px;font-weight:900;color:#7d0600;
-    background:linear-gradient(180deg,#fff,#ffd98f);border-radius:999px;padding:6px 14px;
-    box-shadow:0 0 18px rgba(255,220,140,.9)}
-  .merge-summary{margin-top:10px;font-family:var(--mono);font-size:12.5px;line-height:1.6;
-    color:#ffe9b8;word-break:break-word}
-  .vampire-head{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;
-    margin-top:14px;padding:15px;border-radius:15px;border:2px solid #ff2413;
-    background:linear-gradient(165deg,rgba(140,10,0,.75),rgba(40,2,0,.9) 60%,#120100);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 0 38px rgba(255,36,19,.75),0 16px 32px rgba(0,0,0,.5)}
-  .vampire-title{font-size:28px;font-weight:1000;line-height:1.05;color:#fff;
-    text-shadow:0 0 10px rgba(255,255,255,.7),0 0 30px rgba(255,36,19,.95)}
-  .vampire-sub{margin-top:4px;font-size:13.5px;font-weight:700;line-height:1.5;color:#ffe9d6}
-  .vampire-head .lib-count{margin-left:auto}
-  .vfolder-head{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:12px;
-    padding:11px 14px;border-radius:13px;border:1px solid rgba(255,120,90,.65);
-    background:linear-gradient(180deg,rgba(255,60,30,.30),rgba(50,4,0,.7));
-    font-size:17px;font-weight:1000;color:#fff}
-  .vfolder-head span{font-family:var(--mono);font-size:12px;font-weight:800;color:#ffd9b8}
-  .vfolder-head .lib-btn{margin-left:auto}
-  .lib-item.in-merge{border-color:#ffd76e;background:linear-gradient(180deg,rgba(255,215,0,.22),rgba(60,30,0,.5));
-    box-shadow:0 0 24px rgba(255,215,0,.65),0 12px 24px rgba(0,0,0,.4)}
-  .lib-btn.merge-btn{color:#3d2400;border-color:#fff3b0;
-    background:linear-gradient(180deg,#fff8c9,#ffd700 52%,#d99a00);
-    box-shadow:inset 0 1px 0 #fff,0 0 20px rgba(255,215,0,.75),0 10px 22px rgba(0,0,0,.4)}
-  .lib-btn.merge-btn.on{background:linear-gradient(180deg,#ff8a70,var(--red) 52%,#8f0a00);color:#fff}
-  .lib-more{color:#ffe9b8;font-family:var(--mono);font-size:12.5px;line-height:1.6;margin:2px 0}
-  .vamp-digits{font-size:clamp(34px,8vw,54px);letter-spacing:.22em}
-
-  /* ---------- FUCK U: all flip cycles between chosen pairs ---------- */
-  .fucku-big{width:100%;margin:0 0 16px;color:#fff;border:3px solid #ffd76e;
-    background:linear-gradient(180deg,#3a0e07,#120100 52%,#5a0800);
-    box-shadow:inset 0 2px 0 rgba(255,240,190,.7),inset 0 -14px 24px rgba(0,0,0,.7),
-               0 0 44px rgba(255,36,19,.85),0 0 90px rgba(255,215,0,.4),0 20px 40px rgba(0,0,0,.55)}
-  .fucku-big .big-title{color:#ffd76e;letter-spacing:.08em;
-    text-shadow:0 0 12px rgba(255,215,110,.9),0 0 34px rgba(255,36,19,.95)}
-  .fucku-panel{margin-top:14px;border-radius:16px;padding:16px;border:3px solid #ff2413;
-    background:linear-gradient(165deg,rgba(140,10,0,.65),rgba(25,2,0,.92) 55%,#0d0100);
-    box-shadow:inset 0 1px 0 rgba(255,240,190,.6),0 0 40px rgba(255,36,19,.7),0 18px 36px rgba(0,0,0,.5)}
-  .fucku-panel h3{margin:0;font-size:clamp(30px,7vw,44px);font-weight:1000;letter-spacing:.06em;color:#ffd76e;
-    text-shadow:0 0 12px rgba(255,215,110,.9),0 0 36px rgba(255,36,19,.95)}
-  .fucku-panel p{margin:7px 0 0;color:#ffe9d6;font-size:14px;line-height:1.6}
-  .fucku-panel p b{color:#fff}
-  .fucku-go{min-height:72px;padding:12px 34px;border-radius:15px;border:3px solid #ffd76e;
-    font-size:30px;font-weight:1000;letter-spacing:.07em;color:#ffd76e;
-    background:linear-gradient(180deg,#5a0800,#1c0200 55%,#7d0600);
-    box-shadow:inset 0 2px 0 rgba(255,240,190,.7),0 0 38px rgba(255,36,19,.9),0 14px 30px rgba(0,0,0,.5)}
-  .fucku-go:active{transform:translateY(2px)}
-  .fucku-status{margin-top:10px;font-family:var(--mono);font-size:13px;font-weight:800;line-height:1.6;color:#ffe9b8}
-  .cycle-display{position:sticky;top:8px;z-index:6;margin-top:12px;border-radius:14px;padding:14px 16px;text-align:center;
-    border:2px solid rgba(255,215,110,.75);background-color:#2a0a05;
-    background:linear-gradient(165deg,rgba(255,215,0,.22),rgba(60,30,0,.88) 55%,rgba(20,2,0,.96));
-    box-shadow:inset 0 1px 0 rgba(255,240,190,.6),0 0 30px rgba(255,190,60,.45)}
-  .cycle-label{font-weight:1000;font-size:clamp(16px,4vw,22px);line-height:1.4;color:var(--amber);
-    text-shadow:0 0 10px rgba(255,215,110,.8),0 2px 10px rgba(0,0,0,.6)}
-  .cycle-digits{margin-top:6px;font-family:var(--mono);font-weight:900;letter-spacing:.3em;
-    font-size:clamp(40px,10vw,64px);line-height:1.15;color:#fff;
-    text-shadow:0 0 8px #fff,0 0 26px rgba(255,215,110,.95),0 0 52px rgba(255,60,30,.9)}
-  .cycle-detail{margin-top:6px;font-family:var(--mono);font-size:13px;line-height:1.65;color:#ffe9d6;word-break:break-word}
-  .cycle-btn{min-height:60px;padding:11px 26px;border-radius:14px;border:2px solid #fff3b0;
-    font-size:21px;font-weight:1000;letter-spacing:.04em;color:#3d2400;
-    background:linear-gradient(180deg,#fff8c9,#ffd700 46%,#d99a00 78%,#a86e00);
-    box-shadow:inset 0 2px 0 #fff,0 0 34px rgba(255,215,0,.9),0 14px 30px rgba(0,0,0,.5)}
-  .cycle-list{margin-top:12px;max-height:420px;overflow-y:auto;border-radius:12px;padding:8px;
-    border:1px solid #7c2113;background:#0a0100;box-shadow:inset 0 10px 24px rgba(0,0,0,.65)}
-  .cycle-head{font-family:var(--mono);font-size:13px;font-weight:1000;color:#ffd76e;
-    padding:10px 8px 5px;letter-spacing:.04em}
-  .cycle-line{display:block;width:100%;text-align:left;border:1px solid transparent;border-radius:9px;
-    padding:7px 9px;background:transparent;color:#ffe9d6;
-    font-family:var(--mono);font-size:12.5px;line-height:1.55;word-break:break-word}
-  .cycle-line:hover{background:rgba(255,215,0,.1)}
-  .cycle-line.active{border-color:#ffd76e;background:rgba(255,215,0,.2);color:#fff;font-weight:900;
-    box-shadow:0 0 18px rgba(255,215,0,.55)}
-  .cycle-empty{color:var(--muted);font-size:14px;line-height:1.6;padding:8px}
-  .cycle-row{display:grid;grid-template-columns:58px 104px 1fr 118px;gap:8px;align-items:center}
-  .cycle-row-head{padding:4px 9px;color:#ffb4a6;font-family:var(--mono);font-size:11px;
-    font-weight:1000;letter-spacing:.08em;text-transform:uppercase}
-  .cycle-no{font-weight:1000;color:#ffd76e}
-  .cycle-flips{font-weight:1000;color:#fff;white-space:nowrap}
-  .cycle-items{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
-  .cycle-chip{border:1px solid rgba(255,214,180,.45);border-radius:999px;padding:3px 9px;
-    background:rgba(255,255,255,.07);white-space:nowrap}
-  .cycle-plus{color:#ffd76e;font-weight:1000}
-  .cycle-merged{font-weight:1000;color:#3d2400;text-align:center;border-radius:999px;padding:5px 8px;
-    background:linear-gradient(180deg,#fff8c9,#ffd700);box-shadow:0 0 14px rgba(255,215,0,.65);
-    white-space:nowrap}
-  @media(max-width:640px){
-    .cycle-row{grid-template-columns:46px 1fr 104px}
-    .cycle-row-head span:nth-child(3){display:none}
-    .cycle-items{grid-column:1/-1;order:4}
-  }
-
-  @media(prefers-reduced-motion:reduce){
-    .rays,.ring,.bulb3d,.digits .d,.digit-block.sweep::after{animation:none}
-    .key,.run-btn{transition:none}
-  }
+  .list-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:22px 0 10px}
+  .list-head{margin:0;font-size:20px;font-weight:900}
+  .list-head span{color:var(--gold)}
+  .download{min-height:48px;padding:10px 20px;border-radius:12px;border:2px solid #fff3b0;
+    font-size:16px;font-weight:1000;color:#3d2400;
+    background:linear-gradient(180deg,#fff8c9,var(--gold) 55%,#d99a00)}
+  .list{border:1px solid var(--line);border-radius:14px;background:#0a0100;
+    max-height:560px;overflow-y:auto;padding:6px}
+  .row{display:block;width:100%;text-align:left;border:1px solid transparent;border-radius:9px;
+    padding:9px 12px;background:transparent;color:#ffe9d6;
+    font-family:var(--mono);font-size:17px;font-weight:800;letter-spacing:.14em;line-height:1.5;
+    word-break:break-all}
+  .row:hover{background:rgba(255,215,0,.09)}
+  .row.on{border-color:var(--gold);background:rgba(255,215,0,.18);color:#fff}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>Binary Number Rotator</h1>
-  <p class="sub">Tap the <b>big gold RUN</b> and it saves everything instantly. <b>Each pair flips by itself</b>, starting at <b>pair 1</b>: pair 1 flips through <b>flip 0 thru 7</b> — <b>1001 → 0110 → 1111 → 0000 → 0110 → 1110 → 1101 → 1010</b> — and is saved in <b>🧛 Vampire Folder 1</b>, <b>each flip saved individually</b> inside it. Then <b>pair 2 flips by itself</b> through flip 0 thru 7 and is saved in <b>🧛 Vampire Folder 2</b>, and so on for every pair. Every vampire flip file has a <b>Merge button</b>: merge <b>pair 1 and any other pair</b>, <b>any of their flips 0 thru 7 you choose</b>, or <b>as many pairs and flips as you choose</b>, into one merged file. The <b>huge 1000-digit file</b> and <b>Folder 1</b> (File 1 = pair 1, File 2 = pair 1+2…) are still saved too. Tap the <b>big red FILES &amp; FOLDERS</b> button to go straight to the storage. Tap <b>FUCK U</b> to combine the flips of the pairs you choose — lined up <b>1 to 7, 2 to 7, all the way up to 7 to 7, and reverse too</b> — every possible cycle between those pairs, on a list you can run with the <b>CYCLE</b> button.</p>
+  <div id="pairs"></div>
 
-  <div class="big-actions">
-    <button class="big-btn big-gold" id="bigRunBtn" type="button">
-      <span class="big-title">▶ RUN</span>
-      <span class="big-sub">Each pair flips by itself, flip 0 thru 7 (1001 → 0110 → 1111 → 0000 → 0110 → 1110 → 1101 → 1010), saved in its own Vampire Folder + the huge 1000-digit file</span>
-    </button>
-    <button class="big-btn big-red" id="bigFilesBtn" type="button">
-      <span class="big-title">📁 FILES &amp; FOLDERS</span>
-      <span class="big-sub">Open the storage — 🧛 Vampire Folder 1, 2, 3… flip 0 thru 7 in each, with Merge buttons</span>
-    </button>
-  </div>
+  <button class="combine" id="combineBtn" type="button">COMBINE — ADD PAIR 2</button>
 
-  <button class="big-btn fucku-big" id="bigFuckUBtn" type="button">
-    <span class="big-title">FUCK U</span>
-    <span class="big-sub">Combine each pair's flips with the other pairs you choose — all the pairs together in every merged cycle, lined up 1 to 7, 2 to 7, all the way up to 7 to 7, and reverse too. Every possible flip between the pairs, in neat quick-pick rows, with a CYCLE button.</span>
-  </button>
-
-  <div class="top">
-    <section class="card" aria-label="Calculator">
-      <span class="screw tl"></span><span class="screw tr"></span><span class="screw bl"></span><span class="screw br"></span>
-      <p class="calc-label">Digits — type a number, press = or Run</p>
-      <div class="calc-display">
-        <div class="calc-expr" id="calcExpr">Flips, all at the same time · combinations · patterns</div>
-        <div class="calc-row">
-          <span class="calc-eq">=</span>
-          <input id="bitsInput" type="text" inputmode="numeric" autocomplete="off" spellcheck="false"
-                 value="1000" aria-label="Number of binary digits, 1 to 1000" />
-          <span class="calc-unit">digits</span>
-        </div>
-      </div>
-      <div class="keys" id="keys">
-        <button class="key" type="button" data-key="7">7</button>
-        <button class="key" type="button" data-key="8">8</button>
-        <button class="key" type="button" data-key="9">9</button>
-        <button class="key util" type="button" data-key="back" aria-label="Delete last digit">⌫</button>
-        <button class="key" type="button" data-key="4">4</button>
-        <button class="key" type="button" data-key="5">5</button>
-        <button class="key" type="button" data-key="6">6</button>
-        <button class="key util" type="button" data-key="clear">C</button>
-        <button class="key" type="button" data-key="1">1</button>
-        <button class="key" type="button" data-key="2">2</button>
-        <button class="key" type="button" data-key="3">3</button>
-        <button class="key equals" type="button" data-key="equals" aria-label="Equals — run instantly">=</button>
-        <button class="key" type="button" data-key="0">0</button>
-        <button class="key" type="button" data-key="00">00</button>
-        <button class="key util" type="button" data-key="1000">1000</button>
-        <button class="key util" type="button" data-key="equals">▶</button>
-      </div>
-      <button class="run-btn" id="runBtn" type="button">▶ RUN</button>
-      <div class="presets" id="presets" aria-label="Quick digit counts"></div>
-      <p class="error" id="errorMsg" role="alert"></p>
-      <p class="calc-note">Pressing <b>=</b> or <b>Run</b> saves every file instantly into the storage below: <b>each pair by itself</b> in its own <b>🧛 Vampire Folder</b> — Vampire Folder 1 = pair 1, flip 0 thru 7, each flip its own file; Vampire Folder 2 = pair 2, flip 0 thru 7; and so on. Then watch <b>pair 1 flip by itself</b>, then <b>pair 2 by itself</b>, moving forward pair by pair. Use the <b>Merge</b> button on any flip file to merge any pairs and any flips you choose.</p>
-    </section>
-
-    <section class="card bulb-card" id="bulbCard" aria-label="Light">
-      <span class="screw tl"></span><span class="screw tr"></span><span class="screw bl"></span><span class="screw br"></span>
-      <div class="sun-wrap" aria-hidden="true">
-        <div class="rays"></div>
-        <div class="ring"></div>
-        <div class="ring r3"></div>
-        <div class="bulb-shadow"></div>
-        <div class="bulb3d">
-          <div class="bulb-glass">
-            <div class="bulb-inner-glow"></div>
-            <svg class="bulb-filament" viewBox="0 0 120 96" focusable="false">
-              <path class="wire" d="M36 96 L45 54" />
-              <path class="wire" d="M84 96 L75 54" />
-              <path class="wire stem" d="M60 96 L60 66" />
-              <polyline class="filament-wire" points="33,54 41,38 49,54 57,38 65,54 73,38 81,54" />
-              <polyline class="filament-core" points="33,54 41,38 49,54 57,38 65,54 73,38 81,54" />
-            </svg>
-            <div class="bulb-highlight"></div>
-          </div>
-          <div class="bulb-neck"></div>
-          <div class="bulb-base"><i></i><i></i><i></i><i></i></div>
-          <div class="bulb-tip"></div>
-        </div>
-        <div class="ring r2"></div>
-      </div>
-      <p class="bulb-status" id="bulbStatus">Ready — <b>1000 digits</b>, answered instantly.</p>
-    </section>
-  </div>
-
-  <section class="card results" aria-label="Instant answer">
-    <span class="screw tl"></span><span class="screw tr"></span><span class="screw bl"></span><span class="screw br"></span>
-    <h2 id="resultsTitle">Instant answer — 1000 digits</h2>
-    <div class="flip-head">
-      <div class="flip-title">EACH PAIR FLIPS BY ITSELF — FLIP 0 THRU 7<span>Pair 1 alone flips first: flip 0 = 1001, flip 1 = 0110, flip 2 = 1111, flip 3 = 0000, flip 4 = 0110, flip 5 = 1110, flip 6 = 1101, flip 7 = 1010 — each flip all at the same time, one after another, each saved individually in 🧛 Vampire Folder 1. Then pair 2 flips by itself through flip 0 thru 7, saved in 🧛 Vampire Folder 2, and so on, pair by pair, up to the last pair. The big digits are that pair by itself; the pattern it flipped to is shown with it.</span></div>
-      <span class="flip-btns">
-        <button class="lib-btn" id="replayFlips" type="button">▶ Replay from pair 1</button>
-        <button class="lib-btn ghost" id="pauseFlips" type="button">⏸ Pause</button>
-        <button class="lib-btn ghost" id="finishFlips" type="button">Jump to the end</button>
-      </span>
-    </div>
-    <div id="digitBlocks"></div>
-    <div class="stats">
-      <div class="stat"><div class="k">Digits</div><div class="v" id="statDigits">1000</div></div>
-      <div class="stat"><div class="k">Pairs</div><div class="v" id="statPairs">500</div></div>
-      <div class="stat"><div class="k">Files saved</div><div class="v" id="statFiles">0</div></div>
-      <div class="stat"><div class="k">Answer time</div><div class="v" id="statTime">instant</div></div>
-      <div class="stat wide"><div class="k">Every combination that exists — 2<sup id="statPow">1000</sup>, counted instantly</div><div class="v total" id="statTotal">—</div></div>
-    </div>
-    <div class="combo-list">
-      <div class="combo-box">
-        <h3 id="firstTitle">First combinations</h3>
-        <div class="lines" id="firstCombos"></div>
-      </div>
-      <div class="combo-box">
-        <h3 id="lastTitle">Last combinations</h3>
-        <div class="lines" id="lastCombos"></div>
-      </div>
-      <div class="combo-box">
-        <h3>Patterns — built instantly</h3>
-        <div class="lines" id="patternPreview"></div>
-      </div>
-      <div class="combo-box">
-        <h3>How the flips run — all at the same time</h3>
-        <div class="lines">Start: 0101… — every digit on screen
-Flip 1: all 1s become 0s at the same time as all 0s become 1s → 1010…
-Then flip 2: all 1s become 0s at the same time as all 0s become 0s → 0000…
-Then flip 3: all 0s become 1s, all at the same time → 1111…
-Then flip 4: all 1s become 0s, all at the same time → 0000…
-Then flip 5 — the pair flip: the first 2 digits with the second 2 digits, making 1100 and 0011 at the same time → 1100… and 0011… together
-Then turn all the pairs out, one after another, each all at the same time:
-Turn out 1: 1001 — saved as its own file
-Turn out 2: 0110 — saved as its own file
-Turn out 3: 1111 — saved as its own file
-Turn out 4: 0000 — saved as its own file
-Turn out 5: 0110 — saved as its own file
-Turn out 6: 1110 — saved as its own file
-Turn out 7: 1101 — saved as its own file
-Turn out 8: 1010 — saved as its own file
-In each flip the whole line changes together, in the same instant. The flips run one after another, and each flip is saved as its own file, in order.
-Vampire folders: those same eight turn-outs are flip 0 thru 7 for each pair by itself — pair 1 in Vampire Folder 1 (flip 0 = 1001 … flip 7 = 1010, each flip its own file), pair 2 in Vampire Folder 2, and so on. Every vampire flip file has a Merge button.</div>
-      </div>
-    </div>
-    <p class="note" id="comboNote"></p>
+  <section class="combined" aria-label="Combined">
+    <div class="digits" id="combinedDigits"></div>
   </section>
 
-  <section class="card library" id="library" aria-label="File and folder storage">
-    <span class="screw tl"></span><span class="screw tr"></span><span class="screw bl"></span><span class="screw br"></span>
-    <div class="lib-head">
-      <h2>🗂 File &amp; Folder Storage</h2>
-      <span class="lib-count" id="libCount">0 files</span>
-    </div>
-    <p class="lib-sub">Everything the <b>gold RUN</b> saves is held right here: the <b>huge file</b> and main files, then the <b>🧛 Vampire Folders</b> — <b>each pair flips by itself</b>: <b>Vampire Folder 1 = pair 1</b> with <b>flip 0 thru 7</b> saved individually inside it (flip 0 = 1001, flip 1 = 0110, flip 2 = 1111, flip 3 = 0000, flip 4 = 0110, flip 5 = 1110, flip 6 = 1101, flip 7 = 1010), <b>Vampire Folder 2 = pair 2</b> flip 0 thru 7, and so on for every pair — then <b>📁 Folder 1</b> (File 1 = pair 1, File 2 = pair 1+2…) with all thirteen steps. Every vampire flip file has a <b>Merge button</b> — tap it on any flips, from any pairs, as many as you choose, then tap <b>MERGE SELECTED</b> to make one merged file. The <b>FUCK U</b> button combines each pair's flips with the other pairs you choose, lined up <b>1 to 7, 2 to 7, all the way up to 7 to 7, and reverse too</b> — all possible cycles between the pairs on a list, run with the <b>CYCLE</b> button, saved as its own file. Tap <b>View</b> to read a file, <b>Download</b> to save it to your device.</p>
-    <div class="fucku-panel" id="fuckuPanel">
-      <h3>FUCK U</h3>
-      <p>Choose the pairs. <b>FUCK U</b> takes <b>each pair's flips</b> and combines them with the <b>other pairs you choose</b> — <b>every merged cycle carries all the chosen pairs together</b>, the two pairs or more pairs when more are chosen, with a flip from every pair in every cycle. The flips are lined up <b>1 to 7, 2 to 7, 3 to 7, 4 to 7, 5 to 7, 6 to 7, all the way up to 7 to 7</b> — flip 1 with flips 1 thru 7, flip 2 with flips 1 thru 7, and so on — <b>and reverse too</b>: the pairs in reverse order, lined up the same way. <b>All the possible flips between the pairs are listed in the merged list</b>: two pairs together = <b>98 cycles</b>, three pairs together = <b>686</b>, four pairs together = <b>4,802</b>. The merged flips are lined up in <b>neat rows</b> below so each flip combination can be <b>quick picked — tap a row and that merged flip shows in the big display, ready to use right away</b>. The <b>CYCLE</b> button runs through the rows. The whole list is also saved as its own file in the storage.</p>
-      <div class="merge-row">
-        <input class="merge-input" id="fuckuPairInput" type="text" autocomplete="off" spellcheck="false"
-               value="1,2" placeholder="Pairs you choose — type 1,2 or 1,3 or 1,2,3 or 1-4"
-               aria-label="Pair numbers to combine with FUCK U" />
-        <button class="fucku-go" id="fuckuGo" type="button">FUCK U</button>
-      </div>
-      <div class="merge-row">
-        <button class="lib-btn ghost" id="fuckuUseMerge" type="button">Use the pairs picked in Merge below</button>
-        <span class="merge-count" id="fuckuCount">0 cycles</span>
-      </div>
-      <div class="fucku-status" id="fuckuStatus">Pairs 1 and 2 are typed in — tap FUCK U, or type any other pairs you choose first.</div>
-      <div class="cycle-display" id="cycleDisplay" hidden>
-        <div class="cycle-label" id="cycleLabel"></div>
-        <div class="cycle-digits" id="cycleDigits"></div>
-        <div class="cycle-detail" id="cycleDetail"></div>
-      </div>
-      <div class="merge-row">
-        <button class="lib-btn ghost" id="cyclePrev" type="button" disabled>⏮ Prev</button>
-        <button class="cycle-btn" id="cycleBtn" type="button" disabled>▶ CYCLE</button>
-        <button class="lib-btn ghost" id="cycleNext" type="button" disabled>Next ⏭</button>
-      </div>
-      <div class="cycle-list" id="fuckuList"><p class="cycle-empty">No cycles yet — tap FUCK U and every cycle between your chosen pairs lands here: 1 to 7, 2 to 7, all the way up to 7 to 7, and reverse too.</p></div>
-    </div>
-    <div class="merge-panel" id="mergePanel">
-      <h3>🧛 MERGE — any pairs, any flips 0 thru 7</h3>
-      <p>Tap the <b>Merge</b> button on any vampire flip file below — <b>pair 1 and any other pair</b>, <b>any of their 7 flips you choose</b> (flip 0 thru 7), or <b>as many pairs and flips as you choose</b>. Or add them fast here: pick the flips, type the pairs, tap <b>Add to merge</b>. Then tap <b>MERGE SELECTED</b> and one merged file is saved at the top of the storage.</p>
-      <div class="merge-row"><span class="merge-label">Flips</span><span id="mergeFlipPicks"></span></div>
-      <div class="merge-row">
-        <input class="merge-input" id="mergePairInput" type="text" autocomplete="off" spellcheck="false"
-               placeholder="Pairs — type 1,2 or 1-10 or 1,5,9-12" aria-label="Pair numbers to add to the merge" />
-        <button class="lib-btn merge-btn" id="mergeAddPairs" type="button">＋ Add to merge</button>
-        <button class="lib-btn ghost" id="mergeAddAll" type="button">Add every pair</button>
-      </div>
-      <div class="merge-row">
-        <button class="merge-go" id="mergeGo" type="button" disabled>🧛 MERGE SELECTED</button>
-        <span class="merge-count" id="mergeCount">0 flips picked</span>
-        <button class="lib-btn ghost" id="mergeClear" type="button">Clear</button>
-      </div>
-      <div class="merge-summary" id="mergeSummary">Nothing picked yet — tap Merge on a flip file, or add pairs above.</div>
-    </div>
-    <input class="lib-filter" id="libFilter" type="text" autocomplete="off" spellcheck="false"
-           placeholder="Find a file — type vampire folder 2, flip 3, 1001, File 250, merged…" aria-label="Find a file in the storage" />
-    <div class="lib-list" id="libList"><p class="lib-empty">No files yet — press Run.</p></div>
-    <div class="reader" id="reader" hidden>
-      <div class="reader-head">
-        <span class="reader-title" id="readerTitle"></span>
-        <span>
-          <button class="lib-btn" id="readerDownload" type="button">⬇ Download</button>
-          <button class="lib-btn ghost" id="readerClose" type="button">Close</button>
-        </span>
-      </div>
-      <pre class="reader-body" id="readerBody"></pre>
-    </div>
-  </section>
-
-  <footer>Calculator rules: digits 1 to 1000. The combination total is the exact 2-to-the-power count, worked out in one instant — no counting through them one by one. For 18 digits or fewer, the combinations file lists every single combination; above that no file could hold them all, so that file carries the exact total with the first and last combinations.</footer>
+  <div class="list-bar">
+    <h2 class="list-head" id="listHead"></h2>
+    <button class="download" id="downloadBtn" type="button">⬇ FILE</button>
+  </div>
+  <div class="list" id="list"></div>
 </div>
 
 <script>
 (function(){
   "use strict";
-  var input = document.getElementById("bitsInput");
-  var expr = document.getElementById("calcExpr");
-  var errorMsg = document.getElementById("errorMsg");
-  var bulbCard = document.getElementById("bulbCard");
-  var bulbStatus = document.getElementById("bulbStatus");
-  var library = [];        // every saved file, newest first
-  var fileSeq = 0;
-  var openFileId = null;
-  var vampirePairs = [];   // vampirePairs[pair-1][flip] = {pair, flip, pattern, digits}
-  var mergeSel = {};       // "pair:flip" -> true, the flips picked for merging
-  var mergeFlipPick = [true,true,true,true,true,true,true,true]; // flips 0 thru 7 for quick-add
+  /* The 7 flips of every pair. */
+  var FLIPS = ["0110","1111","0000","0110","1110","1101","1010"];
+  var MAX_PAIRS = 5;
 
-  function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
-  function fmtBytes(n){
-    if (n < 1024) return n + " B";
-    if (n < 1048576) return (n/1024).toFixed(1) + " KB";
-    return (n/1048576).toFixed(1) + " MB";
-  }
-  function repeatTo(unit, n){
-    var out = "";
-    while (out.length < n) out += unit;
-    return out.slice(0, n);
-  }
+  /* picks[pair] = chosen flip number, 1 to 7. Starts with pair 1 only;
+     COMBINE adds pair 2, then pair 3, and so on. */
+  var picks = [1];
 
-  /* ---------- Instant math: combinations, patterns, flips all at the same time ---------- */
-  function computeAll(n){
-    var start = repeatTo("01", n);
-    var steps = [], cur = start, i;
-    /* Each flip happens all at the same time: the whole line changes
-       together in the same instant, read from the line as it was
-       before the flip. */
-    var rules = [
-      { name:"Flip 1", rule:"all 1s become 0s at the same time as all 0s become 1s", map:{ "1":"0", "0":"1" } },
-      { name:"Flip 2", rule:"all 1s become 0s at the same time as all 0s become 0s", map:{ "1":"0", "0":"0" } },
-      { name:"Flip 3", rule:"all 0s become 1s, all at the same time", map:{ "0":"1", "1":"1" } },
-      { name:"Flip 4", rule:"all 1s become 0s, all at the same time", map:{ "1":"0", "0":"0" } }
-    ];
-    for (i = 0; i < rules.length; i++){
-      var prev = cur, flipped = 0, map = rules[i].map;
-      cur = prev.split("").map(function(ch){
-        var next = map[ch];
-        if (next !== ch) flipped++;
-        return next;
-      }).join("");
-      steps.push({ name:rules[i].name, rule:rules[i].rule, digits:cur, prev:prev, flipped:flipped });
-    }
-    /* Flip 5 — the pair flip: the first 2 digits with
-       the second 2 digits, making 1100 and 0011 at the same time.
-       Both lines are carried together, in the same instant. */
-    var pairMain = repeatTo("1100", n);
-    var pairAlso = repeatTo("0011", n);
-    steps.push({ name:"Flip 5",
-                 rule:"the pair flip — the first 2 digits with the second 2 digits, making 1100 and 0011 at the same time",
-                 digits:pairMain, alsoDigits:pairAlso, prev:cur,
-                 flipped:pairMain.split("").filter(function(ch, idx){ return ch !== cur[idx]; }).length });
-    cur = pairMain;
-    /* Turn all the pairs out: flip between 1001, 0110, 1111, 0000,
-       0110, 1110, 1101 and 1010 — each one all at the same time
-       (the whole line becomes that pattern together, in the same
-       instant), one after another, in this exact order. Each flip
-       in the cycle is saved as its own file, in order. */
-    var turnOuts = ["1001", "0110", "1111", "0000", "0110", "1110", "1101", "1010"];
-    for (i = 0; i < turnOuts.length; i++){
-      var pattern = turnOuts[i];
-      var turned = repeatTo(pattern, n);
-      steps.push({ name:"Flip " + (6 + i) + " — turn out " + (i + 1) + " of 8: " + pattern,
-                   rule:"turn all the pairs out " + pattern + " — every pair flips to " + pattern +
-                        " at the same time, one after another in the cycle, saved as its own file in order",
-                   digits:turned, prev:cur, turnOut:pattern, turnOutNo:i + 1,
-                   flipped:turned.split("").filter(function(ch, idx){ return ch !== cur[idx]; }).length });
-      cur = turned;
-    }
-    var half = Math.floor(n/2);
-    var patterns = [
-      { name:"All zeros", digits:repeatTo("0", n) },
-      { name:"All ones", digits:repeatTo("1", n) },
-      { name:"Alternating 01", digits:repeatTo("01", n) },
-      { name:"Alternating 10", digits:repeatTo("10", n) },
-      { name:"Pairs 0011", digits:repeatTo("0011", n) },
-      { name:"Pairs 1100", digits:repeatTo("1100", n) },
-      { name:"Blocks 00001111", digits:repeatTo("00001111", n) },
-      { name:"Half zeros, half ones", digits:repeatTo("0", half) + repeatTo("1", n-half) },
-      { name:"Half ones, half zeros", digits:repeatTo("1", half) + repeatTo("0", n-half) },
-      { name:"One single 1, first", digits:"1" + repeatTo("0", n-1) },
-      { name:"One single 1, last", digits:repeatTo("0", n-1) + "1" },
-      { name:"One single 0, first", digits:"0" + repeatTo("1", n-1) },
-      { name:"One single 0, last", digits:repeatTo("1", n-1) + "0" }
-    ];
-    var total = 1n << BigInt(n);
-    function comboAt(k){ return k.toString(2).padStart(n, "0"); }
-    var edge = Math.min(8, Number(total < 16n ? total : 16n));
-    var first = [], last = [], j;
-    for (j = 0; j < edge; j++) first.push(comboAt(BigInt(j)));
-    for (j = edge - 1; j >= 0; j--) last.push(comboAt(total - 1n - BigInt(j)));
-    return { n:n, start:start, steps:steps, patterns:patterns, total:total, first:first, last:last };
-  }
+  var pairsEl = document.getElementById("pairs");
+  var combineBtn = document.getElementById("combineBtn");
+  var digitsEl = document.getElementById("combinedDigits");
+  var listHead = document.getElementById("listHead");
+  var listEl = document.getElementById("list");
 
-  function buildFiles(r){
-    var files = [], i;
-    var stamp = r.n + "-digits";
-    var combined = [];
-    combined.push("Binary Number Rotator — instant calculator answer");
-    combined.push("Digits: " + r.n);
-    combined.push("Every combination that exists: 2^" + r.n + " = " + r.total.toString());
-    combined.push("");
-    combined.push("Start — alternating 0101… (" + r.n + " digits):");
-    combined.push("(" + r.start + ")");
-    for (i = 0; i < r.steps.length; i++){
-      combined.push("");
-      combined.push(r.steps[i].name + " — " + r.steps[i].rule + " (" + r.n + " digits):");
-      combined.push("(" + r.steps[i].digits + ")");
-      if (r.steps[i].alsoDigits){
-        combined.push("and at the same time:");
-        combined.push("(" + r.steps[i].alsoDigits + ")");
-      }
-    }
-    combined.push("");
-    combined.push("Patterns:");
-    r.patterns.forEach(function(p){ combined.push(p.name + ": (" + p.digits + ")"); });
-    combined.push("");
-    if (r.n <= 18){
-      combined.push("Every combination (" + r.total.toString() + "):");
-      var all = [];
-      for (var k = 0; k < Number(r.total); k++) all.push("(" + k.toString(2).padStart(r.n, "0") + ")");
-      combined.push(all.join("\n"));
-    } else {
-      combined.push("First combinations:");
-      r.first.forEach(function(c){ combined.push("(" + c + ")"); });
-      combined.push("Last combinations:");
-      r.last.forEach(function(c){ combined.push("(" + c + ")"); });
-    }
-    var pairTotal = Math.max(1, Math.floor(r.n / 2));
-    combined.push("");
-    combined.push("Pair files saved after this one in Folder 1, in order: File 1 = pair 1 alone with all the flips, File 2 = pair 1+2 together with all the flips, File 3 = pair 1+2+3, and so on up to File " + pairTotal + " — " + pairTotal + " files in Folder 1, each one carrying every pair behind it and all their flips.");
-    combined.push("Vampire folders saved too, each pair by itself: Vampire Folder 1 = pair 1, flip 0 thru 7 (1001, 0110, 1111, 0000, 0110, 1110, 1101, 1010), each flip saved individually; Vampire Folder 2 = pair 2, flip 0 thru 7; and so on up to Vampire Folder " + pairTotal + ". Every vampire flip file has a Merge button.");
-    files.push({ name:"binary-" + stamp + "-everything.txt",
-                 desc:"The whole answer in one file — start, the flips all at the same time, patterns, combinations",
-                 content:combined.join("\n") + "\n" });
-    for (i = 0; i < r.steps.length; i++){
-      files.push({ name:r.steps[i].turnOut
-                     ? "binary-" + stamp + "-turn-out-" + r.steps[i].turnOutNo + "-" + r.steps[i].turnOut + ".txt"
-                     : "binary-" + stamp + "-flip-" + (i+1) + ".txt",
-                   desc:r.steps[i].turnOut
-                     ? "Turn out " + r.steps[i].turnOutNo + " of 8 — " + r.steps[i].turnOut +
-                       ": all pairs flip to " + r.steps[i].turnOut + " at the same time, saved as its own file in order (1001, 0110, 1111, 0000, 0110, 1110, 1101, 1010), all " + r.n + " digits"
-                     : r.steps[i].name + " — " + r.steps[i].rule + ", all " + r.n + " digits",
-                   content:r.steps[i].turnOut
-                     ? "Turn out " + r.steps[i].turnOutNo + " of 8 — " + r.steps[i].turnOut + "\n" +
-                       "All pairs flip to " + r.steps[i].turnOut + " at the same time, one after another in the cycle: 1001, 0110, 1111, 0000, 0110, 1110, 1101, 1010. Each flip saved as its own file, in order.\n" +
-                       "(" + r.steps[i].digits + ")\n"
-                     : r.steps[i].alsoDigits
-                     ? "(" + r.steps[i].digits + ")\nand at the same time:\n(" + r.steps[i].alsoDigits + ")\n"
-                     : "(" + r.steps[i].digits + ")\n" });
-    }
-    files.push({ name:"binary-" + stamp + "-patterns.txt",
-                 desc:"Every pattern, full " + r.n + " digits each",
-                 content:r.patterns.map(function(p){ return p.name + ": (" + p.digits + ")"; }).join("\n") + "\n" });
-    if (r.n <= 18){
-      var lines = [];
-      for (var m = 0; m < Number(r.total); m++) lines.push("(" + m.toString(2).padStart(r.n, "0") + ")");
-      files.push({ name:"binary-" + stamp + "-all-combinations.txt",
-                   desc:"Every one of the " + r.total.toString() + " combinations, one per line",
-                   content:lines.join("\n") + "\n" });
-    } else {
-      files.push({ name:"binary-" + stamp + "-combinations.txt",
-                   desc:"Exact total 2^" + r.n + " with the first and last combinations",
-                   content:"Digits: " + r.n + "\nEvery combination that exists: 2^" + r.n + " = " + r.total.toString() +
-                           "\n\nFirst combinations:\n" + r.first.map(function(c){ return "(" + c + ")"; }).join("\n") +
-                           "\n\nLast combinations:\n" + r.last.map(function(c){ return "(" + c + ")"; }).join("\n") + "\n" });
-    }
-    files.push({ name:"binary-" + stamp + "-start.txt",
-                 desc:"The starting line 0101…, all " + r.n + " digits",
-                 content:"(" + r.start + ")\n" });
-
-    /* Then, automatically and instantly, the pair files in order:
-       pair 1 alone with all its flips, then pairs 1+2 together with
-       all the flips they went through, then pairs 1+2+3, and so on —
-       every pair file also carries each pair behind it by itself. */
-    var pairCount = Math.max(1, Math.floor(r.n / 2));
-    var pad = Math.max(3, String(pairCount).length);
-    var pairLines = "";
-    for (var k = 1; k <= pairCount; k++){
-      var pStart = r.start.slice((k - 1) * 2, k * 2);
-      var line = "Pair " + k + ": start (" + pStart + ")";
-      for (i = 0; i < r.steps.length; i++){
-        line += r.steps[i].alsoDigits
-          ? " -> flip " + (i + 1) + " (" + r.steps[i].digits.slice((k - 1) * 2, k * 2) +
-            " and " + r.steps[i].alsoDigits.slice((k - 1) * 2, k * 2) + " at the same time)"
-          : " -> flip " + (i + 1) + " (" + r.steps[i].digits.slice((k - 1) * 2, k * 2) + ")";
-      }
-      pairLines += line + "\n";
-      var upto = Math.min(r.n, k * 2);
-      var pairLabel;
-      if (k === 1) pairLabel = "Pair 1";
-      else if (k <= 6){
-        var chainParts = [];
-        for (var c = 1; c <= k; c++) chainParts.push(c);
-        pairLabel = "Pair " + chainParts.join("+");
-      } else pairLabel = "Pair 1+2+…+" + k;
-      var body = [];
-      body.push("Binary Number Rotator — Folder 1, File " + k + " of " + pairCount + " — " + pairLabel);
-      body.push(k === 1
-        ? "Pair 1 by itself (" + upto + " digits), with all the flips it went through."
-        : "Pairs 1 to " + k + " flipping together (" + upto + " digits), with all the flips they went through — every pair behind pair " + k + " is in here too.");
-      body.push("The thirteen steps, the same for every pair file, each one all at the same time — the whole line changes together in the same instant: flip 1 all 1s become 0s at the same time as all 0s become 1s (0101 -> 1010); then flip 2 all 1s become 0s at the same time as all 0s become 0s; then flip 3 all 0s become 1s, all at the same time (-> 1111); then flip 4 all 1s become 0s, all at the same time; then flip 5, the pair flip — the first 2 digits with the second 2 digits, making 1100 and 0011 at the same time; then turn all the pairs out 1001 -> 0110 -> 1111 -> 0000 -> 0110 -> 1110 -> 1101 -> 1010, each all at the same time, one after another, each flip in the cycle saved as its own file in order.");
-      body.push("");
-      body.push(k === 1 ? "Pair 1 — start and every flip:" : "Pairs 1 to " + k + " flipping together — start and every flip:");
-      body.push("Start: (" + r.start.slice(0, upto) + ")");
-      for (i = 0; i < r.steps.length; i++){
-        body.push(r.steps[i].name + " — " + r.steps[i].rule + ": (" + r.steps[i].digits.slice(0, upto) + ")");
-        if (r.steps[i].alsoDigits) body.push("and at the same time: (" + r.steps[i].alsoDigits.slice(0, upto) + ")");
-      }
-      body.push("");
-      body.push(k === 1 ? "Pair 1 by itself:" : "Each pair by itself, pairs 1 to " + k + ", with all its flips:");
-      body.push(pairLines.replace(/\n$/, ""));
-      if (k === pairCount && r.n % 2 === 1 && r.n > 1){
-        body.push("");
-        body.push("One digit is left over after pair " + k + " (digit " + r.n + "): start (" +
-          r.start.slice(-1) + ")" + r.steps.map(function(s, j){
-            return s.alsoDigits
-              ? " -> flip " + (j + 1) + " (" + s.digits.slice(-1) + " and " + s.alsoDigits.slice(-1) + " at the same time)"
-              : " -> flip " + (j + 1) + " (" + s.digits.slice(-1) + ")";
-          }).join(""));
-      }
-      var num = String(k);
-      while (num.length < pad) num = "0" + num;
-      files.push({ name:"binary-" + stamp + "-pair-" + num + ".txt",
-                   group:"folder1", fileNo:k, pairLabel:pairLabel,
-                   desc:k === 1
-                     ? "Folder 1 · File 1 — pair 1 alone, all the flips pair 1 went through"
-                     : "Folder 1 · File " + k + " — " + pairLabel.toLowerCase() + " flipping together, all the flips, plus each pair by itself",
-                   content:body.join("\n") + "\n" });
-    }
-    /* Vampire folders: each pair flips BY ITSELF, starting at pair 1.
-       Pair 1 flips through flip 0 thru 7 (1001, 0110, 1111, 0000,
-       0110, 1110, 1101, 1010) and is saved in Vampire Folder 1, each
-       flip saved individually inside it. Then pair 2 flips by itself
-       through flip 0 thru 7, saved in Vampire Folder 2, and so on. */
-    vampirePairs = [];
-    var vampPatterns = ["1001", "0110", "1111", "0000", "0110", "1110", "1101", "1010"];
-    var vampFull = vampPatterns.map(function(pat){ return repeatTo(pat, r.n); });
-    for (var vk = 1; vk <= pairCount; vk++){
-      var pairFlips = [];
-      for (var vf = 0; vf <= 7; vf++){
-        var vPattern = vampPatterns[vf];
-        var vFull = vampFull[vf];
-        var vDigits = vFull.slice((vk - 1) * 2, vk * 2);
-        pairFlips.push({ pair:vk, flip:vf, pattern:vPattern, digits:vDigits });
-        var vBody = [];
-        vBody.push("Binary Number Rotator — Vampire Folder " + vk + " — Pair " + vk + " by itself");
-        vBody.push("Flip " + vf + " of 0 thru 7 — " + vPattern);
-        vBody.push("");
-        vBody.push("Pair " + vk + " flipping by itself, flip " + vf + ": (" + vDigits + ")");
-        vBody.push("The whole pattern at flip " + vf + ": (" + vPattern + ")");
-        vBody.push("The whole line at flip " + vf + " (" + r.n + " digits): (" + vFull + ")");
-        vBody.push("");
-        vBody.push("Vampire Folder " + vk + " holds pair " + vk + " and all its flips, each flip saved individually:");
-        for (var vj = 0; vj <= 7; vj++){
-          vBody.push("Flip " + vj + ": " + vampPatterns[vj] + " — pair " + vk +
-            " by itself (" + vampFull[vj].slice((vk - 1) * 2, vk * 2) + ")" +
-            (vj === vf ? "  <- this file" : ""));
-        }
-        vBody.push("");
-        vBody.push("Merge: this file has a Merge button in the storage. Merge pair " + vk +
-          " flip " + vf + " with any other pair and any of their flips 0 thru 7 you choose — as many pairs and flips as you choose — into one merged file.");
-        files.push({ name:"vampire-folder-" + vk + "-pair-" + vk + "-flip-" + vf + "-" + vPattern + ".txt",
-                     group:"vampire", pairNo:vk, flipNo:vf, pattern:vPattern, pairDigits:vDigits,
-                     desc:"Vampire Folder " + vk + " · Pair " + vk + " by itself · Flip " + vf +
-                          " of 0 thru 7 — " + vPattern + " — pair " + vk + " is (" + vDigits + ")",
-                     content:vBody.join("\n") + "\n" });
-      }
-      vampirePairs.push(pairFlips);
-    }
-    return files;
-  }
-
-  /* ---------- Library: every saved file, viewable in the app ---------- */
-  function saveToLibrary(files){
-    var added = files.map(function(f){
-      return { id:++fileSeq, name:f.name, desc:f.desc, content:f.content,
-               group:f.group || "main", fileNo:f.fileNo || null, pairLabel:f.pairLabel || "",
-               pairNo:f.pairNo || null, flipNo:(typeof f.flipNo === "number" ? f.flipNo : null),
-               pattern:f.pattern || "", pairDigits:f.pairDigits || "",
-               size:f.content.length };
-    });
-    library = added.concat(library);
-    document.getElementById("libFilter").value = "";
-    renderLibrary();
-    return added;
-  }
-  function renderLibrary(){
-    var list = document.getElementById("libList");
-    var q = document.getElementById("libFilter").value.trim().toLowerCase();
-    var shown = q ? library.filter(function(f){
-      var extra = "";
-      if (f.fileNo) extra += " folder 1 file " + f.fileNo + " " + f.pairLabel;
-      if (f.group === "vampire") extra += " vampire folder " + f.pairNo + " pair " + f.pairNo +
-        " flip " + f.flipNo + " " + f.pattern + " merge";
-      if (f.group === "merged") extra += " merged merge";
-      if (f.group === "fucku") extra += " fuck u cycle cycles 1 to 7 7 to 7 reverse merged pairs";
-      return (f.name + " " + f.desc + extra).toLowerCase().indexOf(q) !== -1;
-    }) : library;
-    document.getElementById("libCount").textContent = q
-      ? shown.length + " of " + library.length + " files"
-      : library.length + (library.length === 1 ? " file" : " files");
-    if (!library.length){
-      list.innerHTML = '<p class="lib-empty">No files yet — press Run.</p>';
-      return;
-    }
-    if (!shown.length){
-      list.innerHTML = '<p class="lib-empty">No file matches that — clear the finder to see every file.</p>';
-      return;
-    }
-    function itemHtml(f){
-      var badge = "";
-      if (f.group === "vampire"){
-        badge = '<div><span class="lib-file-no">Flip ' + f.flipNo + ' · ' + esc(f.pattern) + '</span>' +
-          '<span class="lib-pair">Pair ' + f.pairNo + ' by itself (' + esc(f.pairDigits) + ')</span></div>';
-      } else if (f.group === "fucku"){
-        badge = '<div><span class="lib-file-no">FUCK U</span>' +
-          '<span class="lib-pair">All flip cycles between the chosen pairs — 1 to 7 … 7 to 7 + reverse</span></div>';
-      } else if (f.group === "merged"){
-        badge = '<div><span class="lib-file-no">🧛 Merged</span>' +
-          '<span class="lib-pair">Pairs + flips merged into one file</span></div>';
-      } else if (f.group === "folder1" && f.fileNo){
-        badge = '<div><span class="lib-file-no">File ' + f.fileNo + '</span>' +
-          '<span class="lib-pair">' + esc(f.pairLabel) + '</span></div>';
-      } else if (f.name.indexOf("-everything") !== -1){
-        badge = '<div><span class="lib-file-no">★ Huge file</span>' +
-          '<span class="lib-pair">All the digits + all the flips together</span></div>';
-      }
-      var inMerge = f.group === "vampire" && mergeSel[f.pairNo + ":" + f.flipNo];
-      var mergeBtn = f.group === "vampire"
-        ? '<button class="lib-btn merge-btn' + (inMerge ? " on" : "") + '" type="button" data-merge-toggle="' +
-          f.pairNo + ":" + f.flipNo + '">' + (inMerge ? "✓ In merge" : "🧛 Merge") + '</button>'
-        : "";
-      return '<div class="lib-item' + (f.id === openFileId ? " open" : "") + (inMerge ? " in-merge" : "") + '">' +
-        '<div class="lib-meta">' + badge + '<div class="lib-name">' + esc(f.name) + '</div>' +
-        '<div class="lib-desc">' + esc(f.desc) + ' · ' + fmtBytes(f.size) + '</div></div>' +
-        mergeBtn +
-        '<button class="lib-btn" type="button" data-view="' + f.id + '">View</button>' +
-        '<button class="lib-btn ghost" type="button" data-download="' + f.id + '">⬇ Download</button>' +
-        '</div>';
-    }
-    var fuckuShown = shown.filter(function(f){ return f.group === "fucku"; });
-    var mergedShown = shown.filter(function(f){ return f.group === "merged"; });
-    var mainShown = shown.filter(function(f){ return f.group === "main"; });
-    var vampShown = shown.filter(function(f){ return f.group === "vampire"; });
-    var folderShown = shown.filter(function(f){ return f.group === "folder1"; });
+  function renderPairs(){
     var html = "";
-    if (fuckuShown.length){
-      html += '<div class="storage-head">FUCK U — all flip cycles between the chosen pairs<span>' +
-        fuckuShown.length + (fuckuShown.length === 1 ? " file" : " files") + '</span></div>' +
-        fuckuShown.map(itemHtml).join("");
-    }
-    if (mergedShown.length){
-      html += '<div class="storage-head">🧛 Merged files<span>' +
-        mergedShown.length + (mergedShown.length === 1 ? " file" : " files") + '</span></div>' +
-        mergedShown.map(itemHtml).join("");
-    }
-    if (mainShown.length){
-      html += '<div class="storage-head">★ Huge file &amp; main files<span>' +
-        mainShown.length + (mainShown.length === 1 ? " file" : " files") + '</span></div>' +
-        mainShown.map(itemHtml).join("");
-    }
-    if (vampShown.length){
-      var vampFolders = [], seenFolder = {};
-      vampShown.forEach(function(f){
-        if (!seenFolder[f.pairNo]){ seenFolder[f.pairNo] = []; vampFolders.push(f.pairNo); }
-        seenFolder[f.pairNo].push(f);
-      });
-      var folderLimit = q ? 40 : 12;
-      var foldersToShow = vampFolders.slice(0, folderLimit);
-      html += '<div class="vampire-head"><span class="folder-icon" aria-hidden="true">🧛</span>' +
-        '<div><div class="vampire-title">Vampire Folders</div>' +
-        '<div class="vampire-sub">Each pair flips by itself — Vampire Folder 1 = pair 1, flip 0 thru 7, ' +
-        'each flip saved individually · Vampire Folder 2 = pair 2, flip 0 thru 7 · and so on. ' +
-        'Every flip file has a Merge button.</div></div>' +
-        '<span class="lib-count">' + vampShown.length + ' flip files</span></div>';
-      foldersToShow.forEach(function(pairNo){
-        var flips = seenFolder[pairNo].slice().sort(function(a,b){ return a.flipNo - b.flipNo; });
-        var allIn = flips.length === 8 && flips.every(function(f){ return mergeSel[f.pairNo + ":" + f.flipNo]; });
-        html += '<div class="vfolder-head">🧛 Vampire Folder ' + pairNo +
-          ' <span>Pair ' + pairNo + ' by itself · flip 0 thru 7 · ' + flips.length + ' files</span>' +
-          '<button class="lib-btn merge-btn' + (allIn ? " on" : "") + '" type="button" data-merge-folder="' +
-          pairNo + '">' + (allIn ? "✓ Flip 0–7 in merge" : "🧛 Merge flip 0–7") + '</button></div>' +
-          flips.map(itemHtml).join("");
-      });
-      if (vampFolders.length > foldersToShow.length){
-        html += '<p class="lib-more">Showing Vampire Folders ' + foldersToShow[0] + '–' +
-          foldersToShow[foldersToShow.length - 1] + ' of ' + vampFolders.length +
-          ' folders here — type “vampire folder ' + vampFolders[foldersToShow.length] +
-          '” in the finder above to jump to any folder, or add any pairs in the Merge panel.</p>';
+    for (var p = 0; p < picks.length; p++){
+      html += '<section class="pair"><div class="pair-head"><h2>PAIR ' + (p+1) + '</h2>';
+      if (picks.length > 1){
+        html += '<button class="remove" type="button" data-remove="' + p + '">✕ Remove</button>';
       }
-    }
-    if (folderShown.length){
-      var folderLimit2 = q ? 200 : 60;
-      var folderToShow = folderShown.slice(0, folderLimit2);
-      html += '<div class="folder-head"><span class="folder-icon" aria-hidden="true">📁</span>' +
-        '<div><div class="folder-title">Folder 1</div>' +
-        '<div class="folder-sub">File 1 = pair 1 · File 2 = pair 1+2 · File 3 = pair 1+2+3 · and so on — ' +
-        'every pair with the pairs after it along with them, starting at the beginning, all the flips in every file.</div></div>' +
-        '<span class="lib-count">' + folderShown.length + (folderShown.length === 1 ? " file" : " files") + '</span></div>' +
-        folderToShow.map(itemHtml).join("");
-      if (folderShown.length > folderToShow.length){
-        html += '<p class="lib-more">Showing Folder 1 files 1–' + folderToShow.length + ' of ' +
-          folderShown.length + ' here — type “File 250” in the finder above to jump to any file.</p>';
+      html += '</div><div class="flips">';
+      for (var f = 0; f < 7; f++){
+        var on = picks[p] === f+1;
+        html += '<button class="flip' + (on ? ' on' : '') + '" type="button" aria-pressed="' + on +
+          '" data-pair="' + p + '" data-flip="' + (f+1) + '">' +
+          '<span class="n">' + (f+1) + '</span><span class="p">' + FLIPS[f] + '</span></button>';
       }
+      html += '</div></section>';
     }
-    list.innerHTML = html;
+    pairsEl.innerHTML = html;
+    if (picks.length >= MAX_PAIRS){
+      combineBtn.disabled = true;
+      combineBtn.textContent = "COMBINE — " + MAX_PAIRS + " PAIRS MAX";
+    } else {
+      combineBtn.disabled = false;
+      combineBtn.textContent = "COMBINE — ADD PAIR " + (picks.length + 1);
+    }
   }
-  function findFile(id){
-    for (var i = 0; i < library.length; i++) if (library[i].id === id) return library[i];
-    return null;
+
+  function renderCombined(){
+    var digits = "";
+    for (var p = 0; p < picks.length; p++) digits += FLIPS[picks[p]-1];
+    digitsEl.textContent = digits;
   }
-  function downloadFile(f){
-    var url = URL.createObjectURL(new Blob([f.content], { type:"text/plain;charset=utf-8" }));
+
+  /* Every possible combination, in order: pair 1's 7 flips with pair 2's
+     7 flips, and so on for every pair added. One combination per line,
+     nothing extra. Tap a line to pick it. */
+  function allCombinations(){
+    var out = [], combo = [];
+    function walk(pair){
+      if (pair === picks.length){
+        var digits = "";
+        for (var i = 0; i < combo.length; i++) digits += FLIPS[combo[i]-1];
+        out.push({ combo: combo.slice(), digits: digits });
+        return;
+      }
+      for (var f = 1; f <= 7; f++){ combo[pair] = f; walk(pair + 1); }
+    }
+    walk(0);
+    return out;
+  }
+
+  function renderList(){
+    var all = allCombinations();
+    listHead.innerHTML = "ALL POSSIBLE <span>(" +
+      all.length.toLocaleString("en-US") + ")</span>";
+
+    var html = "";
+    for (var i = 0; i < all.length; i++){
+      var isOn = true;
+      for (var j = 0; j < picks.length; j++){
+        if (all[i].combo[j] !== picks[j]) isOn = false;
+      }
+      html += '<button class="row' + (isOn ? ' on' : '') + '" type="button" data-combo="' +
+        all[i].combo.join(",") + '">' + all[i].digits + '</button>';
+    }
+    listEl.innerHTML = html;
+  }
+
+  /* The file: just the combinations in order, one per line, nothing extra. */
+  document.getElementById("downloadBtn").addEventListener("click", function(){
+    var lines = allCombinations().map(function(c){ return c.digits; });
+    var blob = new Blob([lines.join("\n") + "\n"], { type: "text/plain" });
     var a = document.createElement("a");
-    a.href = url; a.download = f.name;
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
-  }
-  function openReader(f){
-    openFileId = f.id;
-    document.getElementById("readerTitle").textContent = f.name + " · " + fmtBytes(f.size);
-    document.getElementById("readerBody").textContent = f.content;
-    var reader = document.getElementById("reader");
-    reader.hidden = false;
-    renderLibrary();
-    reader.scrollIntoView({ behavior:"smooth", block:"nearest" });
-  }
-  document.getElementById("libFilter").addEventListener("input", renderLibrary);
-  /* ---------- Merge: any pairs, any flips 0 thru 7, as many as you choose ---------- */
-  function mergeSelectedList(){
-    return Object.keys(mergeSel).filter(function(k){ return mergeSel[k]; })
-      .map(function(k){ var a = k.split(":"); return { pair:Number(a[0]), flip:Number(a[1]) }; })
-      .filter(function(x){ return vampirePairs[x.pair - 1] && vampirePairs[x.pair - 1][x.flip]; })
-      .sort(function(a,b){ return a.pair - b.pair || a.flip - b.flip; });
-  }
-  function updateMergeUI(){
-    var sel = mergeSelectedList();
-    document.getElementById("mergeCount").textContent =
-      sel.length + (sel.length === 1 ? " flip picked" : " flips picked");
-    document.getElementById("mergeGo").disabled = !sel.length;
-    var summary = document.getElementById("mergeSummary");
-    if (!sel.length){
-      summary.textContent = "Nothing picked yet — tap Merge on a flip file, or add pairs above.";
-      return;
-    }
-    var byPair = {}, order = [];
-    sel.forEach(function(x){
-      if (!byPair[x.pair]){ byPair[x.pair] = []; order.push(x.pair); }
-      byPair[x.pair].push(x.flip);
-    });
-    var parts = order.map(function(pair){
-      return "Pair " + pair + " flip " + byPair[pair].join(", ");
-    });
-    var text = "Picked: " + parts.join(" · ");
-    if (text.length > 700) text = text.slice(0, 700) + " … and more (" + order.length + " pairs picked)";
-    summary.textContent = text;
-  }
-  function refreshMerge(){
-    updateMergeUI();
-    renderLibrary();
-  }
-  function initMergePicks(){
-    var wrap = document.getElementById("mergeFlipPicks");
-    wrap.innerHTML = mergeFlipPick.map(function(on, f){
-      return '<button class="flip-pick' + (on ? " on" : "") + '" type="button" data-flip-pick="' + f +
-        '">Flip ' + f + '</button>';
-    }).join(" ");
-  }
-  document.getElementById("mergeFlipPicks").addEventListener("click", function(e){
-    var b = e.target.closest("[data-flip-pick]");
-    if (!b) return;
-    var f = Number(b.getAttribute("data-flip-pick"));
-    mergeFlipPick[f] = !mergeFlipPick[f];
-    initMergePicks();
-  });
-  function parsePairList(text){
-    var pairs = [], seen = {};
-    String(text || "").split(",").forEach(function(part){
-      part = part.trim();
-      if (!part) return;
-      var m = part.match(/^(\d+)\s*-\s*(\d+)$/);
-      if (m){
-        var a = Number(m[1]), b = Number(m[2]);
-        if (a > b){ var t = a; a = b; b = t; }
-        for (var k = a; k <= b && k <= vampirePairs.length; k++){
-          if (k >= 1 && !seen[k]){ seen[k] = true; pairs.push(k); }
-        }
-      } else if (/^\d+$/.test(part)){
-        var n = Number(part);
-        if (n >= 1 && n <= vampirePairs.length && !seen[n]){ seen[n] = true; pairs.push(n); }
-      }
-    });
-    return pairs.sort(function(a,b){ return a - b; });
-  }
-  function addPairsToMerge(pairs){
-    var flips = [];
-    mergeFlipPick.forEach(function(on, f){ if (on) flips.push(f); });
-    if (!flips.length) flips = [0,1,2,3,4,5,6,7];
-    pairs.forEach(function(pair){
-      flips.forEach(function(f){ mergeSel[pair + ":" + f] = true; });
-    });
-    refreshMerge();
-  }
-  document.getElementById("mergeAddPairs").addEventListener("click", function(){
-    var pairs = parsePairList(document.getElementById("mergePairInput").value);
-    if (!pairs.length){
-      document.getElementById("mergeSummary").textContent =
-        "Type pair numbers first — like 1,2 or 1-10 — pairs go 1 to " + vampirePairs.length + ".";
-      return;
-    }
-    addPairsToMerge(pairs);
-  });
-  document.getElementById("mergeAddAll").addEventListener("click", function(){
-    var pairs = [];
-    for (var k = 1; k <= vampirePairs.length; k++) pairs.push(k);
-    addPairsToMerge(pairs);
-  });
-  document.getElementById("mergeClear").addEventListener("click", function(){
-    mergeSel = {};
-    refreshMerge();
-  });
-  document.getElementById("mergeGo").addEventListener("click", function(){
-    var sel = mergeSelectedList();
-    if (!sel.length) return;
-    var byPair = {}, order = [], flipsPresent = {};
-    sel.forEach(function(x){
-      if (!byPair[x.pair]){ byPair[x.pair] = []; order.push(x.pair); }
-      byPair[x.pair].push(x);
-      flipsPresent[x.flip] = true;
-    });
-    var body = [];
-    body.push("Binary Number Rotator — Merged file");
-    body.push("Merged " + sel.length + " flip" + (sel.length === 1 ? "" : "s") +
-      " from " + order.length + " pair" + (order.length === 1 ? "" : "s") +
-      ": " + order.map(function(p){ return "pair " + p; }).join(", "));
-    body.push("Each pair flipped by itself through flip 0 thru 7 (1001, 0110, 1111, 0000, 0110, 1110, 1101, 1010) in its own Vampire Folder. The flips you chose are merged here into one file.");
-    body.push("");
-    order.forEach(function(pair){
-      body.push("Vampire Folder " + pair + " — Pair " + pair + " by itself:");
-      byPair[pair].forEach(function(x){
-        var d = vampirePairs[pair - 1][x.flip];
-        body.push("  Flip " + x.flip + " — " + d.pattern + " — pair " + pair + " is (" + d.digits + ")");
-      });
-      body.push("");
-    });
-    body.push("Merged lines — the chosen pairs joined together, flip by flip:");
-    Object.keys(flipsPresent).map(Number).sort(function(a,b){ return a - b; }).forEach(function(f){
-      var pairsAtFlip = sel.filter(function(x){ return x.flip === f; });
-      var joined = pairsAtFlip.map(function(x){ return vampirePairs[x.pair - 1][f].digits; }).join("");
-      body.push("Flip " + f + " — " + vampirePairs[0][f].pattern + " — pairs " +
-        pairsAtFlip.map(function(x){ return x.pair; }).join("+") + " merged: (" + joined + ")");
-    });
-    var name = order.length <= 6
-      ? "merged-pairs-" + order.join("-") + "-flips-" +
-        Object.keys(flipsPresent).sort().join("-") + ".txt"
-      : "merged-" + order.length + "-pairs-" + sel.length + "-flips.txt";
-    var added = saveToLibrary([{ name:name, group:"merged",
-      desc:"Merged " + sel.length + " flips from " + order.length + " pairs (" +
-        order.slice(0, 8).map(function(p){ return "pair " + p; }).join(", ") +
-        (order.length > 8 ? ", …" : "") + "), flips " +
-        Object.keys(flipsPresent).sort().join(", "),
-      content:body.join("\n") + "\n" }]);
-    updateMergeUI();
-    openReader(added[0]);
-  });
-  /* ---------- FUCK U: each pair's flips combined with the other
-     pairs you choose, lined up 1 to 7, 2 to 7, all the way up to
-     7 to 7, and reverse too — all possible cycles combination
-     between the pairs, on a list, run with the CYCLE button.
-     Every merged cycle carries ALL the chosen pairs together —
-     the two pairs, or more pairs when more are chosen — with a
-     flip from every pair in every cycle. All the possible flips
-     between the pairs are listed: for two pairs, flip 1 with
-     flips 1 thru 7, flip 2 with flips 1 thru 7, up to 7 to 7
-     (49 cycles), then reverse — the pairs in reverse order,
-     lined up the same way (49 more) = 98. Three pairs together
-     = 686 cycles, four pairs together = 4,802. ---------- */
-  var fuckuEntries = [], fuckuIdx = 0, fuckuTimer = null, fuckuPlaying = false;
-  function fuckuStatus(text){ document.getElementById("fuckuStatus").textContent = text; }
-  function stopCycle(){
-    if (fuckuTimer){ clearInterval(fuckuTimer); fuckuTimer = null; }
-    fuckuPlaying = false;
-    document.getElementById("cycleBtn").textContent = "▶ CYCLE";
-  }
-  function resetFuckU(){
-    stopCycle();
-    fuckuEntries = []; fuckuIdx = 0;
-    document.getElementById("fuckuCount").textContent = "0 cycles";
-    document.getElementById("cycleDisplay").hidden = true;
-    document.getElementById("cycleBtn").disabled = true;
-    document.getElementById("cyclePrev").disabled = true;
-    document.getElementById("cycleNext").disabled = true;
-    document.getElementById("fuckuList").innerHTML =
-      '<p class="cycle-empty">No cycles yet — tap FUCK U and every cycle between your chosen pairs lands here: 1 to 7, 2 to 7, all the way up to 7 to 7, and reverse too.</p>';
-    fuckuStatus("Pairs 1 and 2 are typed in — tap FUCK U, or type any other pairs you choose first.");
-  }
-  function showCycle(idx){
-    if (!fuckuEntries.length) return;
-    fuckuIdx = ((idx % fuckuEntries.length) + fuckuEntries.length) % fuckuEntries.length;
-    var e = fuckuEntries[fuckuIdx];
-    document.getElementById("cycleDisplay").hidden = false;
-    document.getElementById("cycleLabel").textContent =
-      "CYCLE " + (fuckuIdx + 1) + " OF " + fuckuEntries.length + " — " +
-      e.items.map(function(it){ return it.flip; }).join(" TO ") +
-      (e.reverse ? " — REVERSE" : "");
-    document.getElementById("cycleDigits").textContent = "(" + e.merged + ")";
-    document.getElementById("cycleDetail").textContent =
-      e.items.map(function(it){
-        return "Pair " + it.pair + " flip " + it.flip + " — " + it.pattern +
-          " — pair " + it.pair + " is (" + it.digits + ")";
-      }).join("  +  ") +
-      "  =  merged (" + e.merged + ") · patterns lined up (" +
-      e.items.map(function(it){ return it.pattern; }).join("") + ")";
-    var list = document.getElementById("fuckuList");
-    var lines = list.querySelectorAll("[data-cycle-idx]");
-    lines.forEach(function(line){
-      line.classList.toggle("active", Number(line.getAttribute("data-cycle-idx")) === fuckuIdx);
-    });
-    var active = list.querySelector('[data-cycle-idx="' + fuckuIdx + '"]');
-    if (active){
-      list.scrollTop = (active.offsetTop - list.offsetTop) -
-        list.clientHeight / 2 + active.clientHeight / 2;
-    }
-  }
-  function runFuckU(scrollToPanel){
-    var raw = document.getElementById("fuckuPairInput").value
-      .replace(/(\d)\s+(\d)/g, "$1,$2").replace(/(\d)\s+(\d)/g, "$1,$2");
-    var pairs = parsePairList(raw);
-    if (!vampirePairs.length){
-      fuckuStatus("Press RUN first so the pairs are flipped and saved, then tap FUCK U.");
-      return;
-    }
-    if (pairs.length < 2){
-      fuckuStatus("Choose at least 2 pairs — type them like 1,2 or 1,3 or 1,2,3. Pairs go 1 to " +
-        vampirePairs.length + ".");
-      document.getElementById("fuckuPanel").scrollIntoView({ behavior:"smooth", block:"start" });
-      return;
-    }
-    if (pairs.length > 4){
-      fuckuStatus("Every FUCK U merged cycle carries all the chosen pairs together with all " +
-        "their flips listed — choose up to 4 pairs at once (4 pairs together is already 4,802 cycles; " +
-        "5 pairs together would be 33,614). You picked " + pairs.length + " pairs.");
-      document.getElementById("fuckuPanel").scrollIntoView({ behavior:"smooth", block:"start" });
-      return;
-    }
-    stopCycle();
-    var entries = [], body = [];
-    var perDirection = Math.pow(7, pairs.length);
-    body.push("Binary Number Rotator \u2014 FUCK U");
-    body.push("Chosen pairs: " + pairs.map(function(p){ return "pair " + p; }).join(", "));
-    body.push("Every merged cycle carries all the chosen pairs together \u2014 the two pairs, or more pairs when more are chosen \u2014 with a flip from every pair in every cycle.");
-    body.push("Each pair's flips combined with the other pairs you chose, lined up 1 to 7, 2 to 7, 3 to 7, 4 to 7, 5 to 7, 6 to 7, all the way up to 7 to 7 \u2014 and reverse too, the pairs in reverse order, lined up the same way.");
-    body.push("All the possible flips between the pairs are listed in this merged list: " +
-      perDirection + " forward + " + perDirection + " reverse = " + (perDirection * 2) +
-      " cycles for pairs " + pairs.join(", ") + " together.");
-    var directions = [
-      { order:pairs.slice(), reverse:false },
-      { order:pairs.slice().reverse(), reverse:true }
-    ];
-    directions.forEach(function(dir){
-      body.push("");
-      body.push("Pairs " + dir.order.join(" + ") + " together" +
-        (dir.reverse ? " \u2014 REVERSE" : " \u2014 forward") +
-        " \u2014 every pair's flips lined up 1 to 7, 2 to 7, all the way up to 7 to 7:");
-      for (var c = 0; c < perDirection; c++){
-        var items = dir.order.map(function(pair, pos){
-          var flip = Math.floor(c / Math.pow(7, dir.order.length - 1 - pos)) % 7 + 1;
-          var d = vampirePairs[pair - 1][flip];
-          return { pair:pair, flip:flip, pattern:d.pattern, digits:d.digits };
-        });
-        var entry = { items:items, reverse:dir.reverse,
-                      merged:items.map(function(it){ return it.digits; }).join("") };
-        entries.push(entry);
-        body.push(items.map(function(it){ return it.flip; }).join(" to ") + ": " +
-          items.map(function(it){
-            return "Pair " + it.pair + " flip " + it.flip + " \u2014 " + it.pattern +
-              " \u2014 (" + it.digits + ")";
-          }).join(" + ") +
-          " = merged (" + entry.merged + ") \u00b7 patterns lined up (" +
-          items.map(function(it){ return it.pattern; }).join("") + ")" +
-          (dir.reverse ? " \u00b7 reverse" : ""));
-      }
-    });
-    body.splice(6, 0, "Total cycles in this list: " + entries.length + ".");
-    var name = "fuck-u-pairs-" + pairs.join("-") + "-flips-1-to-7-cycles.txt";
-    saveToLibrary([{ name:name, group:"fucku",
-      desc:"FUCK U — all " + entries.length + " flip cycles, pairs " + pairs.join(", ") +
-        " merged together in every cycle with all their flips, lined up 1 to 7, 2 to 7, " +
-        "all the way up to 7 to 7, and reverse too",
-      content:body.join("\n") + "\n" }]);
-    fuckuEntries = entries;
-    var html = "", lastHead = "";
-    entries.forEach(function(e, idx){
-      var head = "Pairs " + e.items.map(function(it){ return it.pair; }).join(" + ") +
-        " together" + (e.reverse ? " — REVERSE" : " — forward");
-      if (head !== lastHead){
-        lastHead = head;
-        html += '<div class="cycle-head">' + esc(head) +
-          " — every pair's flips, 1 to 7, 2 to 7 … 7 to 7 · tap a row to use it</div>" +
-          '<div class="cycle-row cycle-row-head" aria-hidden="true">' +
-          '<span>Cycle</span><span>Flips</span><span>All the pairs together</span><span>Merged</span></div>';
-      }
-      html += '<button class="cycle-line cycle-row" type="button" data-cycle-idx="' + idx +
-        '" aria-label="Use cycle ' + (idx + 1) + ', flips ' +
-        e.items.map(function(it){ return it.flip; }).join(" to ") +
-        ', merged ' + e.merged + '">' +
-        '<span class="cycle-no">#' + (idx + 1) + '</span>' +
-        '<span class="cycle-flips">' + e.items.map(function(it){ return it.flip; }).join(" to ") + '</span>' +
-        '<span class="cycle-items">' + e.items.map(function(it){
-          return '<span class="cycle-chip">Pair ' + it.pair + ' · flip ' + it.flip + ' · ' +
-            it.pattern + ' (' + it.digits + ')</span>';
-        }).join('<span class="cycle-plus">+</span>') + '</span>' +
-        '<span class="cycle-merged">(' + e.merged + ')' + (e.reverse ? ' rev' : '') + '</span>' +
-        "</button>";
-    });
-    document.getElementById("fuckuList").innerHTML = html;
-    document.getElementById("fuckuCount").textContent = entries.length + " cycles";
-    document.getElementById("cycleBtn").disabled = false;
-    document.getElementById("cyclePrev").disabled = false;
-    document.getElementById("cycleNext").disabled = false;
-    fuckuStatus("FUCK U done — " + entries.length + " cycles, pairs " + pairs.join(", ") +
-      " merged together in every cycle with all their flips listed: lined up 1 to 7, 2 to 7, " +
-      "all the way up to 7 to 7, and reverse too. Tap CYCLE to run through them, or quick-pick " +
-      "any row on the list to use that merged flip right away. Saved as " + name + " in the storage.");
-    showCycle(0);
-    if (scrollToPanel){
-      document.getElementById("fuckuPanel").scrollIntoView({ behavior:"smooth", block:"start" });
-    }
-  }
-  document.getElementById("fuckuGo").addEventListener("click", function(){ runFuckU(false); });
-  document.getElementById("bigFuckUBtn").addEventListener("click", function(){ runFuckU(true); });
-  document.getElementById("fuckuPairInput").addEventListener("keydown", function(e){
-    if (e.key === "Enter") runFuckU(false);
-  });
-  document.getElementById("fuckuUseMerge").addEventListener("click", function(){
-    var seen = {}, pairs = [];
-    mergeSelectedList().forEach(function(x){
-      if (!seen[x.pair]){ seen[x.pair] = true; pairs.push(x.pair); }
-    });
-    if (pairs.length < 2){
-      fuckuStatus("Pick flips from at least 2 pairs in the Merge panel below first — " +
-        "or just type the pairs you choose above, like 1,2.");
-      return;
-    }
-    document.getElementById("fuckuPairInput").value = pairs.join(",");
-    runFuckU(false);
-  });
-  document.getElementById("fuckuList").addEventListener("click", function(e){
-    var line = e.target.closest("[data-cycle-idx]");
-    if (!line) return;
-    stopCycle();
-    showCycle(Number(line.getAttribute("data-cycle-idx")));
-    var picked = fuckuEntries[fuckuIdx];
-    fuckuStatus("Picked cycle " + (fuckuIdx + 1) + " — flips " +
-      picked.items.map(function(it){ return it.flip; }).join(" to ") +
-      (picked.reverse ? " (reverse)" : "") + " — merged (" + picked.merged +
-      ") is loaded in the big display above, ready to use. Tap another row to quick-pick a different one.");
-  });
-  document.getElementById("cycleNext").addEventListener("click", function(){
-    stopCycle(); showCycle(fuckuIdx + 1);
-  });
-  document.getElementById("cyclePrev").addEventListener("click", function(){
-    stopCycle(); showCycle(fuckuIdx - 1);
-  });
-  document.getElementById("cycleBtn").addEventListener("click", function(){
-    if (!fuckuEntries.length) return;
-    if (fuckuPlaying){ stopCycle(); return; }
-    fuckuPlaying = true;
-    document.getElementById("cycleBtn").textContent = "⏸ STOP CYCLE";
-    fuckuTimer = setInterval(function(){ showCycle(fuckuIdx + 1); }, 650);
-  });
-  document.getElementById("libList").addEventListener("click", function(e){
-    var mt = e.target.closest("[data-merge-toggle]");
-    if (mt){
-      var key = mt.getAttribute("data-merge-toggle");
-      if (mergeSel[key]) delete mergeSel[key]; else mergeSel[key] = true;
-      refreshMerge();
-      return;
-    }
-    var mf = e.target.closest("[data-merge-folder]");
-    if (mf){
-      var pairNo = Number(mf.getAttribute("data-merge-folder"));
-      var allIn = true;
-      for (var f = 0; f <= 7; f++) if (!mergeSel[pairNo + ":" + f]) allIn = false;
-      for (var g = 0; g <= 7; g++){
-        if (allIn) delete mergeSel[pairNo + ":" + g];
-        else mergeSel[pairNo + ":" + g] = true;
-      }
-      refreshMerge();
-      return;
-    }
-    var v = e.target.closest("[data-view]"), d = e.target.closest("[data-download]");
-    if (v){ var file = findFile(Number(v.getAttribute("data-view"))); if (file) openReader(file); }
-    if (d){ var dl = findFile(Number(d.getAttribute("data-download"))); if (dl) downloadFile(dl); }
-  });
-  document.getElementById("readerClose").addEventListener("click", function(){
-    document.getElementById("reader").hidden = true;
-    openFileId = null; renderLibrary();
-  });
-  document.getElementById("readerDownload").addEventListener("click", function(){
-    var f = findFile(openFileId); if (f) downloadFile(f);
+    a.href = URL.createObjectURL(blob);
+    a.download = "combinations-" + picks.length + "-pairs.txt";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
   });
 
-  /* ---------- Render: each pair flips by itself ----------
-     Pair 1 alone flips through flip 0 thru 7 first, saved in
-     Vampire Folder 1. Then pair 2 flips by itself through flip 0
-     thru 7, saved in Vampire Folder 2, and so on pair by pair.
-     Early pairs hold long enough to read, then it fast-forwards. */
-  var lastResult = null;
-  var lastSaved = [];
-  var pairTimer = null, pairK = 0, pairSub = 0, pairTotal = 0, pairPlaying = false, pairEls = null;
-  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function render(){ renderPairs(); renderCombined(); renderList(); }
 
-  /* Time for each flip of a stage. Early pairs hold long enough to
-     watch all 0s and 1s change together; later pairs fast-forward,
-     but every flip still swaps the whole line in one instant. */
-  function flipDelay(k, total){
-    if (total <= 6) return 520;
-    if (k <= 1) return 520;
-    if (k <= 2) return 420;
-    if (k <= 4) return 300;
-    if (k <= 8) return 170;
-    if (k <= 16) return 80;
-    if (k <= 32) return 35;
-    if (k <= 64) return 16;
-    if (k <= 128) return 8;
-    return 3;
-  }
-  function pairDone(){ return pairK >= pairTotal && pairSub >= 7; }
-  function pairFileFor(k, sub){
-    for (var i = 0; i < lastSaved.length; i++){
-      var f = lastSaved[i];
-      if (f.group === "vampire" && f.pairNo === k && f.flipNo === sub) return f;
-    }
-    return null;
-  }
-  function updatePairButtons(){
-    var pauseBtn = document.getElementById("pauseFlips");
-    var finishBtn = document.getElementById("finishFlips");
-    var done = pairDone();
-    pauseBtn.disabled = done;
-    finishBtn.disabled = done;
-    pauseBtn.textContent = done ? "✓ All pairs flipped" : (pairPlaying ? "⏸ Pause" : "▶ Resume");
-  }
-  function showPairStage(k, sub){
-    if (!lastResult || !pairEls) return;
-    if (typeof sub !== "number") sub = pairSub;
-    var r = lastResult;
-    var flips = vampirePairs[k - 1] || [];
-    var cur = flips[sub] || { pattern:"", digits:"" };
-    pairEls.rows.forEach(function(row, idx){
-      var d = flips[idx];
-      if (d) row.digits.textContent = "(" + d.digits + ")";
-      row.el.classList.toggle("active", idx === sub);
-    });
-    pairEls.liveDigits.textContent = "(" + cur.digits + ")";
-    pairEls.liveLabel.textContent =
-      "FLIP " + sub + " OF 0 THRU 7 — " + cur.pattern +
-      " — pair " + k + " by itself, all at the same time";
-    if (!reduceMotion && flipDelay(k, pairTotal) >= 60 && pairEls.liveDigits.animate){
-      pairEls.liveDigits.animate(
-        [{ transform:"rotateX(0)", opacity:1 },
-         { transform:"rotateX(84deg)", opacity:.2, offset:.45 },
-         { transform:"rotateX(-84deg)", opacity:.2, offset:.55 },
-         { transform:"rotateX(0)", opacity:1 }],
-        { duration:380, easing:"ease" });
-    }
-    pairEls.title.textContent = r.n === 1
-      ? "Digit 1 alone — flipping by itself"
-      : "Pair " + k + " alone — flipping by itself";
-    pairEls.count.textContent = "🧛 Vampire Folder " + k + " · flip " + sub +
-      " of 0 thru 7 · pair " + k + " of " + pairTotal;
-    pairEls.fill.style.width = (pairTotal ? (((k - 1) + (sub + 1) / 8) / pairTotal) * 100 : 100) + "%";
-    var f = pairFileFor(k, sub);
-    pairEls.saved.textContent = f
-      ? "✓ Saved in 🧛 Vampire Folder " + k + ", Flip " + sub + ": " + f.name +
-        " — each flip saved individually inside Vampire Folder " + k +
-        (pairDone() ? " · All pairs done — every pair flipped by itself, flip 0 thru 7, every flip saved." : "")
-      : "";
-    updatePairButtons();
-  }
-  function clearPairTimer(){ if (pairTimer){ clearTimeout(pairTimer); pairTimer = null; } }
-  function schedulePair(){
-    clearPairTimer();
-    if (pairDone()){ pairPlaying = false; updatePairButtons(); return; }
-    pairPlaying = true; updatePairButtons();
-    pairTimer = setTimeout(function(){
-      if (pairSub < 7) pairSub++;
-      else { pairK++; pairSub = 0; }
-      showPairStage(pairK, pairSub);
-      schedulePair();
-    }, flipDelay(pairK, pairTotal));
-  }
-  function startPairSequence(){
-    clearPairTimer();
-    pairK = 1;
-    pairSub = 0;
-    showPairStage(pairK, pairSub);
-    schedulePair();
-  }
-  function renderBlocks(r){
-    clearPairTimer();
-    var patterns = ["1001", "0110", "1111", "0000", "0110", "1110", "1101", "1010"];
-    var rows = patterns.map(function(pattern, idx){
-      return '<div class="pair-row"><div class="pair-row-label">Flip ' + idx + ' — ' + pattern +
-        '</div><div class="digits pair-flip-digits"></div></div>';
-    }).join("");
-    document.getElementById("digitBlocks").innerHTML =
-      '<div class="digit-block pair-stage">' +
-        '<div class="digit-head"><span class="name" id="pairStageTitle"></span>' +
-        '<span class="count" id="pairStageCount"></span></div>' +
-        '<div class="pair-progress"><div id="pairProgressFill"></div></div>' +
-        '<p class="pair-saved" id="pairSaved"></p>' +
-        '<div class="flip-live"><div class="flip-live-label" id="flipLiveLabel"></div>' +
-        '<div class="digits flip-live-digits vamp-digits" id="flipLiveDigits"></div></div>' +
-        '<div id="pairRows">' + rows + '</div>' +
-        '<button class="lib-btn ghost pair-view" id="pairViewFile" type="button">View this vampire flip file</button>' +
-      '</div>';
-    pairEls = {
-      title: document.getElementById("pairStageTitle"),
-      count: document.getElementById("pairStageCount"),
-      fill: document.getElementById("pairProgressFill"),
-      saved: document.getElementById("pairSaved"),
-      liveLabel: document.getElementById("flipLiveLabel"),
-      liveDigits: document.getElementById("flipLiveDigits"),
-      rows: Array.prototype.map.call(document.querySelectorAll("#pairRows .pair-row"), function(row){
-        return { el: row, digits: row.querySelector(".pair-flip-digits") };
-      })
-    };
-    pairTotal = Math.max(1, Math.floor(r.n / 2));
-    document.getElementById("pairViewFile").addEventListener("click", function(){
-      clearPairTimer(); pairPlaying = false; updatePairButtons();
-      var f = pairFileFor(pairK, pairSub);
-      if (f) openReader(f);
-    });
-    bulbCard.classList.add("flash");
-    setTimeout(function(){ bulbCard.classList.remove("flash"); }, 650);
-    startPairSequence();
-  }
-  document.getElementById("replayFlips").addEventListener("click", function(){
-    if (lastResult) renderBlocks(lastResult);
-  });
-  document.getElementById("pauseFlips").addEventListener("click", function(){
-    if (pairPlaying){ clearPairTimer(); pairPlaying = false; updatePairButtons(); }
-    else if (!pairDone()){ schedulePair(); }
-  });
-  document.getElementById("finishFlips").addEventListener("click", function(){
-    clearPairTimer(); pairPlaying = false;
-    pairK = pairTotal;
-    pairSub = 7;
-    showPairStage(pairK, pairSub);
-  });
-
-  function run(downloadNow){
-    var raw = input.value.replace(/[^0-9]/g, "");
-    var n = parseInt(raw, 10);
-    if (!raw || isNaN(n) || n < 1 || n > 1000){
-      errorMsg.textContent = "Type a number of digits from 1 to 1000 — like =1000 — then press Run.";
-      errorMsg.classList.add("show");
-      return;
-    }
-    errorMsg.classList.remove("show");
-    input.value = String(n);
-    var t0 = performance.now();
-    var r = computeAll(n);
-    var files = buildFiles(r);
-    mergeSel = {};
-    var saved = saveToLibrary(files);
-    updateMergeUI();
-    resetFuckU();
-    var ms = Math.max(1, Math.round(performance.now() - t0));
-
-    expr.textContent = "=" + n + " digits → Flips, all at the same time + combinations + patterns";
-    document.getElementById("resultsTitle").textContent = "Instant answer — " + n + " digits";
-    document.getElementById("statDigits").textContent = n;
-    document.getElementById("statPairs").textContent = Math.floor(n/2) + (n % 2 ? " + 1 left over" : "");
-    document.getElementById("statFiles").textContent = saved.length + " saved";
-    document.getElementById("statTime").textContent = ms + " ms";
-    document.getElementById("statPow").textContent = n;
-    document.getElementById("statTotal").textContent = r.total.toString();
-    bulbStatus.innerHTML = "Done — <b>" + n + " digits</b> counted, patterned and every file saved in <b>" + ms + " ms</b>. <b>Each pair flips by itself</b>, flip 0 thru 7: <b>pair 1 alone</b> in <b>🧛 Vampire Folder 1</b>, then <b>pair 2 by itself</b> in <b>Vampire Folder 2</b>, and so on — each flip saved individually, every flip file with a <b>Merge button</b>.";
-
-    lastResult = r;
-    lastSaved = saved;
-    renderBlocks(r);
-
-    document.getElementById("firstTitle").textContent =
-      n <= 18 ? "Every combination — first ones" : "First combinations";
-    document.getElementById("lastTitle").textContent = "Last combinations";
-    document.getElementById("firstCombos").textContent =
-      r.first.map(function(c){ return "(" + c + ")"; }).join("\n");
-    document.getElementById("lastCombos").textContent =
-      r.last.map(function(c){ return "(" + c + ")"; }).join("\n");
-    document.getElementById("patternPreview").textContent = r.patterns.map(function(p){
-      var shown = p.digits.length > 40 ? p.digits.slice(0, 40) + "…" : p.digits;
-      return p.name + ": (" + shown + ")";
-    }).join("\n");
-    document.getElementById("comboNote").innerHTML = n <= 18
-      ? "All <b>" + r.total.toString() + " combinations</b> are listed in full in the combinations file in the storage."
-      : "The exact total above is every combination that exists at <b>" + n + " digits</b>, worked out instantly like a calculator — listing them one by one would take longer than forever and no file could hold them, so the storage file carries the total with the first and last combinations. Every pattern and every flip is saved in full, and each pair is saved by itself in its Vampire Folder, flip 0 thru 7, ready to merge.";
-
-    markPreset(n);
-    if (downloadNow) downloadFile(saved[0]);
-  }
-
-  /* ---------- Calculator keys, Run, presets ---------- */
-  document.getElementById("keys").addEventListener("click", function(e){
-    var btn = e.target.closest("[data-key]");
+  pairsEl.addEventListener("click", function(e){
+    var btn = e.target.closest("button");
     if (!btn) return;
-    var k = btn.getAttribute("data-key");
-    if (k === "equals"){ run(true); return; }
-    if (k === "clear"){ input.value = ""; expr.textContent = "Flips, all at the same time · combinations · patterns"; input.focus(); return; }
-    if (k === "back"){ input.value = input.value.slice(0, -1); return; }
-    var next = (input.value.replace(/[^0-9]/g, "") + k).replace(/^0+(?=\d)/, "");
-    input.value = next.slice(0, 4);
-  });
-  document.getElementById("runBtn").addEventListener("click", function(){ run(true); });
-  document.getElementById("bigRunBtn").addEventListener("click", function(){ run(true); });
-  document.getElementById("bigFilesBtn").addEventListener("click", function(){
-    document.getElementById("libFilter").value = "";
-    renderLibrary();
-    var storage = document.getElementById("library");
-    storage.scrollIntoView({ behavior:"smooth", block:"start" });
-    storage.classList.add("storage-flash");
-    setTimeout(function(){ storage.classList.remove("storage-flash"); }, 1800);
-  });
-  input.addEventListener("keydown", function(e){ if (e.key === "Enter") run(true); });
-  input.addEventListener("input", function(){
-    input.value = input.value.replace(/[^0-9]/g, "").slice(0, 4);
+    if (btn.hasAttribute("data-remove")){
+      picks.splice(Number(btn.getAttribute("data-remove")), 1);
+    } else {
+      picks[Number(btn.getAttribute("data-pair"))] = Number(btn.getAttribute("data-flip"));
+    }
+    render();
   });
 
-  var presetValues = [2, 4, 6, 8, 10, 16, 100, 500, 1000];
-  var presetsEl = document.getElementById("presets");
-  presetsEl.innerHTML = presetValues.map(function(v){
-    return '<button class="preset" type="button" data-preset="' + v + '">=' + v + '</button>';
-  }).join("");
-  function markPreset(n){
-    presetsEl.querySelectorAll("[data-preset]").forEach(function(b){
-      b.classList.toggle("on", Number(b.getAttribute("data-preset")) === n);
-    });
-  }
-  presetsEl.addEventListener("click", function(e){
-    var b = e.target.closest("[data-preset]");
-    if (!b) return;
-    input.value = b.getAttribute("data-preset");
-    run(false);
+  combineBtn.addEventListener("click", function(){
+    if (picks.length < MAX_PAIRS){ picks.push(1); render(); }
   });
 
-  initMergePicks();
-  /* Open with the full 1000-digit answer already on screen and saved */
-  run(false);
+  listEl.addEventListener("click", function(e){
+    var row = e.target.closest(".row");
+    if (!row) return;
+    picks = row.getAttribute("data-combo").split(",").map(Number);
+    render();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  render();
 })();
 </script>
 </body>
