@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Watch The Codes Run</title>
+<style>
+body{background:#000;color:#fff;font-family:monospace;margin:0;padding:12px;text-align:center}
+#code{font-size:40px;letter-spacing:3px}
+#count{color:#f55;font-size:20px}
+#big{display:flex;justify-content:center;gap:4px;margin:20px 0;min-height:90px}
+#big div{width:80px;height:90px;border:2px solid #444}
+.p0{background:#fff}.p1{background:#000;box-shadow:0 0 18px #f00}
+button{background:#d4a017;color:#000;border:0;padding:14px 30px;font-size:20px;font-weight:bold;margin:4px;border-radius:6px}
+button.red{background:#c00;color:#fff}
+#strip{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;max-width:640px;margin:16px auto}
+#strip div{width:26px;height:26px;border:1px solid #333}
+</style></head><body>
+<h2>WATCH THE CODES RUN</h2>
+<div id="count">Code 1 of 2</div>
+<div id="code">(0)</div>
+<div id="big"><div class="p0"></div></div>
+<button id="play">PLAY</button>
+<button class="red" id="stop">STOP</button><br>
+<label>Speed <input type="range" id="speed" min="1" max="10" value="2"></label>
+<span id="spd">2 / sec</span>
+<div id="strip"></div>
+<script>
+const CODES = ['(0)','(1)'];
+let i = 0, timer = null, runs = 0;
+function show(idx){
+  document.getElementById('count').textContent = 'Code ' + (idx + 1) + ' of 2  |  Run ' + (runs + 1);
+  document.getElementById('code').textContent = CODES[idx];
+  const big = document.getElementById('big'); big.innerHTML = '';
+  const bit = CODES[idx][1];
+  const d = document.createElement('div'); d.className = bit === '1' ? 'p1' : 'p0'; big.appendChild(d);
+  const s = document.createElement('div'); s.className = bit === '1' ? 'p1' : 'p0'; document.getElementById('strip').appendChild(s);
+}
+function runOne(){ show(i); i = (i + 1) % 2; if (i === 0) runs++; }
+function stop(){ clearInterval(timer); timer = null; document.getElementById('play').textContent = 'PLAY'; }
+document.getElementById('play').onclick = () => {
+  if (timer) { stop(); return; }
+  document.getElementById('play').textContent = 'PAUSE';
+  timer = setInterval(runOne, 1000 / +document.getElementById('speed').value);
+};
+document.getElementById('stop').onclick = stop;
+document.getElementById('speed').oninput = (e) => { document.getElementById('spd').textContent = e.target.value + ' / sec'; if (timer) { stop(); document.getElementById('play').click(); } };
+show(0);
+</script></body></html>
