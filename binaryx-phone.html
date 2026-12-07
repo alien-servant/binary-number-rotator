@@ -8,233 +8,516 @@
 <title>BinaryX Phone Screen</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { height: 100%; }
   body {
-    margin: 0; overflow: hidden; color: #f3ead2; background: #000;
+    margin: 0; overflow: hidden; color: #ffd9d4;
+    background:
+      repeating-linear-gradient(115deg, rgba(255,32,32,.05) 0 2px, transparent 2px 26px),
+      radial-gradient(120% 90% at 50% 0%, #2a0303 0%, #0d0101 55%, #000 100%);
     font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   }
   button, input { font: inherit; }
-  button { cursor: pointer; }
+  button { cursor: pointer; color: inherit; }
 
+  /* octagon cut corners, used across the whole phone */
   .app {
+    position: relative;
     height: 100dvh; width: 100%; max-width: 640px; margin: 0 auto;
-    display: grid; grid-template-rows: minmax(0, 1fr) auto auto;
+    display: grid; grid-template-rows: minmax(0, 1fr) calc(112px + env(safe-area-inset-bottom));
     grid-template-columns: minmax(0, 1fr);
   }
   .app > * { min-width: 0; }
 
-  /* The virtual screen: pure black, nothing displayed on it.
-     6,000 x 6,000 virtual pixels live inside it; you write BinaryX
-     on the black surface and every 0 / 1 controls a pixel. */
+  /* ---------- phone shell: red alien cyberpunk octagon frame ---------- */
+  .screen-shell {
+    margin: 4px 4px 0; padding: 4px; min-height: 0;
+    clip-path: polygon(34px 0, calc(100% - 34px) 0, 100% 34px, 100% calc(100% - 34px),
+                       calc(100% - 34px) 100%, 34px 100%, 0 calc(100% - 34px), 0 34px);
+    background:
+      repeating-linear-gradient(90deg, rgba(255,70,70,.55) 0 10px, rgba(90,4,4,.9) 10px 20px) top / 100% 4px no-repeat,
+      repeating-linear-gradient(90deg, rgba(255,70,70,.55) 0 10px, rgba(90,4,4,.9) 10px 20px) bottom / 100% 4px no-repeat,
+      linear-gradient(155deg, #ff2a2a 0%, #7d0a0a 22%, #1c0202 48%, #5c0606 76%, #ff3838 100%);
+    filter: drop-shadow(0 0 18px rgba(255,20,20,.35));
+  }
+  /* The screen itself: empty and black. No BinaryX, no code, nothing
+     on it until it is touched. 6,000 x 6,000 virtual pixels inside. */
   .screen {
-    position: relative; overflow: hidden; background: #000;
+    position: relative; overflow: hidden; background: #000; height: 100%;
+    clip-path: polygon(31px 0, calc(100% - 31px) 0, 100% 31px, 100% calc(100% - 31px),
+                       calc(100% - 31px) 100%, 31px 100%, 0 calc(100% - 31px), 0 31px);
     touch-action: none; user-select: none; -webkit-user-select: none;
   }
   .screen canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-
-  /* ---------- tiny code window across the very top ---------- */
-  .topbar {
-    position: absolute; top: 0; left: 0; right: 0; z-index: 5;
-    display: flex; gap: 6px; align-items: stretch;
-    padding: calc(5px + env(safe-area-inset-top)) 6px 5px;
-    background: linear-gradient(180deg, rgba(16,13,9,.94), rgba(0,0,0,.88));
-    border-bottom: 1px solid rgba(216,178,106,.5);
-    box-shadow: 0 6px 18px rgba(0,0,0,.65);
+  #arms { z-index: 1; pointer-events: none; }
+  /* dented depth: edges sink into the phone */
+  .screen::before {
+    content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+    background:
+      radial-gradient(38% 26% at 0% 0%, rgba(0,0,0,.92), rgba(0,0,0,0) 70%),
+      radial-gradient(38% 26% at 100% 0%, rgba(0,0,0,.92), rgba(0,0,0,0) 70%),
+      radial-gradient(38% 26% at 0% 100%, rgba(0,0,0,.92), rgba(0,0,0,0) 70%),
+      radial-gradient(38% 26% at 100% 100%, rgba(0,0,0,.92), rgba(0,0,0,0) 70%),
+      linear-gradient(180deg, rgba(0,0,0,.88), rgba(0,0,0,0) 9%, rgba(0,0,0,0) 91%, rgba(0,0,0,.88)),
+      linear-gradient(90deg, rgba(0,0,0,.88), rgba(0,0,0,0) 7%, rgba(0,0,0,0) 93%, rgba(0,0,0,.88));
+    box-shadow:
+      inset 0 26px 34px rgba(0,0,0,.95), inset 0 -26px 34px rgba(0,0,0,.95),
+      inset 26px 0 34px rgba(0,0,0,.95), inset -26px 0 34px rgba(0,0,0,.95);
   }
+  .screen::after {
+    content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none;
+    box-shadow:
+      inset 0 10px 18px -10px rgba(255,60,60,.30),
+      inset 0 -12px 20px -12px rgba(255,30,30,.34);
+    opacity: .45; transition: opacity .4s ease;
+  }
+  .app.awake .screen::after { opacity: 1; }
+
+  /* ---------- phone chin below the screen (keeps the screen size) ---------- */
+  .chin {
+    position: relative; margin: 0 4px 4px; cursor: pointer;
+    clip-path: polygon(28px 0, calc(100% - 28px) 0, 100% 28px, 100% calc(100% - 28px),
+                       calc(100% - 28px) 100%, 28px 100%, 0 calc(100% - 28px), 0 28px);
+    background:
+      repeating-linear-gradient(115deg, rgba(255,40,40,.16) 0 3px, transparent 3px 22px),
+      linear-gradient(180deg, #300404, #0c0101 55%, #1e0303);
+    box-shadow: inset 0 1px 0 rgba(255,90,90,.5);
+  }
+  .chin::before, .chin::after {
+    content: ""; position: absolute; left: 50%; top: 50%;
+    transform: translate(-50%, -50%);
+    clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%);
+  }
+  .chin::before {
+    width: 52px; height: 52px;
+    background: linear-gradient(160deg, #ff4040, #6d0808 60%, #ff2a2a);
+    filter: drop-shadow(0 0 10px rgba(255,30,30,.65));
+  }
+  .chin::after { width: 42px; height: 42px; background: #070000; }
+
+  /* ---------- tiny code window across the very top (after touch) ---------- */
+  .topbar {
+    position: absolute; top: 0; left: 0; right: 0; z-index: 13;
+    display: flex; gap: 6px; align-items: stretch;
+    padding: calc(7px + env(safe-area-inset-top)) 34px 7px;
+    background: linear-gradient(180deg, rgba(46,3,3,.96), rgba(5,0,0,.92));
+    border-bottom: 1px solid rgba(255,64,64,.65);
+    box-shadow: 0 6px 22px rgba(255,0,0,.22);
+    transform: translateY(-115%); opacity: 0; visibility: hidden;
+    transition: transform .42s cubic-bezier(.22,.9,.28,1), opacity .3s ease, visibility .42s;
+  }
+  .app.awake .topbar { transform: none; opacity: 1; visibility: visible; }
   .topcode {
-    flex: 1 1 auto; min-width: 0; overflow: hidden; border-radius: 8px;
-    padding: 3px 8px 4px; background: #020202;
-    border: 1px solid rgba(216,178,106,.35);
-    box-shadow: inset 0 2px 8px rgba(0,0,0,.95);
+    flex: 1 1 auto; min-width: 0; overflow: hidden; padding: 4px 10px 5px;
+    background: #050000;
+    clip-path: polygon(9px 0, calc(100% - 9px) 0, 100% 9px, 100% calc(100% - 9px),
+                       calc(100% - 9px) 100%, 9px 100%, 0 calc(100% - 9px), 0 9px);
+    box-shadow: inset 0 0 0 1px rgba(255,64,64,.5), inset 0 2px 10px rgba(0,0,0,.95);
   }
   #topMeta {
-    font-size: 8.5px; letter-spacing: .14em; color: #c9a961;
+    font-size: 8.5px; letter-spacing: .14em; color: #ff8a7a;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   #topCode {
-    font-size: 11px; line-height: 1.25; letter-spacing: .08em; color: #fff3d6;
-    white-space: nowrap; overflow: hidden;
+    font-size: 11px; line-height: 1.25; letter-spacing: .08em; color: #ffe9e4;
+    white-space: nowrap; overflow: hidden; text-shadow: 0 0 8px rgba(255,40,40,.8);
   }
-  .topbar button {
-    flex: none; min-height: 38px; border-radius: 8px; padding: 0 11px;
-    font-size: 10.5px; font-weight: 600; letter-spacing: .14em;
+  .topbar button, .vault button, .fxall button, .deckrow2 button {
+    clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px),
+                       calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px);
+    font-family: Orbitron, "IBM Plex Mono", monospace; font-weight: 700;
+    background: linear-gradient(180deg, #3d0505, #120101);
+    box-shadow: inset 0 0 0 1px rgba(255,80,80,.65), inset 0 1px 0 rgba(255,180,170,.35);
+    color: #ffd9d4;
   }
+  .topbar button { flex: none; min-height: 38px; padding: 0 13px; font-size: 10.5px; letter-spacing: .14em; border: 0; }
   #engineToggle {
-    border: 1px solid rgba(255,120,110,.55); color: #ffe3de;
-    background: linear-gradient(180deg, #7a1710, #3d0a06);
-    box-shadow: inset 0 1px 0 rgba(255,200,190,.35);
+    background: linear-gradient(180deg, #c41414, #570404);
+    box-shadow: inset 0 0 0 1px rgba(255,150,140,.8), 0 0 14px rgba(255,20,20,.45);
   }
   #engineToggle.start {
-    border-color: transparent; color: #171106;
-    background: linear-gradient(180deg, #ffe9b8, #d8b26a 55%, #a97f38);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.75);
+    color: #1a0000;
+    background: linear-gradient(180deg, #ffb3a3, #ff3838 55%, #a80d0d);
   }
-  #filesBtn {
-    border: 1px solid rgba(216,178,106,.55); color: #ecd9a8;
-    background: linear-gradient(180deg, #211b12, #0c0a08);
-  }
-  .topbar button:active { filter: brightness(1.35); }
+  .topbar button:active, .vault button:active, .deckrow2 button:active { filter: brightness(1.5); }
 
   /* ---------- files vault ---------- */
   .vault {
-    position: absolute; inset: 0; z-index: 4; overflow-y: auto;
+    position: absolute; inset: 0; z-index: 12; overflow-y: auto;
     overscroll-behavior: contain; touch-action: pan-y;
-    padding: calc(58px + env(safe-area-inset-top)) 12px 16px;
-    background: linear-gradient(180deg, rgba(10,8,6,.97), rgba(0,0,0,.98));
+    padding: calc(64px + env(safe-area-inset-top)) 14px 245px;
+    background: linear-gradient(180deg, rgba(24,1,1,.98), rgba(0,0,0,.99));
   }
   .vault[hidden] { display: none; }
   .vault-head { display: flex; gap: 10px; align-items: flex-start; justify-content: space-between; }
   .vault h2 {
-    margin: 0; font-family: Cinzel, Georgia, serif; font-size: 16px;
-    letter-spacing: .24em; color: #f6ecd2;
+    margin: 0; font-family: Orbitron, monospace; font-size: 16px;
+    letter-spacing: .3em; color: #ffe9e4; text-shadow: 0 0 12px rgba(255,30,30,.8);
   }
-  #vaultStats { margin: 4px 0 0; font-size: 11px; line-height: 1.5; color: #cbb887; }
-  .vault button {
-    min-height: 40px; border-radius: 9px; padding: 0 13px; flex: none;
-    border: 1px solid rgba(216,178,106,.5); color: #ecd9a8;
-    background: linear-gradient(180deg, #211b12, #0c0a08);
-    font-size: 10px; letter-spacing: .16em;
-  }
+  #vaultStats { margin: 4px 0 0; font-size: 11px; line-height: 1.5; color: #ff9d8f; }
+  .vault button { min-height: 40px; padding: 0 15px; flex: none; border: 0; font-size: 10px; letter-spacing: .16em; }
   .vault-open { display: flex; gap: 7px; margin: 14px 0 10px; }
   .vault-open input {
-    flex: 1 1 auto; min-width: 0; min-height: 40px; border-radius: 9px; padding: 0 12px;
-    background: #050505; border: 1px solid rgba(216,178,106,.4);
-    color: #fff3d6; font-size: 14px; outline: 0;
+    flex: 1 1 auto; min-width: 0; min-height: 40px; padding: 0 12px;
+    background: #050000; border: 1px solid rgba(255,64,64,.55);
+    color: #ffe9e4; font-size: 14px; outline: 0;
+    clip-path: polygon(9px 0, calc(100% - 9px) 0, 100% 9px, 100% calc(100% - 9px),
+                       calc(100% - 9px) 100%, 9px 100%, 0 calc(100% - 9px), 0 9px);
   }
   .file-detail {
-    border: 1px solid rgba(216,178,106,.45); border-radius: 10px;
-    padding: 10px 12px; margin-bottom: 12px; background: #0a0908;
-    font-size: 11.5px; line-height: 1.65; color: #efe3c2; word-break: break-all;
+    border: 1px solid rgba(255,64,64,.55); padding: 10px 12px; margin-bottom: 12px;
+    background: #0a0000; font-size: 11.5px; line-height: 1.65; color: #ffd9d4; word-break: break-all;
   }
-  .file-detail .bits { color: #fff3d6; letter-spacing: .06em; }
+  .file-detail .bits { color: #fff; letter-spacing: .06em; }
   .file-detail button { margin-top: 8px; }
-  .vault h3 { margin: 12px 0 6px; font-size: 10.5px; letter-spacing: .24em; color: #c9a961; }
+  .vault h3 { margin: 12px 0 6px; font-size: 10.5px; letter-spacing: .24em; color: #ff8a7a; }
   .filerow {
     display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 10px; align-items: center;
-    padding: 7px 0; border-bottom: 1px solid rgba(216,178,106,.12);
+    padding: 7px 0; border-bottom: 1px solid rgba(255,64,64,.18);
   }
-  .filerow .fname { font-size: 12px; color: #efe3c2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .filerow .fswap { font-size: 10.5px; color: #9b8c6a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .vault-note { margin: 14px 0 0; font-size: 11px; line-height: 1.55; color: #9b8c6a; }
+  .filerow .fname { font-size: 12px; color: #ffe9e4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .filerow .fswap { font-size: 10.5px; color: #c97a6e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .vault-note { margin: 14px 0 0; font-size: 11px; line-height: 1.55; color: #c97a6e; }
 
-  /* ---------- FX panel (below the screen, never on it) ---------- */
+  /* ---------- FX panel: overlay drawer above the keyboard ---------- */
   .fxpanel {
-    display: none; max-height: 46dvh; overflow-y: auto; overscroll-behavior: contain;
-    background: linear-gradient(180deg, #14110c, #080706);
-    border-top: 1px solid rgba(216,178,106,.45);
-    padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+    display: none; position: absolute; z-index: 11;
+    left: 10px; right: 10px; top: calc(58px + env(safe-area-inset-top)); bottom: 230px;
+    overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y;
+    background: linear-gradient(180deg, rgba(34,2,2,.98), rgba(4,0,0,.99));
+    padding: 14px 14px 18px;
+    clip-path: polygon(22px 0, calc(100% - 22px) 0, 100% 22px, 100% calc(100% - 22px),
+                       calc(100% - 22px) 100%, 22px 100%, 0 calc(100% - 22px), 0 22px);
+    box-shadow: inset 0 0 0 1px rgba(255,64,64,.6);
   }
   .fxpanel.open { display: block; }
   .fxpanel h2 {
-    margin: 2px 0 4px; font-family: Cinzel, Georgia, serif; font-size: 13px;
-    letter-spacing: .22em; color: #f6ecd2; font-weight: 700;
+    margin: 2px 0 4px; font-family: Orbitron, monospace; font-size: 13px;
+    letter-spacing: .22em; color: #ffe9e4; text-shadow: 0 0 10px rgba(255,30,30,.8);
   }
-  .fxpanel .how { margin: 0 0 10px; font-size: 11.5px; line-height: 1.55; color: #cbb887; }
-  .fxpanel .how b { color: #ffe9b8; font-weight: 600; }
-  .fxpanel h3 {
-    margin: 14px 0 6px; font-size: 10.5px; letter-spacing: .24em; color: #c9a961; font-weight: 600;
-  }
+  .fxpanel .how { margin: 0 0 10px; font-size: 11.5px; line-height: 1.55; color: #ff9d8f; }
+  .fxpanel .how b { color: #fff; }
+  .fxpanel h3 { margin: 14px 0 6px; font-size: 10.5px; letter-spacing: .24em; color: #ff8a7a; }
   .fxrow {
     display: grid; grid-template-columns: 74px minmax(0,1fr) 52px; gap: 10px; align-items: center;
-    padding: 3px 0; border-bottom: 1px solid rgba(216,178,106,.10);
+    padding: 3px 0; border-bottom: 1px solid rgba(255,64,64,.14);
   }
-  .fxrow .code { font-size: 11px; color: #9b8c6a; letter-spacing: .06em; }
-  .fxrow .name { font-size: 12.5px; color: #efe3c2; min-width: 0; }
+  .fxrow .code { font-size: 11px; color: #c97a6e; letter-spacing: .06em; }
+  .fxrow .name { font-size: 12.5px; color: #ffd9d4; min-width: 0; }
   .fxrow .tog {
-    min-height: 40px; border-radius: 10px; font-size: 15px; font-weight: 600;
-    border: 1px solid rgba(216,178,106,.4); background: #0a0908; color: #8d7c58;
+    min-height: 40px; font-size: 15px; font-weight: 700; border: 0;
+    font-family: Orbitron, monospace; color: #a85a4e; background: #0d0000;
+    clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px),
+                       calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px);
+    box-shadow: inset 0 0 0 1px rgba(255,64,64,.45);
   }
   .fxrow .tog[aria-pressed="true"] {
-    color: #171106; border-color: transparent;
-    background: linear-gradient(180deg, #ffe9b8, #d8b26a 55%, #a97f38);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.75);
+    color: #1a0000;
+    background: linear-gradient(180deg, #ffb3a3, #ff3838 55%, #a80d0d);
+    box-shadow: 0 0 14px rgba(255,30,30,.55);
   }
   .fxall { display: flex; gap: 8px; margin: 4px 0 2px; }
-  .fxall button {
-    flex: 1; min-height: 44px; border-radius: 11px; letter-spacing: .14em; font-size: 11px;
-    border: 1px solid rgba(216,178,106,.45); background: #100e0b; color: #ecd9a8;
-  }
+  .fxall button { flex: 1; min-height: 44px; border: 0; letter-spacing: .12em; font-size: 11px; }
 
-  /* ---------- bottom deck: write BinaryX + RUN PROGRAM ---------- */
-  .deck {
-    max-width: 100vw; overflow: hidden;
-    padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
-    background: linear-gradient(180deg, #0d0b09, #050505);
-    border-top: 1px solid rgba(216,178,106,.28);
-    display: grid; gap: 7px; grid-template-columns: minmax(0, 1fr);
+  /* ---------- octagon red alien keyboard, pulled up by touch ---------- */
+  .keyboard {
+    position: absolute; z-index: 20; left: 4px; right: 4px; bottom: 4px;
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+    display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr);
+    clip-path: polygon(34px 0, calc(100% - 34px) 0, 100% 34px, 100% calc(100% - 26px),
+                       calc(100% - 26px) 100%, 26px 100%, 0 calc(100% - 26px), 0 34px);
+    background:
+      repeating-linear-gradient(115deg, rgba(255,40,40,.10) 0 3px, transparent 3px 24px),
+      linear-gradient(180deg, #420505 0%, #160101 38%, #050000 100%);
+    box-shadow: inset 0 1px 0 rgba(255,120,110,.75), inset 0 0 42px rgba(255,0,0,.20);
+    transform: translateY(108%); opacity: 0; visibility: hidden;
+    transition: transform .45s cubic-bezier(.22,.9,.28,1), opacity .3s ease, visibility .45s;
   }
-  .deckrow { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: stretch; min-width: 0; }
-  .deckrow > * { min-width: 0; }
-  .brush {
-    display: grid; grid-template-columns: 1fr 1fr; overflow: hidden; border-radius: 14px;
-    border: 1px solid rgba(216,178,106,.4);
-    background: linear-gradient(180deg, #171410, #0a0908);
-    box-shadow: inset 0 1px 0 rgba(255,244,214,.16);
+  .app.awake .keyboard { transform: none; opacity: 1; visibility: visible; }
+  .kb-handle {
+    justify-self: center; width: 74px; height: 9px;
+    clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 100%, 0 100%);
+    background: linear-gradient(90deg, transparent, #ff3838, transparent);
+    filter: drop-shadow(0 0 6px rgba(255,30,30,.9));
   }
-  .brush button {
-    width: 40px; min-height: 52px; border: 0; background: transparent; color: #8d7c58;
-    font-size: 19px; font-weight: 600;
+  #termOut {
+    min-height: 15px; font-size: 10.5px; line-height: 1.45; letter-spacing: .04em;
+    color: #ff9d8f; white-space: pre-wrap; word-break: break-all; text-align: center;
   }
-  .brush button[aria-pressed="true"] {
-    color: #171106;
-    background: linear-gradient(180deg, #ffe9b8, #d8b26a 55%, #a97f38);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.75), inset 0 -8px 14px rgba(90,58,10,.45);
+  .termline {
+    display: flex; align-items: center; gap: 8px; min-width: 0; padding: 0 16px;
+    background: linear-gradient(180deg, #050000, #1c0202);
+    clip-path: polygon(13px 0, calc(100% - 13px) 0, 100% 13px, 100% calc(100% - 13px),
+                       calc(100% - 13px) 100%, 13px 100%, 0 calc(100% - 13px), 0 13px);
+    box-shadow: inset 0 0 0 1px rgba(255,80,80,.7), inset 0 3px 14px rgba(0,0,0,.95);
   }
-  .codewrap {
-    display: flex; align-items: center; border-radius: 14px; padding: 0 14px; min-width: 0;
-    overflow: hidden; max-width: 100%;
-    background: linear-gradient(180deg, #050505, #100e0b);
-    border: 1px solid rgba(216,178,106,.32);
-    box-shadow: inset 0 3px 12px rgba(0,0,0,.95), inset 0 -1px 0 rgba(255,244,214,.10);
+  .prompt { flex: none; color: #ff5040; font-size: 15px; font-weight: 700; text-shadow: 0 0 8px rgba(255,30,30,.9); }
+  #code, #eqInput {
+    flex: 1 1 0; width: 0; min-width: 0; border: 0; outline: 0; background: transparent;
+    color: #fff; caret-color: #ff5040;
+    font-size: 17px; letter-spacing: .14em; min-height: 50px; padding: 0;
+    text-shadow: 0 0 9px rgba(255,40,40,.85);
   }
-  .codewrap:focus-within { border-color: rgba(255,226,160,.8); box-shadow: inset 0 3px 12px rgba(0,0,0,.95), 0 0 0 3px rgba(216,178,106,.18); }
-  #code {
-    flex: 1 1 0; width: 0; min-width: 0; border: 0; outline: 0; background: transparent; color: #fff3d6;
-    font-size: 16px; letter-spacing: .14em; min-height: 52px; padding: 0;
+  #code::placeholder, #eqInput::placeholder { color: #8a4438; letter-spacing: .14em; font-size: 17px; }
+
+  .keys { display: grid; grid-template-columns: 1fr 1fr .52fr; gap: 8px; }
+  .keys button {
+    min-height: 78px; border: 0; padding: 6px 0 4px;
+    clip-path: polygon(20px 0, calc(100% - 20px) 0, 100% 20px, 100% calc(100% - 20px),
+                       calc(100% - 20px) 100%, 20px 100%, 0 calc(100% - 20px), 0 20px);
+    background: linear-gradient(180deg, #4d0606, #180101 58%, #2b0303);
+    box-shadow: inset 0 0 0 1px rgba(255,90,90,.75), inset 0 1px 0 rgba(255,190,180,.5),
+                inset 0 -14px 22px rgba(0,0,0,.75);
+    color: #ffe9e4;
   }
-  #code::placeholder { color: #77694c; letter-spacing: .02em; font-size: 11.5px; }
-  #run {
-    border: 0; border-radius: 14px; padding: 0 16px; min-height: 52px;
-    font-family: Cinzel, Georgia, serif; font-weight: 700; font-size: 12.5px; letter-spacing: .18em;
-    color: #1c1206;
-    background: linear-gradient(180deg, #fff0c4 0%, #e7c47c 42%, #b98c3e 78%, #8a6424 100%);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.9), inset 0 -10px 18px rgba(84,54,8,.5),
-      0 0 22px rgba(216,178,106,.20);
+  .keys button:active {
+    background: linear-gradient(180deg, #ffb3a3, #ff3838 55%, #a80d0d);
+    color: #1a0000;
   }
-  #run:active { transform: translateY(1px); filter: brightness(1.12); }
-  .deckrow2 { display: flex; gap: 7px; align-items: center; }
-  .deckrow2 button {
-    min-height: 40px; padding: 0 13px; border-radius: 999px; flex: none;
-    background: linear-gradient(180deg, #211b12, #0c0a08);
-    border: 1px solid rgba(216,178,106,.45); color: #ecd9a8;
-    font-size: 10px; letter-spacing: .2em;
+  .keys .digit {
+    display: block; font-family: Orbitron, monospace; font-weight: 800;
+    font-size: 38px; line-height: 1; text-shadow: 0 0 14px rgba(255,30,30,.95);
   }
-  .deckrow2 button:active { filter: brightness(1.4); }
-  #status {
-    min-width: 0; font-size: 10.5px; letter-spacing: .06em; color: #b3a078;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  .keys .sub {
+    display: block; margin-top: 3px; font-family: Orbitron, monospace;
+    font-size: 9px; letter-spacing: .34em; color: #ff8a7a;
+  }
+  .keys button:active .sub { color: #570404; }
+  #keyDel .digit { font-size: 26px; padding-top: 7px; }
+
+  #run, .bigRun {
+    border: 0; min-height: 54px; padding: 0 16px;
+    font-family: Orbitron, monospace; font-weight: 800; font-size: 14px; letter-spacing: .26em;
+    color: #fff;
+    clip-path: polygon(18px 0, calc(100% - 18px) 0, 100% 18px, 100% calc(100% - 18px),
+                       calc(100% - 18px) 100%, 18px 100%, 0 calc(100% - 18px), 0 18px);
+    background: linear-gradient(180deg, #ff5a4a 0%, #d40f0f 45%, #7d0505 100%);
+    box-shadow: inset 0 1px 0 rgba(255,220,210,.9), inset 0 -12px 20px rgba(60,0,0,.65),
+                0 0 26px rgba(255,20,20,.5);
+    text-shadow: 0 1px 6px rgba(60,0,0,.9);
+  }
+  #run:active, .bigRun:active { transform: translateY(1px); filter: brightness(1.25); }
+  .deckrow2 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; }
+  .deckrow2 button { min-height: 42px; border: 0; padding: 0 6px; font-size: 10px; letter-spacing: .16em; }
+  #status, #eqStatus {
+    min-height: 14px; font-size: 10px; letter-spacing: .06em; color: #c97a6e;
+    text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   .shake { animation: shake .32s ease; }
   @keyframes shake { 25% { transform: translateX(-4px); } 55% { transform: translateX(4px); } 80% { transform: translateX(-2px); } }
+
+  /* ---------- chin hardware buttons: switch terminals ---------- */
+  .chinBtn {
+    position: absolute; top: 50%; transform: translateY(-50%); z-index: 2;
+    min-width: 76px; min-height: 46px; padding: 0 12px; border: 0;
+    clip-path: polygon(13px 0, calc(100% - 13px) 0, 100% 13px, 100% calc(100% - 13px),
+                       calc(100% - 13px) 100%, 13px 100%, 0 calc(100% - 13px), 0 13px);
+    background: linear-gradient(180deg, #4d0606, #180101 58%, #2b0303);
+    box-shadow: inset 0 0 0 1px rgba(255,90,90,.75), inset 0 1px 0 rgba(255,190,180,.5);
+    font-family: Orbitron, monospace; font-weight: 800; font-size: 12px;
+    letter-spacing: .14em; color: #ffb3a3;
+  }
+  .chinBtn.left { left: 16px; }
+  .chinBtn.right { right: 16px; }
+  .chinBtn.active {
+    color: #1a0000;
+    background: linear-gradient(180deg, #ffb3a3, #ff3838 55%, #a80d0d);
+    box-shadow: 0 0 16px rgba(255,30,30,.6);
+  }
+  .chinBtn:active { filter: brightness(1.4); }
+
+  /* ---------- keyboard panels: Terminal 1 and the =system ---------- */
+  .kbpanel { display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr); }
+  .kbpanel[hidden] { display: none; }
+  .deckrow2.three { grid-template-columns: repeat(3, 1fr); }
+  #eqLogWrap {
+    background: #050000; padding: 7px 12px 8px;
+    clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px),
+                       calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px);
+    box-shadow: inset 0 0 0 1px rgba(255,80,80,.55);
+  }
+  #eqLogWrap[hidden] { display: none; }
+  .eqLogHead {
+    font-family: Orbitron, monospace; font-size: 9px; letter-spacing: .26em;
+    color: #ff8a7a; margin-bottom: 4px;
+  }
+  #eqLog {
+    max-height: 76px; overflow-y: auto; overscroll-behavior: contain;
+    font-size: 10.5px; line-height: 1.6; color: #ffd9d4; word-break: break-all;
+  }
+  .eqhint {
+    font-size: 10.5px; line-height: 1.5; color: #ff9d8f; text-align: center;
+  }
+  .eqhint b { color: #fff; }
+  #eqInput { font-size: 15px; letter-spacing: .03em; }
+  #eqInput::placeholder { font-size: 13px; letter-spacing: .02em; }
+  .eqkeys { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; }
+  .eqnums { display: grid; grid-template-columns: repeat(11, 1fr); gap: 5px; }
+  .eqkeys button, .eqnums button {
+    min-height: 46px; border: 0; padding: 0 2px;
+    clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px),
+                       calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px);
+    background: linear-gradient(180deg, #4d0606, #180101 58%, #2b0303);
+    box-shadow: inset 0 0 0 1px rgba(255,90,90,.7), inset 0 1px 0 rgba(255,190,180,.45);
+    font-family: Orbitron, monospace; font-weight: 700; font-size: 15px; color: #ffe9e4;
+  }
+  .eqnums button { min-height: 42px; font-size: 13px; }
+  .eqkeys button:active, .eqnums button:active {
+    background: linear-gradient(180deg, #ffb3a3, #ff3838 55%, #a80d0d); color: #1a0000;
+  }
+
+  /* ---------- metallic red screen: post-apocalyptic pixel buttons ---------- */
+  .redscreen {
+    position: absolute; inset: 0; z-index: 4;
+    display: flex; flex-direction: column; gap: 12px;
+    padding: 20px 16px calc(18px + env(safe-area-inset-bottom));
+    background:
+      repeating-linear-gradient(0deg, rgba(255,255,255,.05) 0 1px, transparent 1px 5px),
+      repeating-linear-gradient(90deg, rgba(0,0,0,.20) 0 1px, transparent 1px 5px),
+      repeating-linear-gradient(115deg, rgba(255,130,95,.10) 0 3px, transparent 3px 26px),
+      repeating-linear-gradient(97deg, transparent 0 34px, rgba(255,205,185,.05) 34px 35px, transparent 35px 71px),
+      radial-gradient(125% 82% at 50% 0%, #e02e1e 0%, #8a1008 42%, #3d0505 74%, #1c0202 100%);
+  }
+  .redscreen[hidden] { display: none; }
+  .app.awake .redscreen { padding-top: calc(68px + env(safe-area-inset-top)); }
+  .redscreen::before, .redscreen::after {
+    content: ""; position: absolute; left: 0; right: 0; height: 10px; opacity: .75;
+    background: repeating-linear-gradient(45deg, #d8a94e 0 14px, #14060a 14px 28px);
+    pointer-events: none;
+  }
+  .redscreen::before { top: 0; }
+  .redscreen::after { bottom: 0; }
+  .redbuttons {
+    flex: 1 1 auto; min-height: 0;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+  }
+  .redbtn {
+    position: relative; border: 0; padding: 8px 6px; overflow: hidden;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    clip-path: polygon(22px 0, calc(100% - 22px) 0, 100% 22px, 100% calc(100% - 22px),
+                       calc(100% - 22px) 100%, 22px 100%, 0 calc(100% - 22px), 0 22px);
+    background:
+      radial-gradient(circle 5px at 18px 18px, #ffe9c9 0 2px, #8a6424 3px, rgba(0,0,0,.55) 5px, transparent 6px),
+      radial-gradient(circle 5px at calc(100% - 18px) 18px, #ffe9c9 0 2px, #8a6424 3px, rgba(0,0,0,.55) 5px, transparent 6px),
+      radial-gradient(circle 5px at 18px calc(100% - 18px), #ffe9c9 0 2px, #8a6424 3px, rgba(0,0,0,.55) 5px, transparent 6px),
+      radial-gradient(circle 5px at calc(100% - 18px) calc(100% - 18px), #ffe9c9 0 2px, #8a6424 3px, rgba(0,0,0,.55) 5px, transparent 6px),
+      repeating-linear-gradient(0deg, rgba(255,255,255,.045) 0 1px, transparent 1px 4px),
+      repeating-linear-gradient(90deg, rgba(0,0,0,.22) 0 1px, transparent 1px 4px),
+      repeating-linear-gradient(103deg, transparent 0 22px, rgba(255,205,185,.07) 22px 23px, transparent 23px 49px),
+      linear-gradient(160deg, #a32418 0%, #5c0d08 42%, #260404 78%, #47100a 100%);
+    box-shadow: inset 0 0 0 2px rgba(255,120,95,.5), inset 0 2px 0 rgba(255,215,195,.45),
+                inset 0 -18px 26px rgba(0,0,0,.8), inset 0 14px 22px rgba(255,90,60,.22);
+    color: #ffe9e4;
+  }
+  .redbtn:last-child:nth-child(odd) { grid-column: span 2; }
+  .redbtn::before {
+    content: ""; position: absolute; top: 13px; left: 50%; transform: translateX(-50%);
+    width: 9px; height: 9px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #6d4a20, #2b1a05 70%);
+    box-shadow: inset 0 0 0 1px rgba(0,0,0,.7);
+  }
+  .redbtn .num {
+    font-family: Orbitron, monospace; font-weight: 800;
+    font-size: clamp(34px, 10vw, 56px); line-height: 1; color: #ffb3a3;
+    text-shadow: 0 2px 0 rgba(40,4,4,.9), 0 0 18px rgba(255,60,40,.75);
+  }
+  .redbtn .tag {
+    font-family: Orbitron, monospace; font-size: 9.5px; letter-spacing: .3em; color: #ff9d8f;
+  }
+  .redbtn:active { transform: translateY(2px); filter: brightness(1.45); }
+  .redbtn.active {
+    box-shadow: inset 0 0 0 3px rgba(255,190,80,.95), inset 0 2px 0 rgba(255,230,200,.6),
+                inset 0 -18px 26px rgba(0,0,0,.7), inset 0 14px 26px rgba(255,150,60,.4);
+    filter: brightness(1.22);
+  }
+  .redbtn.active::before {
+    background: radial-gradient(circle at 35% 35%, #fff3c4, #ffb02e 65%, #8a4d00);
+    box-shadow: 0 0 12px rgba(255,176,46,.95);
+  }
+  .redbtn:disabled { opacity: .55; }
+  .redscreen.ipopen .redbtn .num { font-size: clamp(23px, 7vw, 38px); }
+  .redscreen.ipopen .redbtn .tag { display: none; }
+
+  /* ---------- ip search bar + =x6 send panel ---------- */
+  .ippanel {
+    flex: none; padding: 12px 14px 13px;
+    clip-path: polygon(18px 0, calc(100% - 18px) 0, 100% 18px, 100% calc(100% - 18px),
+                       calc(100% - 18px) 100%, 18px 100%, 0 calc(100% - 18px), 0 18px);
+    background:
+      repeating-linear-gradient(115deg, rgba(255,40,40,.08) 0 3px, transparent 3px 24px),
+      linear-gradient(180deg, #2b0303, #0c0101 60%, #1e0303);
+    box-shadow: inset 0 0 0 1px rgba(255,90,90,.65), inset 0 1px 0 rgba(255,190,180,.4);
+  }
+  .ippanel[hidden] { display: none; }
+  .ipLabel {
+    font-family: Orbitron, monospace; font-weight: 800; font-size: 12px;
+    letter-spacing: .26em; color: #ffb3a3; text-shadow: 0 0 10px rgba(255,40,40,.8);
+  }
+  .ipRow { display: flex; gap: 8px; margin-top: 9px; }
+  #ipInput {
+    flex: 1 1 auto; min-width: 0; min-height: 52px; padding: 0 18px;
+    border-radius: 999px; border: 1px solid rgba(255,90,90,.7);
+    background: #050000; color: #fff; outline: 0;
+    font-size: 17px; letter-spacing: .05em; caret-color: #ff5040;
+    box-shadow: inset 0 3px 12px rgba(0,0,0,.95);
+  }
+  #ipInput:focus { border-color: #ffb02e; box-shadow: 0 0 14px rgba(255,176,46,.45), inset 0 3px 12px rgba(0,0,0,.95); }
+  #ipInput::placeholder { color: #8a4438; }
+  #ipInput:disabled { opacity: .55; }
+  #ipEnter {
+    flex: none; min-height: 52px; padding: 0 20px; border: 0; border-radius: 999px;
+    font-family: Orbitron, monospace; font-weight: 800; font-size: 13px; letter-spacing: .18em;
+    color: #fff; text-shadow: 0 1px 6px rgba(60,0,0,.9);
+    background: linear-gradient(180deg, #ff5a4a 0%, #d40f0f 45%, #7d0505 100%);
+    box-shadow: inset 0 1px 0 rgba(255,220,210,.9), 0 0 20px rgba(255,20,20,.45);
+  }
+  #ipEnter:active { filter: brightness(1.3); }
+  #ipEnter:disabled { opacity: .5; }
+  .ipNote { margin: 9px 2px 0; font-size: 10.5px; line-height: 1.55; color: #ff9d8f; }
+  #sendStatus { margin-top: 8px; min-height: 15px; font-size: 11.5px; line-height: 1.5; color: #ffe9e4; }
+  #sendLog {
+    margin-top: 4px; max-height: 116px; overflow-y: auto; overscroll-behavior: contain;
+    font-size: 10.5px; line-height: 1.55; color: #ffb3a3; word-break: break-all;
+  }
+  #sendLog div { border-top: 1px solid rgba(255,80,80,.18); padding: 3px 0; }
+  #sendStop {
+    margin-top: 9px; width: 100%; min-height: 44px; border: 0;
+    clip-path: polygon(13px 0, calc(100% - 13px) 0, 100% 13px, 100% calc(100% - 13px),
+                       calc(100% - 13px) 100%, 13px 100%, 0 calc(100% - 13px), 0 13px);
+    background: linear-gradient(180deg, #ffb3a3, #ff3838 55%, #a80d0d);
+    font-family: Orbitron, monospace; font-weight: 800; font-size: 12px;
+    letter-spacing: .22em; color: #1a0000;
+  }
+  #sendStop[hidden] { display: none; }
   @media (max-width: 430px) {
-    #run { padding: 0 11px; font-size: 11px; letter-spacing: .12em; }
-    .brush button { width: 36px; }
+    .topbar { padding-left: 30px; padding-right: 30px; }
+    .topbar button { padding: 0 9px; font-size: 9.5px; }
+    #run, .bigRun { font-size: 12px; letter-spacing: .18em; }
+    .keys button { min-height: 70px; }
+    .keys .digit { font-size: 33px; }
+    .chinBtn { min-width: 66px; padding: 0 8px; font-size: 11px; }
+    .chinBtn.left { left: 9px; } .chinBtn.right { right: 9px; }
+    .deckrow2 button { font-size: 9px; letter-spacing: .1em; padding: 0 3px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .keyboard, .topbar, .screen::after { transition: none; }
   }
 </style>
 </head>
 <body>
-<main class="app">
+<main class="app" id="app">
+  <div class="screen-shell">
   <section class="screen" id="screen"
-    aria-label="BinaryX virtual screen, 6000 by 6000 pixels. The screen is black. Touch it to write BinaryX pixels.">
+    aria-label="Black 6000 by 6000 pixel screen, empty. Touch the screen to pull up the keyboard. Every printed 1 is a 3D sword and every printed 0 is a 3D shield.">
     <canvas id="pixels"></canvas>
+    <canvas id="arms" aria-hidden="true"></canvas>
 
-    <div class="topbar" id="topbar">
+    <div class="topbar" id="topbar" aria-hidden="true">
       <div class="topcode" aria-label="BinaryX 0 1 code running">
-        <div id="topMeta">&#9679; RUNNING &middot; 6,000 &times; 6,000 combinations</div>
-        <div id="topCode">0101010101010101010101010101010101010101010101010101</div>
+        <div id="topMeta"></div>
+        <div id="topCode"></div>
       </div>
       <button id="engineToggle" type="button" aria-pressed="true"
         aria-label="Stop or start the combination code">&#9632; STOP</button>
@@ -261,28 +544,116 @@
       <p class="vault-note">Every combination is saved here as its own file.
         Download any file to keep it on your phone.</p>
     </div>
-  </section>
 
-  <div class="fxpanel" id="fxpanel" aria-label="Graphics techniques built into the virtual pixels"></div>
+    <div class="fxpanel" id="fxpanel" aria-label="Graphics techniques built into the virtual pixels"></div>
 
-  <div class="deck">
-    <div class="deckrow">
-      <div class="brush" role="group" aria-label="Pixel brush value">
-        <button id="brush0" type="button" aria-pressed="false" aria-label="Write 0, erase pixels">0</button>
-        <button id="brush1" type="button" aria-pressed="true" aria-label="Write 1, light pixels">1</button>
+    <div class="redscreen" id="redScreen" hidden
+      aria-label="Metallic red screen with post-apocalyptic buttons made of pixels. Push a button to run =x7 and enter an ip. Touch the red between buttons to pull up the keyboard.">
+      <div class="ippanel" id="ipPanel" hidden>
+        <div class="ipLabel" id="ipLabel">IP — BUTTON 1</div>
+        <div class="ipRow">
+          <input id="ipInput" type="text" inputmode="url" autocomplete="off"
+                 autocapitalize="off" spellcheck="false" placeholder="192.168.1.1"
+                 aria-label="IP address">
+          <button id="ipEnter" type="button">ENTER</button>
+        </div>
+        <p class="ipNote">ENTER runs =x6: real clank tones and 1 real POST request per
+          second to this ip for 10 seconds, 10 packs total. 8.4 GHz travels as data
+          inside each pack — a browser cannot transmit 8.4 GHz radio. If no web
+          server answers at the ip, each pack fails and says so.</p>
+        <div id="sendStatus" role="status"></div>
+        <div id="sendLog" aria-label="=x6 pack results"></div>
+        <button id="sendStop" type="button" hidden>STOP =x6</button>
       </div>
-      <label class="codewrap" aria-label="Write BinaryX code">
-        <input id="code" type="text" size="1" autocomplete="off" autocapitalize="characters"
-               spellcheck="false" value="10001/01010/00100/01010/10001"
-               placeholder="0101…  / = new row · X54=1 effect on">
-      </label>
-      <button id="run" type="button">RUN<br>PROGRAM</button>
+      <div class="redbuttons" id="redButtons"></div>
     </div>
-    <div class="deckrow2">
-      <button id="fxbtn" type="button" aria-expanded="false">FX</button>
-      <button id="full" type="button">FULL 6K</button>
-      <button id="clear" type="button">CLEAR</button>
-      <div id="status">Black screen · 6,000 × 6,000 · write on it</div>
+  </section>
+  </div>
+
+  <div class="chin" id="chin">
+    <button class="chinBtn left active" id="chinTerm1" type="button" aria-pressed="true"
+      aria-label="Switch to Terminal 1, shield and sword">0·1</button>
+    <button class="chinBtn right" id="chinEq" type="button" aria-pressed="false"
+      aria-label="Switch to the second terminal, the =system">= SYS</button>
+  </div>
+
+  <div class="keyboard" id="keyboard" aria-hidden="true" aria-label="Phone keyboard">
+    <div class="kb-handle" aria-hidden="true"></div>
+
+    <div class="kbpanel" id="term1Panel" aria-label="Terminal 1, BinaryX keyboard, only 0 and 1">
+      <div id="termOut"></div>
+      <div id="eqLogWrap" hidden>
+        <div class="eqLogHead">=SYSTEM PRINTS · TERMINAL 1</div>
+        <div id="eqLog"></div>
+      </div>
+      <label class="termline" id="termline" aria-label="BinaryX code line">
+        <span class="prompt" aria-hidden="true">&gt;_</span>
+        <input id="code" type="text" size="1" readonly
+               autocomplete="off" spellcheck="false" value=""
+               placeholder="0101010101" aria-label="BinaryX code, only 0 and 1">
+      </label>
+      <div class="keys" role="group" aria-label="BinaryX keys">
+        <button id="key0" type="button" aria-label="Write 0, a shield">
+          <span class="digit">0</span><span class="sub">SHIELD</span>
+        </button>
+        <button id="key1" type="button" aria-label="Write 1, a sword">
+          <span class="digit">1</span><span class="sub">SWORD</span>
+        </button>
+        <button id="keyDel" type="button" aria-label="Delete last digit">
+          <span class="digit">&#9003;</span><span class="sub">DEL</span>
+        </button>
+      </div>
+      <button id="run" type="button">RUN PROGRAM</button>
+      <div class="deckrow2">
+        <button id="fxbtn" type="button" aria-expanded="false">FX</button>
+        <button id="full" type="button">FULL 6K</button>
+        <button id="clear" type="button">CLEAR</button>
+        <button id="eqSwitch" type="button" aria-label="Switch to the second terminal, the =system">= SYS</button>
+        <button id="hideBtn" type="button" aria-label="Hide keyboard">&#9660; HIDE</button>
+      </div>
+      <div id="status"></div>
+    </div>
+
+    <div class="kbpanel" id="term2Panel" hidden aria-label="Second terminal, the =system">
+      <div class="eqhint"><b>=system</b> controls the phone functions.
+        Its prints stay on Terminal 1.</div>
+      <label class="termline" id="eqline" aria-label="=system command line">
+        <span class="prompt" aria-hidden="true">=_</span>
+        <input id="eqInput" type="text" size="1" readonly
+               autocomplete="off" spellcheck="false" value=""
+               placeholder="start.1=1+1+1+1+1+1+1+.+1=x7"
+               aria-label="=system command">
+      </label>
+      <div class="eqkeys" role="group" aria-label="=system letter keys">
+        <button type="button" data-eqkey="s">S</button>
+        <button type="button" data-eqkey="t">T</button>
+        <button type="button" data-eqkey="a">A</button>
+        <button type="button" data-eqkey="r">R</button>
+        <button type="button" data-eqkey=".">.</button>
+        <button type="button" data-eqkey="=">=</button>
+        <button type="button" data-eqkey="+">+</button>
+        <button type="button" data-eqkey="x">X</button>
+      </div>
+      <div class="eqnums" role="group" aria-label="=system number keys">
+        <button type="button" data-eqkey="1">1</button>
+        <button type="button" data-eqkey="2">2</button>
+        <button type="button" data-eqkey="3">3</button>
+        <button type="button" data-eqkey="4">4</button>
+        <button type="button" data-eqkey="5">5</button>
+        <button type="button" data-eqkey="6">6</button>
+        <button type="button" data-eqkey="7">7</button>
+        <button type="button" data-eqkey="8">8</button>
+        <button type="button" data-eqkey="9">9</button>
+        <button type="button" data-eqkey="0">0</button>
+        <button type="button" id="eqDel" aria-label="Delete last character">&#9003;</button>
+      </div>
+      <button id="eqRun" class="bigRun" type="button">RUN =SYSTEM</button>
+      <div class="deckrow2 three">
+        <button id="term1Switch" type="button" aria-label="Switch back to Terminal 1">0·1 TERMINAL 1</button>
+        <button id="eqClear" type="button">CLEAR LINE</button>
+        <button id="eqHide" type="button" aria-label="Hide keyboard">&#9660; HIDE</button>
+      </div>
+      <div id="eqStatus"></div>
     </div>
   </div>
 </main>
@@ -293,13 +664,38 @@
   var V = 6000;                    // the virtual screen: 6,000 x 6,000 pixels
   var TILE = 256;                  // framebuffer in sparse 256x256 tiles,
   var tiles = new Map();           // allocated only where pixels are written
-  var totalLit = 0, brush = 1;
+  var totalLit = 0;
 
   var screenEl = document.getElementById("screen");
   var pixCv = document.getElementById("pixels");
+  var armsCv = document.getElementById("arms");
+  /* The grid the terminal last printed. Every cell is kept, 0s included,
+     because a printed 0 is a shield just as a printed 1 is a sword. */
+  var printGrid = null;
+  var appEl = document.getElementById("app");
+  var keyboardEl = document.getElementById("keyboard");
+  var topbarEl = document.getElementById("topbar");
   var statusEl = document.getElementById("status");
   var codeEl = document.getElementById("code");
   var panelEl = document.getElementById("fxpanel");
+  var termOutEl = document.getElementById("termOut");
+  var term1PanelEl = document.getElementById("term1Panel");
+  var term2PanelEl = document.getElementById("term2Panel");
+  var eqInputEl = document.getElementById("eqInput");
+  var eqStatusEl = document.getElementById("eqStatus");
+  var eqLogWrapEl = document.getElementById("eqLogWrap");
+  var eqLogEl = document.getElementById("eqLog");
+  var chinTerm1El = document.getElementById("chinTerm1");
+  var chinEqEl = document.getElementById("chinEq");
+  var redScreenEl = document.getElementById("redScreen");
+  var redButtonsEl = document.getElementById("redButtons");
+  var ipPanelEl = document.getElementById("ipPanel");
+  var ipLabelEl = document.getElementById("ipLabel");
+  var ipInputEl = document.getElementById("ipInput");
+  var ipEnterEl = document.getElementById("ipEnter");
+  var sendStatusEl = document.getElementById("sendStatus");
+  var sendLogEl = document.getElementById("sendLog");
+  var sendStopEl = document.getElementById("sendStop");
 
   function mkCanvas() { return document.createElement("canvas"); }
   var maskCv = mkCanvas(), tintCv = mkCanvas(), blurCv = mkCanvas(),
@@ -314,7 +710,29 @@
 
   function fmt(n) { return Math.round(n).toLocaleString("en-US"); }
   function clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
-  function setStatus(s) { statusEl.textContent = s; }
+  function setStatus(s) { statusEl.textContent = s; eqStatusEl.textContent = s; }
+  /* The screen starts empty and black: no BinaryX anywhere on it.
+     Touching it like a normal touchscreen pulls the keyboard up;
+     hiding the keyboard leaves the screen clean again. */
+  var awake = false;
+  var terminalMode = 1;   // 1 = shield/sword, 2 = the =system
+  function setAwake(on) {
+    awake = !!on;
+    appEl.classList.toggle("awake", awake);
+    keyboardEl.setAttribute("aria-hidden", awake ? "false" : "true");
+    topbarEl.setAttribute("aria-hidden", awake ? "false" : "true");
+    if (awake) {
+      refreshTop();
+      (terminalMode === 2 ? eqInputEl : codeEl).focus({ preventScroll: true });
+    } else {
+      panelEl.classList.remove("open");
+      var fxB = document.getElementById("fxbtn");
+      if (fxB) fxB.setAttribute("aria-expanded", "false");
+      if (document.activeElement === codeEl || document.activeElement === eqInputEl)
+        document.activeElement.blur();
+    }
+  }
+  function setTerm(s) { termOutEl.textContent = s; }
   function hash2(x, y) { var h = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return h - Math.floor(h); }
 
   /* =====================================================================
@@ -349,13 +767,13 @@
     ["7","Game Boy 4-Shade Olive Green","PALETTES & HARDWARE LIMITS"],
     ["8","Commodore 64 16-Color Palette","PALETTES & HARDWARE LIMITS"],
     ["9","ZX Spectrum Color Clash (8x8 attribute)","PALETTES & HARDWARE LIMITS"],
-    ["10","Indexed Color / CLUT","PALETTES & HARDWARE LIMITS"],
+    ["10","Indexed Color and CLUT","PALETTES & HARDWARE LIMITS"],
     ["11","Palette Swapping","PALETTES & HARDWARE LIMITS"],
     ["12","Color Cycling (palette animation)","PALETTES & HARDWARE LIMITS"],
     ["13","2-Bit & 4-Bit Grayscale","PALETTES & HARDWARE LIMITS"],
     ["14","NTSC Artifact Colors","PALETTES & HARDWARE LIMITS"],
     ["15","TrueColor 24-Bit RGB (overrides palettes)","PALETTES & HARDWARE LIMITS"],
-    ["16","15/16-Bit High Color RGB555/565","PALETTES & HARDWARE LIMITS"],
+    ["16","15-bit and 16-bit High Color RGB555 RGB565","PALETTES & HARDWARE LIMITS"],
     ["17","Magenta Transparency #FF00FF key","PALETTES & HARDWARE LIMITS"],
     ["18","Color Banding","PALETTES & HARDWARE LIMITS"],
     ["19","Ordered Dithering (Bayer matrix)","PIXEL & SHADING"],
@@ -365,7 +783,7 @@
     ["23","Orphan Pixels (isolated pixels kept & marked)","PIXEL & SHADING"],
     ["24","Jaggies & Stair-Stepping","PIXEL & SHADING"],
     ["25","Manual Anti-Aliasing","PIXEL & SHADING"],
-    ["26","Sprite Flipping / Mirroring","PIXEL & SHADING"],
+    ["26","Sprite Flipping and Mirroring","PIXEL & SHADING"],
     ["27","Tilemaps & Tilesets (8x8 tiles)","PIXEL & SHADING"],
     ["28","9-Slice Scaling frame","PIXEL & SHADING"],
     ["29","Meta-Sprites (8x8 blocks)","PIXEL & SHADING"],
@@ -385,20 +803,20 @@
     ["43","Flat-Shaded Polygons","RETRO 3D TRICKS"],
     ["44","Gouraud Shading","RETRO 3D TRICKS"],
     ["45","Affine Texture Mapping warp","RETRO 3D TRICKS"],
-    ["46","Vertex Snapping / Polygon Jitter","RETRO 3D TRICKS"],
+    ["46","Vertex Snapping and Polygon Jitter","RETRO 3D TRICKS"],
     ["47","Nearest-Neighbor Filtering","RETRO 3D TRICKS"],
     ["48","Bilinear Filtering","RETRO 3D TRICKS"],
     ["49","Mipmapping","RETRO 3D TRICKS"],
     ["50","Z-Buffer depth","RETRO 3D TRICKS"],
-    ["51","Vertex / Distance Fog","RETRO 3D TRICKS"],
+    ["51","Vertex and Distance Fog","RETRO 3D TRICKS"],
     ["52","Lightmapping (baked light)","RETRO 3D TRICKS"],
     ["53","Voxel Column Rendering","RETRO 3D TRICKS"],
     ["54","CRT Scanlines","CRT & POST"],
-    ["55","Phosphor Bloom / Halation","CRT & POST"],
+    ["55","Phosphor Bloom and Halation","CRT & POST"],
     ["56","Aperture Grille & Shadow Mask","CRT & POST"],
     ["57","CRT Screen Curvature","CRT & POST"],
     ["58","Chromatic Aberration","CRT & POST"],
-    ["59","Composite Rainbowing / Dot Crawl","CRT & POST"],
+    ["59","Composite Rainbowing and Dot Crawl","CRT & POST"],
     ["60","RF Static & Snow","CRT & POST"],
     ["61","VHS Tracking Lines & Warble","CRT & POST"],
     ["62","Interlacing 480i","CRT & POST"],
@@ -413,8 +831,12 @@
   ];
   var fx = {};
   FX.forEach(function (f) { fx[f[0]] = false; });
-  // a restrained modern stack on by default; everything else is yours to switch
-  ["M1","M2","M3","M7","M8","M11","55","65"].forEach(function (id) { fx[id] = true; });
+  // The pixels carry the graphics and colors: a modern color stack is
+  // wired into every pixel by default (path-traced light, ACEScg,
+  // OKLCH, PBR, normal mapping, hue-shifted ramp). All 82 techniques
+  // live in this same pixel pipeline, each switched by BinaryX 0/1:
+  // X54=1 on, X54=0 off, XM1=1, XALL=1, XALL=0 = raw 1=white 0=black.
+  ["M1","M2","M3","M7","M8","M11"].forEach(function (id) { fx[id] = true; });
 
   var ANIM = ["12","30","37","46","59","60","61","62","63","70"];
   function needsAnim() {
@@ -483,23 +905,6 @@
       x = end + 1;
     }
   }
-  function stamp(cx, cy, r, val) {
-    if (r < 0.75) { fillRun(Math.round(cy), Math.round(cx), Math.round(cx), val); return; }
-    var y0 = Math.floor(cy - r), y1 = Math.ceil(cy + r);
-    for (var y = y0; y <= y1; y++) {
-      var dy = y - cy, half = Math.sqrt(Math.max(0, r * r - dy * dy));
-      fillRun(y, Math.ceil(cx - half), Math.floor(cx + half), val);
-    }
-  }
-  function brushRadius() { return Math.max(0.4, 5.5 / cam.scale); }
-  function drawSegment(a, b, val) {
-    var r = brushRadius();
-    var dist = Math.hypot(b.x - a.x, b.y - a.y);
-    var steps = Math.max(1, Math.ceil(dist / Math.max(1, r * 0.55)));
-    for (var i = 0; i <= steps; i++)
-      stamp(a.x + (b.x - a.x) * i / steps, a.y + (b.y - a.y) * i / steps, r, val);
-    dirty = true;
-  }
   function recountTouched() {
     touched.forEach(function (k) {
       var t = tiles.get(k); if (!t) return;
@@ -566,12 +971,298 @@
             enc(-0.0041960863*l2 - 0.7034186147*m2 + 1.7076147010*s2)];
   }
 
+  /* =====================================================================
+     SWORDS AND SHIELDS — the printed pixels themselves.
+     Every 1 the terminal prints stands on its pixel as a 3D sword and
+     every 0 as a 3D shield: beveled steel and gold, cast shadow, a
+     slow turn in the light, a glint sweeping the metal, and a drop-in
+     entrance as each pixel prints. Sprites are pre-rendered once at
+     high resolution, then each cell is transformed per frame, so the
+     animation stays smooth from a 5 x 5 print to thousands of cells.
+     ===================================================================== */
+  function rr(x, a, b, w, h, r) {
+    x.beginPath();
+    x.moveTo(a + r, b);
+    x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r);
+    x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r);
+    x.closePath();
+  }
+  function goldGrad(x, y0, y1) {
+    var g = x.createLinearGradient(0, y0, 0, y1);
+    g.addColorStop(0, "#fff3c4"); g.addColorStop(0.38, "#e7c47c");
+    g.addColorStop(0.72, "#b98c3e"); g.addColorStop(1, "#7c5518");
+    return g;
+  }
+  function makeSword() {
+    var c = mkCanvas(); c.width = c.height = 256;
+    var x = c.getContext("2d");
+    x.translate(128, 128);
+    x.shadowColor = "rgba(150,215,255,0.85)"; x.shadowBlur = 17;
+    // blade, two steel facets meeting at the central ridge
+    var gl = x.createLinearGradient(-18, 0, 0, 0);
+    gl.addColorStop(0, "#8fb4c9"); gl.addColorStop(0.55, "#eaf7ff"); gl.addColorStop(1, "#ffffff");
+    x.fillStyle = gl;
+    x.beginPath(); x.moveTo(0, -120); x.lineTo(-18, 30); x.lineTo(0, 40); x.closePath(); x.fill();
+    var gr = x.createLinearGradient(0, 0, 18, 0);
+    gr.addColorStop(0, "#d7ecf7"); gr.addColorStop(0.5, "#7e9db3"); gr.addColorStop(1, "#42586b");
+    x.fillStyle = gr;
+    x.beginPath(); x.moveTo(0, -120); x.lineTo(18, 30); x.lineTo(0, 40); x.closePath(); x.fill();
+    x.shadowBlur = 0;
+    x.strokeStyle = "rgba(8,18,28,0.65)"; x.lineWidth = 2;
+    x.beginPath(); x.moveTo(0, -120); x.lineTo(-18, 30); x.lineTo(18, 30); x.closePath(); x.stroke();
+    // fuller groove and edge light
+    x.strokeStyle = "rgba(70,105,130,0.75)"; x.lineWidth = 4; x.lineCap = "round";
+    x.beginPath(); x.moveTo(0, -94); x.lineTo(0, 26); x.stroke();
+    x.strokeStyle = "rgba(255,255,255,0.95)"; x.lineWidth = 2.4;
+    x.beginPath(); x.moveTo(0, -120); x.lineTo(-18, 30); x.stroke();
+    x.strokeStyle = "rgba(190,230,255,0.55)";
+    x.beginPath(); x.moveTo(0, -120); x.lineTo(18, 30); x.stroke();
+    // crossguard with rounded quillons
+    x.fillStyle = goldGrad(x, 32, 56);
+    rr(x, -60, 34, 120, 20, 10); x.fill();
+    x.strokeStyle = "rgba(60,38,4,0.8)"; x.lineWidth = 2; x.stroke();
+    [-60, 60].forEach(function (qx) {
+      var qg = x.createRadialGradient(qx - 4, 38, 2, qx, 44, 14);
+      qg.addColorStop(0, "#fff6d2"); qg.addColorStop(0.6, "#d8a94e"); qg.addColorStop(1, "#7c5518");
+      x.fillStyle = qg;
+      x.beginPath(); x.arc(qx, 44, 12, 0, 6.2832); x.fill(); x.stroke();
+    });
+    x.fillStyle = "rgba(255,255,255,0.55)"; rr(x, -56, 36, 112, 5, 3); x.fill();
+    // grip, leather wraps
+    var grip = x.createLinearGradient(-11, 0, 11, 0);
+    grip.addColorStop(0, "#120b07"); grip.addColorStop(0.5, "#4a2c18"); grip.addColorStop(1, "#0d0805");
+    x.fillStyle = grip; rr(x, -11, 54, 22, 50, 6); x.fill();
+    x.strokeStyle = "rgba(231,196,124,0.85)"; x.lineWidth = 3;
+    for (var i = 0; i < 5; i++) {
+      x.beginPath(); x.moveTo(-11, 62 + i * 10); x.lineTo(11, 54 + i * 10); x.stroke();
+    }
+    // pommel and its cyan gem
+    var pg = x.createRadialGradient(-5, 106, 2, 0, 114, 18);
+    pg.addColorStop(0, "#fff6d2"); pg.addColorStop(0.55, "#d8a94e"); pg.addColorStop(1, "#6e4c12");
+    x.fillStyle = pg;
+    x.beginPath(); x.arc(0, 114, 16, 0, 6.2832); x.fill();
+    x.strokeStyle = "rgba(60,38,4,0.85)"; x.lineWidth = 2; x.stroke();
+    var gem = x.createRadialGradient(-3, 110, 1, 0, 114, 9);
+    gem.addColorStop(0, "#e8fbff"); gem.addColorStop(0.5, "#37c8e8"); gem.addColorStop(1, "#0b5f7d");
+    x.fillStyle = gem;
+    x.beginPath(); x.arc(0, 114, 8, 0, 6.2832); x.fill();
+    // guard gem, a cut diamond
+    x.fillStyle = gem;
+    x.beginPath(); x.moveTo(0, 32); x.lineTo(9, 44); x.lineTo(0, 56); x.lineTo(-9, 44);
+    x.closePath(); x.fill();
+    x.strokeStyle = "rgba(255,255,255,0.8)"; x.lineWidth = 1.4; x.stroke();
+    return c;
+  }
+  function shieldPath(x, s) {
+    x.beginPath();
+    x.moveTo(-80 * s, -92 * s);
+    x.quadraticCurveTo(0, -108 * s, 80 * s, -92 * s);
+    x.quadraticCurveTo(84 * s, -6 * s, 58 * s, 52 * s);
+    x.quadraticCurveTo(34 * s, 96 * s, 0, 116 * s);
+    x.quadraticCurveTo(-34 * s, 96 * s, -58 * s, 52 * s);
+    x.quadraticCurveTo(-84 * s, -6 * s, -80 * s, -92 * s);
+    x.closePath();
+  }
+  function makeShield() {
+    var c = mkCanvas(); c.width = c.height = 256;
+    var x = c.getContext("2d");
+    x.translate(128, 124);
+    x.shadowColor = "rgba(220,70,60,0.55)"; x.shadowBlur = 17;
+    // gold rim, beveled
+    var rim = x.createLinearGradient(-84, -108, 84, 116);
+    rim.addColorStop(0, "#fff3c4"); rim.addColorStop(0.35, "#d8a94e");
+    rim.addColorStop(0.7, "#8a6424"); rim.addColorStop(1, "#e7c47c");
+    x.fillStyle = rim; shieldPath(x, 1); x.fill();
+    x.shadowBlur = 0;
+    x.strokeStyle = "rgba(46,28,2,0.9)"; x.lineWidth = 3; x.stroke();
+    // crimson field, lit from the upper left, falling to shadow at the point
+    var field = x.createLinearGradient(-70, -96, 70, 108);
+    field.addColorStop(0, "#c22a36"); field.addColorStop(0.45, "#7d1420");
+    field.addColorStop(1, "#2c050b");
+    x.fillStyle = field; shieldPath(x, 0.865); x.fill();
+    x.strokeStyle = "rgba(255,220,150,0.65)"; x.lineWidth = 2; x.stroke();
+    // heraldic cross in ivory and gold, clipped to the field
+    x.save(); shieldPath(x, 0.865); x.clip();
+    var cross = x.createLinearGradient(0, -96, 0, 108);
+    cross.addColorStop(0, "#fff6dc"); cross.addColorStop(0.6, "#e7c47c"); cross.addColorStop(1, "#9a742f");
+    x.fillStyle = cross;
+    x.fillRect(-15, -100, 30, 216);
+    x.fillRect(-76, -34, 152, 28);
+    x.fillStyle = "rgba(0,0,0,0.22)";
+    x.fillRect(6, -100, 9, 216); x.fillRect(-76, -14, 152, 8);
+    // diagonal light sweep baked into the metal
+    var sweep = x.createLinearGradient(-84, -108, 60, 60);
+    sweep.addColorStop(0, "rgba(255,255,255,0.34)"); sweep.addColorStop(0.45, "rgba(255,255,255,0.05)");
+    sweep.addColorStop(0.75, "rgba(0,0,0,0.20)"); sweep.addColorStop(1, "rgba(0,0,0,0.42)");
+    x.fillStyle = sweep; x.fillRect(-88, -112, 176, 232);
+    x.restore();
+    // rivets around the rim
+    var rivets = [[-62,-88],[-32,-96],[0,-99],[32,-96],[62,-88],[-76,-38],[76,-38],
+                  [-70,16],[70,16],[-48,64],[48,64],[-22,96],[22,96]];
+    rivets.forEach(function (p) {
+      var rg = x.createRadialGradient(p[0] - 2, p[1] - 2, 1, p[0], p[1], 7);
+      rg.addColorStop(0, "#fffbe8"); rg.addColorStop(0.6, "#d8a94e"); rg.addColorStop(1, "#6e4c12");
+      x.fillStyle = rg;
+      x.beginPath(); x.arc(p[0], p[1], 5.5, 0, 6.2832); x.fill();
+    });
+    // central boss, a domed steel disc with a crimson gem
+    var boss = x.createRadialGradient(-11, -30, 3, 0, -18, 36);
+    boss.addColorStop(0, "#ffffff"); boss.addColorStop(0.4, "#c9d6de");
+    boss.addColorStop(0.78, "#6d8291"); boss.addColorStop(1, "#2e3d49");
+    x.fillStyle = boss;
+    x.beginPath(); x.arc(0, -18, 31, 0, 6.2832); x.fill();
+    x.strokeStyle = "rgba(20,30,40,0.8)"; x.lineWidth = 2.5; x.stroke();
+    x.strokeStyle = "rgba(255,240,200,0.75)"; x.lineWidth = 2;
+    x.beginPath(); x.arc(0, -18, 24, 0, 6.2832); x.stroke();
+    var gem = x.createRadialGradient(-4, -24, 1, 0, -18, 13);
+    gem.addColorStop(0, "#ffe3e0"); gem.addColorStop(0.45, "#e83a44"); gem.addColorStop(1, "#6d0d18");
+    x.fillStyle = gem;
+    x.beginPath(); x.arc(0, -18, 12, 0, 6.2832); x.fill();
+    x.fillStyle = "rgba(255,255,255,0.9)";
+    x.beginPath(); x.arc(-4, -23, 3, 0, 6.2832); x.fill();
+    return c;
+  }
+  var swordSprite = makeSword(), shieldSprite = makeShield();
+
+  function easeOutBack(t) {
+    var c1 = 1.70158, c3 = c1 + 1;
+    return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+  }
+  function drawArms(now) {
+    var ctx = armsCv.getContext("2d");
+    var W = armsCv.width, H = armsCv.height;
+    ctx.clearRect(0, 0, W, H);
+    if (!printGrid || !printGrid.revealed) return;
+    var g = printGrid, cell = cam.scale * dpr;
+    var left = cam.cx - cssW / 2 / cam.scale, top = cam.cy - cssH / 2 / cam.scale;
+    var c0 = clamp(Math.floor(left) - g.x0, 0, g.w - 1);
+    var c1 = clamp(Math.ceil(left + cssW / cam.scale) - g.x0, 0, g.w - 1);
+    var r0 = clamp(Math.floor(top) - g.y0, 0, g.h - 1);
+    var r1 = clamp(Math.ceil(top + cssH / cam.scale) - g.y0, 0, g.h - 1);
+    var visible = (c1 - c0 + 1) * (r1 - r0 + 1);
+    var motion = reduced ? 0 : 1;
+    for (var row = r0; row <= r1; row++) {
+      for (var col = c0; col <= c1; col++) {
+        var idx = row * g.w + col;
+        if (idx >= g.revealed) continue;
+        var isSword = g.bits[idx] === 1;
+        var cx = ((g.x0 + col + 0.5) - cam.cx) * cell + W / 2;
+        var cy = ((g.y0 + row + 0.5) - cam.cy) * cell + H / 2;
+        if (cx < -cell || cx > W + cell || cy < -cell || cy > H + cell) continue;
+        var phase = hash2(g.x0 + col, g.y0 + row) * 6.2832;
+        var age = now - g.births[idx];
+        var enter = reduced ? 1 : clamp(age / 0.5, 0, 1);
+        var pop = easeOutBack(enter);
+        var alpha = clamp(enter * 1.6, 0, 1);
+        var bob = Math.sin(now * 2.1 + phase) * cell * 0.035 * motion;
+        var tilt = Math.sin(now * 1.35 + phase) * 0.055 * motion;
+        // the slow turn: width breathes like a 3D object rotating in light
+        var turn = 0.84 + 0.16 * Math.cos(now * 1.5 + phase) * motion + (motion ? 0 : 0.16);
+        var depth = g.h > 1 ? 0.94 + 0.10 * (row / (g.h - 1)) : 1;
+        var size = cell * 1.04 * depth;
+
+        if (cell < 8) {  // far out: a bright blade stroke, a red shield point
+          ctx.globalAlpha = alpha;
+          if (isSword) {
+            ctx.fillStyle = "#eaf7ff";
+            ctx.fillRect(cx - Math.max(0.6, cell * 0.09), cy - cell * 0.42,
+                         Math.max(1.2, cell * 0.18), cell * 0.84);
+            ctx.fillStyle = "#e7c47c";
+            ctx.fillRect(cx - cell * 0.3, cy + cell * 0.18, cell * 0.6, Math.max(1, cell * 0.14));
+          } else {
+            ctx.fillStyle = "#c22a36";
+            ctx.beginPath();
+            ctx.moveTo(cx - cell * 0.34, cy - cell * 0.36);
+            ctx.lineTo(cx + cell * 0.34, cy - cell * 0.36);
+            ctx.lineTo(cx, cy + cell * 0.44);
+            ctx.closePath(); ctx.fill();
+            ctx.fillStyle = "#e7c47c";
+            ctx.fillRect(cx - cell * 0.34, cy - cell * 0.42, cell * 0.68, Math.max(1, cell * 0.13));
+          }
+          ctx.globalAlpha = 1;
+          continue;
+        }
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        // the pixel's own pedestal, dented dark with a lit rim
+        if (visible <= 900) {
+          var pw = cell * 0.94, px = cx - pw / 2, py = cy - pw / 2;
+          var ped = ctx.createLinearGradient(px, py, px, py + pw);
+          ped.addColorStop(0, "rgba(46,8,8,0.92)");
+          ped.addColorStop(0.5, "rgba(10,9,8,0.94)");
+          ped.addColorStop(1, "rgba(2,2,2,0.96)");
+          ctx.fillStyle = ped;
+          rr(ctx, px, py, pw, pw, Math.min(10 * dpr, pw * 0.16)); ctx.fill();
+          ctx.strokeStyle = isSword ? "rgba(170,220,250,0.5)" : "rgba(255,80,80,0.6)";
+          ctx.lineWidth = Math.max(1, dpr * 0.8); ctx.stroke();
+          ctx.strokeStyle = "rgba(255,190,180,0.22)";
+          ctx.beginPath(); ctx.moveTo(px + pw * 0.12, py + 1.5);
+          ctx.lineTo(px + pw * 0.88, py + 1.5); ctx.stroke();
+        }
+        // cast shadow, tightening as the piece rises
+        var shScale = 1 - (bob / Math.max(1, cell)) * 1.4;
+        ctx.fillStyle = "rgba(0,0,0,0.62)";
+        ctx.beginPath();
+        ctx.ellipse(cx + light.x * cell * 0.10, cy + cell * 0.40,
+                    cell * 0.30 * shScale, cell * 0.075 * shScale, 0, 0, 6.2832);
+        ctx.fill();
+        // entrance: swords drop and settle, shields rise into place
+        var drop = (1 - enter) * (isSword ? -cell * 0.85 : cell * 0.55);
+        var settle = (1 - enter) * (isSword ? -0.5 : 0.28);
+        ctx.translate(cx, cy + bob + drop);
+        ctx.rotate(tilt + settle);
+        ctx.scale(turn * pop, pop);
+        if (visible <= 160 && cell >= 26) {
+          ctx.shadowColor = isSword ? "rgba(140,210,255,0.75)" : "rgba(220,80,70,0.65)";
+          ctx.shadowBlur = cell * 0.16;
+        }
+        ctx.drawImage(isSword ? swordSprite : shieldSprite,
+                      -size / 2, -size / 2, size, size);
+        ctx.shadowBlur = 0;
+        // glint sweeping the metal every few seconds
+        if (motion && visible <= 300 && cell >= 24) {
+          var sweepT = ((now * 0.42 + phase * 0.16) % 1);
+          if (sweepT < 0.34) {
+            var gx = (sweepT / 0.34 - 0.5) * size * 1.5 + light.x * size * 0.2;
+            var gg = ctx.createLinearGradient(gx - size * 0.16, 0, gx + size * 0.16, 0);
+            gg.addColorStop(0, "rgba(255,255,255,0)");
+            gg.addColorStop(0.5, "rgba(255,255,255,0.34)");
+            gg.addColorStop(1, "rgba(255,255,255,0)");
+            ctx.globalCompositeOperation = "lighter";
+            ctx.fillStyle = gg;
+            ctx.save();
+            ctx.rotate(0.5);
+            ctx.fillRect(gx - size * 0.16, -size * 0.75, size * 0.32, size * 1.5);
+            ctx.restore();
+            ctx.globalCompositeOperation = "source-over";
+          }
+        }
+        // sparkle at the sword tip
+        if (motion && isSword && cell >= 34 && visible <= 300) {
+          var tw = Math.max(0, Math.sin(now * 2.6 + phase * 2.2));
+          if (tw > 0.72) {
+            var tr = size * 0.10 * (tw - 0.72) / 0.28, ty2 = -size * 0.47;
+            ctx.strokeStyle = "rgba(235,250,255," + (0.85 * (tw - 0.72) / 0.28) + ")";
+            ctx.lineWidth = Math.max(1, dpr);
+            ctx.beginPath();
+            ctx.moveTo(0, ty2 - tr); ctx.lineTo(0, ty2 + tr);
+            ctx.moveTo(-tr, ty2); ctx.lineTo(tr, ty2);
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+
   /* ---------------- rendering pipeline ---------------- */
   function resize() {
     var r = screenEl.getBoundingClientRect();
     cssW = Math.max(50, r.width); cssH = Math.max(50, r.height);
     dpr = Math.min(window.devicePixelRatio || 1, 2.5);
-    [pixCv, maskCv, tintCv, blurCv, prevCv, burnCv, chanCv].forEach(function (c) {
+    [pixCv, armsCv, maskCv, tintCv, blurCv, prevCv, burnCv, chanCv].forEach(function (c) {
       c.width = Math.round(cssW * dpr); c.height = Math.round(cssH * dpr);
     });
     noiseCv.width = 256; noiseCv.height = 256;
@@ -579,9 +1270,43 @@
     dirty = true;
   }
 
+  function anyFxOn() {
+    for (var i = 0; i < FX.length; i++) if (fx[FX[i][0]]) return true;
+    return false;
+  }
+  // Raw terminal pixels: every 1 is one exact white square, every 0 black.
+  // Lit pixels are projected straight to the glass, so a pixel stays a
+  // hard square at any zoom instead of smearing like a sketch.
+  function renderRaw(W, H) {
+    var ctx = pixCv.getContext("2d");
+    ctx.globalCompositeOperation = "source-over";
+    ctx.globalAlpha = 1;
+    try { ctx.filter = "none"; } catch (e) {}
+    ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
+    if (!totalLit) return;
+    var size = Math.max(1, cam.scale * dpr);
+    ctx.fillStyle = "#fff";
+    tiles.forEach(function (t, k) {
+      var tx = Math.floor(k / 64), ty = k % 64, d = t.data;
+      for (var oy = 0; oy < TILE; oy++) {
+        var vy = ty * TILE + oy;
+        var dy = Math.floor((vy - cam.cy) * cam.scale * dpr + H / 2);
+        if (dy < -size || dy >= H) continue;
+        var base = oy * TILE;
+        for (var ox = 0; ox < TILE; ox++) {
+          if (!d[base + ox]) continue;
+          var vx = tx * TILE + ox;
+          var dx = Math.floor((vx - cam.cx) * cam.scale * dpr + W / 2);
+          if (dx < -size || dx >= W) continue;
+          ctx.fillRect(dx, dy, Math.ceil(size), Math.ceil(size));
+        }
+      }
+    });
+  }
   function render() {
     frameNo++;
     var W = maskCv.width, H = maskCv.height, now = performance.now() / 1000;
+    if (!anyFxOn()) { renderRaw(W, H); return; }
     var mctx = maskCv.getContext("2d");
     var img = mctx.createImageData(W, H);
     var mdata = img.data;
@@ -1019,7 +1744,11 @@
       dirty = true;
     }
     if (needsAnim() && ts - lastAnim > 33) { dirty = true; lastAnim = ts; }
+    var wasDirty = dirty;
     if (dirty) { render(); dirty = false; }
+    // swords and shields keep turning in the light between FX renders
+    if (wasDirty || (printGrid && printGrid.revealed && !reduced))
+      drawArms(ts / 1000);
     requestAnimationFrame(frame);
   }
   function flyTo(cx, cy, scale, dur) {
@@ -1035,63 +1764,67 @@
              y: cam.cy + (clientY - r.top - cssH / 2) / cam.scale,
              px: clientX - r.left, py: clientY - r.top };
   }
-  var pointers = new Map(), drawing = false, lastPt = null, pinch = null;
-  function reportPixel(p) {
-    setStatus("PIXEL " + fmt(clamp(Math.round(p.x),0,V-1)) + " × " +
-              fmt(clamp(Math.round(p.y),0,V-1)) + " = " + brush +
-              " · " + fmt(totalLit) + " lit of 36,000,000");
-  }
+  var pointers = new Map(), pinch = null;
   screenEl.addEventListener("pointerdown", function (e) {
     screenEl.setPointerCapture(e.pointerId);
-    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY });
     camAnim = null;
     if (pointers.size === 2) {
-      drawing = false;
       var pts = Array.from(pointers.values());
       pinch = { d: Math.hypot(pts[0].x-pts[1].x, pts[0].y-pts[1].y),
                 mx: (pts[0].x+pts[1].x)/2, my: (pts[0].y+pts[1].y)/2,
                 scale: cam.scale, cx: cam.cx, cy: cam.cy };
-      setStatus("Pinch to zoom the 6,000 × 6,000 screen");
-      return;
-    }
-    if (pointers.size === 1) {
-      drawing = true;
-      lastPt = toVirtual(e.clientX, e.clientY);
-      light.x = clamp(lastPt.px / cssW - 0.5, -0.8, 0.8);
-      light.y = clamp(lastPt.py / cssH - 0.5, -0.8, 0.8);
-      drawSegment(lastPt, lastPt, brush);
-      recountTouched(); reportPixel(lastPt);
+      setStatus("Pinch to zoom the 6,000 \u00d7 6,000 terminal");
     }
   });
   screenEl.addEventListener("pointermove", function (e) {
     if (!pointers.has(e.pointerId)) return;
-    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    var prev = pointers.get(e.pointerId);
+    var dxCss = e.clientX - prev.x, dyCss = e.clientY - prev.y;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: prev.sx, sy: prev.sy });
     var r = screenEl.getBoundingClientRect();
+    light.x = clamp((e.clientX - r.left) / cssW - 0.5, -0.8, 0.8);
+    light.y = clamp((e.clientY - r.top) / cssH - 0.5, -0.8, 0.8);
     if (pinch && pointers.size === 2) {
       var pts = Array.from(pointers.values());
       var d = Math.hypot(pts[0].x-pts[1].x, pts[0].y-pts[1].y);
       var mx = (pts[0].x+pts[1].x)/2, my = (pts[0].y+pts[1].y)/2;
-      var s = clamp(pinch.scale * d / Math.max(1, pinch.d), minScale(), 40);
+      var sc = clamp(pinch.scale * d / Math.max(1, pinch.d), minScale(), 40);
       var anchor = { x: pinch.cx + (pinch.mx - r.left - cssW/2) / pinch.scale,
                      y: pinch.cy + (pinch.my - r.top - cssH/2) / pinch.scale };
-      cam.scale = s;
-      cam.cx = anchor.x - (mx - r.left - cssW/2) / s;
-      cam.cy = anchor.y - (my - r.top - cssH/2) / s;
+      cam.scale = sc;
+      cam.cx = anchor.x - (mx - r.left - cssW/2) / sc;
+      cam.cy = anchor.y - (my - r.top - cssH/2) / sc;
       dirty = true;
       return;
     }
-    if (drawing && pointers.size === 1) {
-      var p = toVirtual(e.clientX, e.clientY);
-      light.x = clamp(p.px / cssW - 0.5, -0.8, 0.8);
-      light.y = clamp(p.py / cssH - 0.5, -0.8, 0.8);
-      drawSegment(lastPt, p, brush);
-      lastPt = p; recountTouched(); reportPixel(p);
+    if (pointers.size === 1 && (dxCss || dyCss)) {
+      // drag pans the terminal view; it never draws
+      cam.cx = clamp(cam.cx - dxCss / cam.scale, 0, V);
+      cam.cy = clamp(cam.cy - dyCss / cam.scale, 0, V);
+      dirty = true;
     }
   });
   function endPointer(e) {
+    var pt = pointers.get(e.pointerId);
+    var wasPinch = !!pinch;
     pointers.delete(e.pointerId);
     if (pointers.size < 2) pinch = null;
-    if (drawing && pointers.size === 0) { drawing = false; recountTouched(); }
+    // touching the black screen like a normal touchscreen pulls the keyboard up
+    if (pt && !wasPinch && e.type === "pointerup" &&
+        Math.hypot(e.clientX - pt.sx, e.clientY - pt.sy) < 8) {
+      if (!awake) {
+        setAwake(true);
+        if (terminalMode === 2) {
+          setEqStatus("=system · type the command, then RUN =SYSTEM · prints go to Terminal 1");
+        } else {
+          setStatus("Write only 0 and 1, then RUN PROGRAM");
+          setTerm("1 = sword · 0 = shield");
+        }
+      } else {
+        (terminalMode === 2 ? eqInputEl : codeEl).focus({ preventScroll: true });
+      }
+    }
   }
   screenEl.addEventListener("pointerup", endPointer);
   screenEl.addEventListener("pointercancel", endPointer);
@@ -1119,22 +1852,23 @@
     fx[id] = !!val; dirty = true; refreshToggles();
     if (!quiet) {
       var name = FX.filter(function (f) { return f[0] === id; })[0][1];
-      setStatus("X" + id + "=" + (val ? 1 : 0) + " · " + name + " · " + fxCount() + "/82 on");
+      var msg = "#" + id + " " + (val ? 1 : 0) + " · " + name + " · " + fxCount() + " of 82 on";
+      setStatus(msg); setTerm(msg);
     }
     return true;
   }
   (function buildPanel() {
     var html = "<h2>GRAPHICS IN THE PIXELS</h2>" +
       "<p class='how'>All 82 techniques are built into the 6,000 × 6,000 virtual pixels. " +
-      "Switch any of them with BinaryX in the code box: <b>X54=1</b> turns #54 on, <b>X54=0</b> off, " +
-      "<b>XM1=1</b> for modern #1, <b>XALL=1</b> / <b>XALL=0</b> for everything. " +
-      "Pure binary works too: <b>X0110110=1</b> is X54=1. Or tap a 0 / 1 here.</p>" +
-      "<div class='fxall'><button type='button' id='fxall1'>XALL=1 · ALL ON</button>" +
-      "<button type='button' id='fxall0'>XALL=0 · ALL OFF</button></div>";
+      "Tap <b>1</b> to turn one on and <b>0</b> to turn one off. " +
+      "The terminal line itself takes only 0 and 1.</p>" +
+      "<div class='fxall'><button type='button' id='fxall1'>1 · ALL ON</button>" +
+      "<button type='button' id='fxall0'>0 · ALL OFF</button>" +
+      "<button type='button' id='fxclose'>CLOSE</button></div>";
     var group = "";
     FX.forEach(function (f) {
       if (f[2] !== group) { group = f[2]; html += "<h3>" + group + "</h3>"; }
-      html += "<div class='fxrow'><span class='code'>X" + f[0] + "=</span>" +
+      html += "<div class='fxrow'><span class='code'>#" + f[0] + "</span>" +
               "<span class='name'>" + f[1] + "</span>" +
               "<button type='button' class='tog' data-fx='" + f[0] + "' aria-pressed='false' " +
               "aria-label='Toggle " + f[1] + "'>0</button></div>";
@@ -1149,11 +1883,15 @@
     });
     document.getElementById("fxall1").addEventListener("click", function () {
       FX.forEach(function (f) { fx[f[0]] = true; }); dirty = true; refreshToggles();
-      setStatus("XALL=1 · all 82 techniques on");
+      setStatus("1 · all 82 techniques on"); setTerm("1 · all 82 techniques on");
     });
     document.getElementById("fxall0").addEventListener("click", function () {
       FX.forEach(function (f) { fx[f[0]] = false; }); dirty = true; refreshToggles();
-      setStatus("XALL=0 · all techniques off · raw pixels");
+      setStatus("0 · all techniques off · swords and shields"); setTerm("0 · techniques off · 1 = sword, 0 = shield");
+    });
+    document.getElementById("fxclose").addEventListener("click", function () {
+      panelEl.classList.remove("open");
+      fxBtn.setAttribute("aria-expanded", "false");
     });
     refreshToggles();
   })();
@@ -1161,100 +1899,143 @@
   fxBtn.addEventListener("click", function () {
     var open = panelEl.classList.toggle("open");
     fxBtn.setAttribute("aria-expanded", open ? "true" : "false");
-    requestAnimationFrame(resize);
   });
 
-  /* ---------------- brush + deck buttons ---------------- */
-  var b0 = document.getElementById("brush0"), b1 = document.getElementById("brush1");
-  function setBrush(v) {
-    brush = v;
-    b0.setAttribute("aria-pressed", v === 0 ? "true" : "false");
-    b1.setAttribute("aria-pressed", v === 1 ? "true" : "false");
-    setStatus(v ? "Brush = 1 · write on the black screen to light pixels"
-                : "Brush = 0 · write on the black screen to darken pixels");
+  /* ---------------- terminal keys + deck buttons ----------------
+     Only the 0 key and the 1 key write into the BinaryX code on
+     the terminal line. Nothing else. They do not paint pixels. */
+  function insertKey(ch) {
+    var a = codeEl.selectionStart, b = codeEl.selectionEnd;
+    if (a === null || a === undefined) { codeEl.value += ch; }
+    else {
+      codeEl.value = codeEl.value.slice(0, a) + ch + codeEl.value.slice(b);
+      codeEl.selectionStart = codeEl.selectionEnd = a + ch.length;
+    }
+    codeEl.focus({ preventScroll: true });
   }
-  b0.addEventListener("click", function () { setBrush(0); });
-  b1.addEventListener("click", function () { setBrush(1); });
+  [["key0","0"],["key1","1"]].forEach(function (k) {
+    document.getElementById(k[0]).addEventListener("click", function () { insertKey(k[1]); });
+  });
+  function deleteKey() {
+    var a = codeEl.selectionStart, b = codeEl.selectionEnd;
+    if (a === null || a === undefined) { codeEl.value = codeEl.value.slice(0, -1); }
+    else if (a !== b) {
+      codeEl.value = codeEl.value.slice(0, a) + codeEl.value.slice(b);
+      codeEl.selectionStart = codeEl.selectionEnd = a;
+    } else if (a > 0) {
+      codeEl.value = codeEl.value.slice(0, a - 1) + codeEl.value.slice(a);
+      codeEl.selectionStart = codeEl.selectionEnd = a - 1;
+    }
+    codeEl.focus({ preventScroll: true });
+  }
+  document.getElementById("keyDel").addEventListener("click", deleteKey);
+  document.getElementById("hideBtn").addEventListener("click", function () { setAwake(false); });
+  document.getElementById("chin").addEventListener("click", function () {
+    if (!awake) {
+      setAwake(true);
+      if (terminalMode === 2)
+        setEqStatus("=system · type the command, then RUN =SYSTEM · prints go to Terminal 1");
+      else setStatus("Write only 0 and 1, then RUN PROGRAM");
+    }
+  });
+  document.addEventListener("keydown", function (e) {
+    if (!awake) return;
+    if (e.target && (e.target.id === "fileNo" || e.target.id === "ipInput")) return;
+    if (terminalMode === 2) {
+      if (e.key === "Enter") { e.preventDefault(); runEq(); }
+      else if (e.key === "Backspace") { e.preventDefault(); deleteEq(); }
+      else if (e.key === "Escape") { setAwake(false); }
+      else if (e.key.length === 1 && /[a-zA-Z0-9.+=]/.test(e.key)) {
+        e.preventDefault(); insertEq(e.key.toLowerCase());
+      }
+      return;
+    }
+    if (e.key === "0" || e.key === "1") { e.preventDefault(); insertKey(e.key); }
+    else if (e.key === "Backspace") { e.preventDefault(); deleteKey(); }
+    else if (e.key === "Enter") { e.preventDefault(); runProgram(); }
+    else if (e.key === "Escape") { setAwake(false); }
+  });
   document.getElementById("full").addEventListener("click", function () {
     flyTo(V / 2, V / 2, minScale(), 850);
     setStatus("Full virtual screen · 6,000 × 6,000 = 36,000,000 pixels");
   });
   document.getElementById("clear").addEventListener("click", function () {
     tiles.clear(); totalLit = 0; touched.clear(); recountTouched();
+    printGrid = null;
+    hideRed();
     burnCv.getContext("2d").clearRect(0, 0, burnCv.width, burnCv.height);
     dirty = true; setStatus("Cleared · every one of the 36,000,000 pixels = 0");
+    setTerm("CLEAR · all 36,000,000 pixels = 0 · write BinaryX and RUN");
   });
 
   /* ---------------- RUN PROGRAM ----------------
-     0 / 1 rows write pixels. X-codes switch the graphics techniques. */
+     Only 0 and 1. No separators. A square count of bits (25, 100,
+     and so on) prints as a square; any other count wraps to fit. */
   var running = false;
   function runProgram() {
     if (running) return;
-    var raw = codeEl.value || "";
-    var applied = [];
-    var rest = raw.replace(/X\s*(ALL|M?\d+)\s*=\s*([01])/gi, function (m, id, val) {
-      id = id.toUpperCase();
-      if (id === "ALL") {
-        FX.forEach(function (f) { fx[f[0]] = val === "1"; });
-        applied.push("XALL=" + val);
-      } else if (/^[01]{6,}$/.test(id)) {           // pure binary form X0110110=1
-        var n = String(parseInt(id, 2));
-        if (setFx(n, val === "1", true)) applied.push("X" + n + "=" + val);
-      } else if (setFx(id, val === "1", true)) {
-        applied.push("X" + id + "=" + val);
-      }
-      return " ";
-    });
-    if (applied.length) { refreshToggles(); dirty = true; }
-
-    var rows = rest.split(/[\/\n|]+/).map(function (s) { return s.replace(/[^01]/g, ""); })
-                   .filter(function (s) { return s.length > 0; });
-    var bits = rows.join("");
+    var bits = (codeEl.value || "").replace(/[^01]/g, "");
+    if (codeEl.value !== bits) codeEl.value = bits;
     if (!bits.length) {
-      if (applied.length) {
-        setStatus(applied.join(" · ") + " · " + fxCount() + "/82 techniques on");
-      } else {
-        codeEl.classList.remove("shake"); void codeEl.offsetWidth;
-        codeEl.classList.add("shake");
-        setStatus("Write 0s and 1s, an X-code like X54=1, or draw on the screen");
-        codeEl.focus();
-      }
+      codeEl.classList.remove("shake"); void codeEl.offsetWidth;
+      codeEl.classList.add("shake");
+      setStatus("Write only 0 and 1 on the terminal line");
+      setTerm("Nothing to run · write only 0 and 1");
+      codeEl.focus();
       return;
     }
-    var w, h;
-    if (rows.length > 1) {
-      w = Math.max.apply(null, rows.map(function (s) { return s.length; }));
-      h = rows.length;
-    } else {
+    var w, h, root = Math.sqrt(bits.length);
+    if (root === Math.floor(root)) { w = h = root; }
+    else {
       w = clamp(Math.ceil(Math.sqrt(bits.length * cssW / cssH)), 1, V);
       h = Math.ceil(bits.length / w);
     }
     var x0 = Math.round(V / 2 - w / 2), y0 = Math.round(V / 2 - h / 2);
     for (var y = 0; y < h; y++) fillRun(y0 + y, x0, x0 + w - 1, 0);
     recountTouched();
+    // every printed pixel stands up as a sword (1) or a shield (0)
+    printGrid = { x0: x0, y0: y0, w: w, h: h,
+                  bits: new Uint8Array(bits.length),
+                  births: new Float64Array(bits.length), revealed: 0 };
+    for (var bi = 0; bi < bits.length; bi++)
+      printGrid.bits[bi] = bits.charCodeAt(bi) === 49 ? 1 : 0;
 
     running = true;
+    hideRed();
+    setAwake(false);
     var fit = Math.min(cssW / (w * 1.7), cssH / (h * 1.7));
     flyTo(V / 2, V / 2, clamp(fit, minScale(), 40), 800);
-    var cells = rows.length > 1
-      ? rows.map(function (s) { return (s + "0".repeat(w)).slice(0, w); }).join("")
-      : bits;
+    var cells = bits;
     var i = 0, perFrame = Math.max(1, Math.ceil(cells.length / 42));
     (function step() {
       var end = Math.min(cells.length, i + perFrame);
-      for (; i < end; i++)
+      for (; i < end; i++) {
         setPixel(x0 + (i % w), y0 + ((i / w) | 0), cells.charCodeAt(i) === 49 ? 1 : 0);
+        printGrid.births[i] = performance.now() / 1000;
+      }
+      printGrid.revealed = end;
       dirty = true;
       setStatus("RUNNING · pixel " + fmt(i) + " of " + fmt(cells.length));
       if (i < cells.length) { requestAnimationFrame(step); return; }
       recountTouched(); running = false;
-      setStatus("RUN · " + fmt(bits.length) + " pixels · " + fmt(w) + " × " + fmt(h) +
-                " at centre (" + fmt(x0) + ", " + fmt(y0) + ")" +
-                (applied.length ? " · " + applied.join(" ") : ""));
+      var swords = 0;
+      for (var si = 0; si < bits.length; si++) swords += printGrid.bits[si];
+      var rmsg = "RUN · " + fmt(swords) + " swords · " + fmt(bits.length - swords) +
+                " shields · " + fmt(w) + " \u00d7 " + fmt(h) +
+                " at centre (" + fmt(x0) + ", " + fmt(y0) + ")";
+      setStatus(rmsg); setTerm(rmsg + "\n1 = sword · 0 = shield · drag pan, pinch zoom");
     })();
   }
   document.getElementById("run").addEventListener("click", runProgram);
-  codeEl.addEventListener("keydown", function (e) { if (e.key === "Enter") runProgram(); });
+  codeEl.addEventListener("input", function () {
+    var caret = codeEl.selectionStart || 0;
+    var kept = codeEl.value.slice(0, caret).replace(/[^01]/g, "").length;
+    var clean = codeEl.value.replace(/[^01]/g, "");
+    if (clean !== codeEl.value) {
+      codeEl.value = clean;
+      codeEl.selectionStart = codeEl.selectionEnd = kept;
+    }
+  });
 
   /* =====================================================================
      COMBINATION ENGINE — 6,000 x 6,000, endless, every one saved.
@@ -1267,6 +2048,8 @@
      pattern after pattern — is run. Each combination is saved as its
      own file in the FILES vault; the file for any number is rebuilt
      exactly from this code, so every saved file stays openable.
+     The engine runs in its own combination field: it never scrambles
+     the program printed on the terminal screen.
      The 0/1 code in the top window is the real swap code: the two
      pixel addresses (x,y) and (x,y), 13 bits each, 52 bits total.
      ===================================================================== */
@@ -1305,36 +2088,24 @@
     if (n < 1e9) return (n / 1e6).toFixed(2) + "M";
     return (n / 1e9).toFixed(2) + "B";
   }
-  function writePixel(x, y, val) {   // keeps tile counts exact, no recount
-    var tx = (x / TILE) | 0, ty = (y / TILE) | 0;
-    var t = getTile(tx, ty, val === 1);
-    if (!t) return;
-    var k = (y - ty * TILE) * TILE + (x - tx * TILE);
-    if (t.data[k] === val) return;
-    t.data[k] = val;
-    t.count += val ? 1 : -1;
-    if (t.count === 0) tiles.delete(tileKey(tx, ty));
-  }
-  function swapPixelValues(i, j) {   // the two pixels really change places
-    var ax = i % V, ay = Math.floor(i / V), bx = j % V, by = Math.floor(j / V);
-    var va = sampleVirtual(ax, ay), vb = sampleVirtual(bx, by);
-    if (va === vb) return;
-    writePixel(ax, ay, vb);
-    writePixel(bx, by, va);
-    dirty = true;
-  }
-
   var lastRateT = performance.now(), lastRateCount = 0, lastVaultT = 0;
+  function refreshTop() {
+    topCode.textContent = swapCode(lastI, lastJ);
+    topMeta.textContent = engineRunning
+      ? "● RUNNING · #" + fmt(comboCount) + " saved · " +
+        fmt(swapsPerSec) + " per sec · " + swapText(lastI, lastJ)
+      : "■ STOPPED · #" + fmt(comboCount) +
+        " combinations saved · tap START to run again";
+    filesBtn.textContent = "FILES " + compact(comboCount);
+  }
   function engineTick(ts) {
     if (engineRunning) {
       var start = performance.now();
-      var lit = totalLit > 0 && totalLit < NPIX;
       // as many combinations as the frame allows, then yield to the screen
       while (performance.now() - start < 7) {
         for (var s = 0; s < 2000; s++) {
           var j = engI + engD;
           if (j >= NPIX) j -= NPIX;
-          if (lit) swapPixelValues(engI, j);
           lastI = engI; lastJ = j;
           comboCount++;
           engI += STRIDE;
@@ -1345,11 +2116,7 @@
           }
         }
       }
-      topCode.textContent = swapCode(lastI, lastJ);
-      topMeta.textContent = "● RUNNING · #" + fmt(comboCount) + " saved · " +
-                            fmt(swapsPerSec) + "/sec · " + swapText(lastI, lastJ);
-      var label = "FILES " + compact(comboCount);
-      if (filesBtn.textContent !== label) filesBtn.textContent = label;
+      if (awake) refreshTop();
       if (ts - lastRateT >= 500) {
         swapsPerSec = Math.round((comboCount - lastRateCount) * 1000 / (ts - lastRateT));
         lastRateT = ts; lastRateCount = comboCount;
@@ -1379,7 +2146,7 @@
   function fileName(n) { return "binaryx-6000x6000-combo-" + n + ".txt"; }
   function refreshVault() {
     vaultStats.textContent = fmt(comboCount) + " files saved · 6,000 × 6,000 = 36,000,000 pixels · " +
-      fmt(swapsPerSec) + " combinations/sec · " + (engineRunning ? "RUNNING" : "STOPPED");
+      fmt(swapsPerSec) + " combinations per sec · " + (engineRunning ? "RUNNING" : "STOPPED");
     var html = "";
     for (var n = comboCount; n >= Math.max(1, comboCount - 23); n--) {
       var p = pairFor(n);
@@ -1448,17 +2215,444 @@
     var n = e.target.getAttribute && e.target.getAttribute("data-dl");
     if (n) downloadFile(parseInt(n, 10));
   });
-  // the top window and vault sit on the screen but never write pixels
-  ["topbar", "vault"].forEach(function (id) {
+  // the top window, vault and terminal line sit on the screen; taps there are not pan/zoom
+  ["topbar", "vault", "keyboard", "fxpanel", "redScreen"].forEach(function (id) {
     var el = document.getElementById(id);
     el.addEventListener("pointerdown", function (e) { e.stopPropagation(); });
     el.addEventListener("wheel", function (e) { e.stopPropagation(); }, { passive: true });
   });
   requestAnimationFrame(engineTick);
 
+
+  /* =====================================================================
+     SECOND TERMINAL — the =system.
+     Shield and sword control the pixels; the =system controls the
+     functions of the web phone. Switch with the = SYS button on the
+     chin or in the keyboard. Its prints stay on Terminal 1 (the
+     =SYSTEM PRINTS log there); the display pixels become the
+     metallic red button screen.
+
+       start.1=1+1+1+1+1+1+1+.+1=x7
+
+     The seven +1s add up to the seven buttons, =x7 builds them.
+     Pushing a button runs =x7 and brings up the ip search bar.
+     ENTER on the ip runs =x6: it shoots for exactly 10 seconds —
+     real WebAudio clank tones the whole time and 1 real HTTP POST
+     request per second to the typed ip, 10 packs total, each pack
+     carrying the 8.4 GHz value as data. A browser cannot transmit
+     8.4 GHz radio, so the frequency travels as data inside the
+     network request, never as radio waves. Every result shown is
+     the real result the browser reported. Nothing simulated.
+     ===================================================================== */
+  var selectedButton = 0, redButtonCount = 0, sendState = null;
+
+  function setEqStatus(s) { eqStatusEl.textContent = s; statusEl.textContent = s; }
+  function eqPrint(line) {
+    eqLogWrapEl.hidden = false;
+    var d = document.createElement("div");
+    d.textContent = line;
+    eqLogEl.appendChild(d);
+    while (eqLogEl.children.length > 60) eqLogEl.removeChild(eqLogEl.firstChild);
+    eqLogEl.scrollTop = eqLogEl.scrollHeight;
+  }
+  function setTerminal(n) {
+    terminalMode = n;
+    term1PanelEl.hidden = n !== 1;
+    term2PanelEl.hidden = n !== 2;
+    chinTerm1El.classList.toggle("active", n === 1);
+    chinEqEl.classList.toggle("active", n === 2);
+    chinTerm1El.setAttribute("aria-pressed", n === 1 ? "true" : "false");
+    chinEqEl.setAttribute("aria-pressed", n === 2 ? "true" : "false");
+    if (awake) (n === 2 ? eqInputEl : codeEl).focus({ preventScroll: true });
+    if (n === 2)
+      setEqStatus("=system · type the command, then RUN =SYSTEM · prints go to Terminal 1");
+    else
+      setStatus("Terminal 1 · 0 = shield · 1 = sword");
+  }
+  document.getElementById("eqSwitch").addEventListener("click", function () { setTerminal(2); });
+  document.getElementById("term1Switch").addEventListener("click", function () { setTerminal(1); });
+  chinTerm1El.addEventListener("click", function (e) {
+    e.stopPropagation(); setTerminal(1); setAwake(true);
+  });
+  chinEqEl.addEventListener("click", function (e) {
+    e.stopPropagation(); setTerminal(2); setAwake(true);
+  });
+  document.getElementById("eqHide").addEventListener("click", function () { setAwake(false); });
+  document.getElementById("eqClear").addEventListener("click", function () {
+    eqInputEl.value = ""; eqInputEl.focus({ preventScroll: true });
+  });
+
+  function insertEq(ch) {
+    var a = eqInputEl.selectionStart, b = eqInputEl.selectionEnd;
+    if (a === null || a === undefined) { eqInputEl.value += ch; }
+    else {
+      eqInputEl.value = eqInputEl.value.slice(0, a) + ch + eqInputEl.value.slice(b);
+      eqInputEl.selectionStart = eqInputEl.selectionEnd = a + ch.length;
+    }
+    eqInputEl.focus({ preventScroll: true });
+  }
+  function deleteEq() {
+    var a = eqInputEl.selectionStart, b = eqInputEl.selectionEnd;
+    if (a === null || a === undefined) { eqInputEl.value = eqInputEl.value.slice(0, -1); }
+    else if (a !== b) {
+      eqInputEl.value = eqInputEl.value.slice(0, a) + eqInputEl.value.slice(b);
+      eqInputEl.selectionStart = eqInputEl.selectionEnd = a;
+    } else if (a > 0) {
+      eqInputEl.value = eqInputEl.value.slice(0, a - 1) + eqInputEl.value.slice(a);
+      eqInputEl.selectionStart = eqInputEl.selectionEnd = a - 1;
+    }
+    eqInputEl.focus({ preventScroll: true });
+  }
+  document.querySelectorAll("[data-eqkey]").forEach(function (b) {
+    b.addEventListener("click", function () { insertEq(b.getAttribute("data-eqkey")); });
+  });
+  document.getElementById("eqDel").addEventListener("click", deleteEq);
+  document.getElementById("eqRun").addEventListener("click", runEq);
+
+  function runEq() {
+    var cmd = (eqInputEl.value || "").toLowerCase().replace(/\s+/g, "");
+    function fail(msg) {
+      eqInputEl.classList.remove("shake"); void eqInputEl.offsetWidth;
+      eqInputEl.classList.add("shake");
+      setEqStatus(msg);
+      eqPrint("=system ERROR · " + msg);
+      eqInputEl.focus({ preventScroll: true });
+    }
+    var m = /^start\.1=(.+)=x(\d+)$/.exec(cmd);
+    if (!m) {
+      fail("Unknown =system command · known: start.1=1+1+1+1+1+1+1+.+1=x7");
+      return;
+    }
+    if (!/^1(\+1|\+\.)+$/.test(m[1])) {
+      fail("After start.1= write 1, then the +1s (and +. if you want it)");
+      return;
+    }
+    var plusOnes = (m[1].match(/\+1/g) || []).length;
+    var n = parseInt(m[2], 10);
+    if (plusOnes !== n) {
+      fail(plusOnes + " x +1 but =x" + n + " · the +1s must add up to the =x number");
+      return;
+    }
+    if (n < 1 || n > 24) {
+      fail("=x" + n + " · this screen holds 1 to 24 buttons");
+      return;
+    }
+    eqPrint("> " + cmd);
+    buildRedButtons(n);
+    eqPrint("=x" + n + " · " + n + " x +1 built " + n +
+            " buttons · metallic red screen on");
+    eqPrint("Push a button · =x" + n + " runs · it asks for the ip");
+    setEqStatus("=x" + n + " built " + n + " buttons · push one");
+    setAwake(false);   // the red pixel buttons own the whole display
+  }
+
+  function buildRedButtons(n) {
+    if (sendState) stopSend("new =system command");
+    redButtonCount = n;
+    selectedButton = 0;
+    redButtonsEl.innerHTML = "";
+    for (var i = 1; i <= n; i++) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "redbtn";
+      b.setAttribute("data-n", String(i));
+      b.setAttribute("aria-label", "Button " + i + ", runs =x" + n + ", asks for the ip");
+      b.innerHTML = "<span class='num'>" + i + "</span>" +
+                    "<span class='tag'>BUTTON " + i + " · +1</span>";
+      redButtonsEl.appendChild(b);
+    }
+    ipPanelEl.hidden = true;
+    redScreenEl.classList.remove("ipopen");
+    redScreenEl.hidden = false;
+  }
+  function hideRed() {
+    if (sendState) stopSend("screen cleared");
+    redScreenEl.hidden = true;
+    ipPanelEl.hidden = true;
+    redScreenEl.classList.remove("ipopen");
+    selectedButton = 0;
+  }
+  function setRedButtonsDisabled(off) {
+    redButtonsEl.querySelectorAll(".redbtn").forEach(function (b) { b.disabled = off; });
+  }
+  redButtonsEl.addEventListener("click", function (e) {
+    var b = e.target.closest ? e.target.closest(".redbtn") : null;
+    if (!b || b.disabled) return;
+    pressRedButton(parseInt(b.getAttribute("data-n"), 10));
+  });
+  /* touching the red between the buttons pulls the keyboard up,
+     like touching the black screen does */
+  redScreenEl.addEventListener("click", function (e) {
+    if (e.target === redScreenEl || e.target === redButtonsEl) setAwake(true);
+  });
+
+  function pressRedButton(n) {
+    selectedButton = n;
+    redButtonsEl.querySelectorAll(".redbtn").forEach(function (b) {
+      b.classList.toggle("active", parseInt(b.getAttribute("data-n"), 10) === n);
+    });
+    eqPrint("=x" + redButtonCount + " RUN · BUTTON " + n);
+    ipLabelEl.textContent = "IP — BUTTON " + n;
+    ipPanelEl.hidden = false;
+    redScreenEl.classList.add("ipopen");
+    sendStatusEl.textContent = "Type the ip for button " + n +
+      " · ENTER runs =x6 · shoots 10 seconds";
+    if (ensureAudio()) playClank(560 + Math.random() * 980, 0, 0.5);
+    ipInputEl.focus({ preventScroll: true });
+    if (ipInputEl.value) ipInputEl.select();
+  }
+
+  /* ---------------- real clank tones (WebAudio) ---------------- */
+  var audioCtx = null, masterGain = null, noiseBuf = null;
+  function ensureAudio() {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return false;
+    if (!audioCtx) {
+      audioCtx = new AC();
+      var comp = audioCtx.createDynamicsCompressor();
+      comp.connect(audioCtx.destination);
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = 0.5;
+      masterGain.connect(comp);
+      noiseBuf = audioCtx.createBuffer(1, audioCtx.sampleRate * 0.5, audioCtx.sampleRate);
+      var d = noiseBuf.getChannelData(0);
+      for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
+    masterGain.gain.setTargetAtTime(0.5, audioCtx.currentTime, 0.02);
+    return true;
+  }
+  function playClank(base, delay, vol) {
+    if (!audioCtx) return;
+    var t = audioCtx.currentTime + (delay || 0);
+    var ratios = [1, 2.74, 5.43, 8.21], gains = [0.5, 0.3, 0.16, 0.08];
+    for (var i = 0; i < ratios.length; i++) {
+      var osc = audioCtx.createOscillator();
+      osc.type = "sine";
+      osc.frequency.value = Math.min(16000, base * ratios[i]);
+      var g = audioCtx.createGain();
+      g.gain.setValueAtTime(vol * gains[i], t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.32 / (i * 0.6 + 1));
+      osc.connect(g); g.connect(masterGain);
+      osc.start(t); osc.stop(t + 0.42);
+    }
+    var src = audioCtx.createBufferSource();
+    src.buffer = noiseBuf;
+    var bp = audioCtx.createBiquadFilter();
+    bp.type = "bandpass";
+    bp.frequency.value = Math.min(12000, base * 3.1);
+    bp.Q.value = 7;
+    var ng = audioCtx.createGain();
+    ng.gain.setValueAtTime(vol * 0.35, t);
+    ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
+    src.connect(bp); bp.connect(ng); ng.connect(masterGain);
+    src.start(t); src.stop(t + 0.12);
+  }
+  function stopAudio() {
+    if (!audioCtx || !masterGain) return;
+    masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
+    masterGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.03);
+    setTimeout(function () {
+      if (audioCtx && !sendState) audioCtx.suspend();
+    }, 160);
+  }
+
+  /* ---------------- =x6: the real 10-second send ---------------- */
+  function parseTarget(raw) {
+    var s = (raw || "").trim();
+    if (!s) return { error: "Type an ip first, like 192.168.1.1" };
+    if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(s)) s = "http://" + s;
+    var u;
+    try { u = new URL(s); }
+    catch (e) {
+      return { error: "That ip does not parse · try 192.168.1.1 or 192.168.1.1:8080" };
+    }
+    if (u.protocol !== "http:" && u.protocol !== "https:")
+      return { error: "Only http:// or https:// addresses can be sent to" };
+    if (u.username || u.password)
+      return { error: "Take the username and password out of the address" };
+    var host = u.hostname;
+    if (/^[0-9.]+$/.test(host)) {
+      var parts = host.split(".");
+      var bad = parts.length !== 4 || parts.some(function (part) {
+        return part === "" || Number(part) > 255;
+      });
+      if (bad)
+        return { error: "That is not a real IPv4 address · each part is 0 to 255" };
+    } else if (!/^[a-z0-9.-]+$/i.test(host) && host.indexOf(":") === -1) {
+      return { error: "That host does not parse" };
+    }
+    return { url: u.href, protocol: u.protocol, host: host };
+  }
+
+  function enableSendControls() {
+    ipEnterEl.disabled = false;
+    ipInputEl.disabled = false;
+    sendStopEl.hidden = true;
+    setRedButtonsDisabled(false);
+  }
+  function startSend() {
+    if (sendState) return;
+    if (!selectedButton) {
+      sendStatusEl.textContent = "Push a button first · =x" + redButtonCount +
+        " asks for its ip";
+      return;
+    }
+    var target = parseTarget(ipInputEl.value);
+    if (target.error) {
+      sendStatusEl.textContent = target.error;
+      ipInputEl.classList.remove("shake"); void ipInputEl.offsetWidth;
+      ipInputEl.classList.add("shake");
+      ipInputEl.focus({ preventScroll: true });
+      return;
+    }
+    var audioOk = ensureAudio();
+    var st = { target: target, button: selectedButton, timers: [], controllers: [],
+               sent: 0, delivered: 0, failed: 0, settled: 0,
+               shooting: true, stopped: false, summarized: false,
+               start: performance.now() };
+    sendState = st;
+    sendLogEl.innerHTML = "";
+    ipEnterEl.disabled = true;
+    ipInputEl.disabled = true;
+    sendStopEl.hidden = false;
+    setRedButtonsDisabled(true);
+    eqPrint("=x6 RUN · BUTTON " + st.button + " · " + target.url);
+    eqPrint("=x6 shooting 10 seconds · 10 packs · 8.4 GHz as data in each pack");
+    sendStatusEl.textContent = "=x6 SHOOTING · 0.0s of 10s · pack 0 of 10" +
+      (audioOk ? "" : " · audio unavailable in this browser");
+    for (var n = 1; n <= 10; n++) {
+      (function (pack) {
+        st.timers.push(setTimeout(function () { sendPack(st, pack); },
+                                  (pack - 1) * 1000));
+      })(n);
+    }
+    st.countTimer = setInterval(function () {
+      if (sendState !== st || !st.shooting) return;
+      var el = (performance.now() - st.start) / 1000;
+      sendStatusEl.textContent = "=x6 SHOOTING · " + Math.min(el, 10).toFixed(1) +
+        "s of 10s · pack " + st.sent + " of 10 · " + st.delivered +
+        " delivered · " + st.failed + " failed";
+    }, 100);
+    st.endTimer = setTimeout(function () { finishSend(st); }, 10000);
+  }
+  function sendPack(st, n) {
+    if (st.stopped) return;
+    st.sent = n;
+    var freqs = [], i;
+    for (i = 0; i < 8; i++) freqs.push(Math.round(520 + Math.random() * 1380));
+    if (audioCtx)
+      for (i = 0; i < freqs.length; i++) playClank(freqs[i], i * 0.11, 0.42);
+    var line = document.createElement("div");
+    var t0 = performance.now();
+    line.textContent = "#" + n + " · " + (n - 1).toFixed(1) + "s · POST " +
+      st.target.url + " · sending…";
+    sendLogEl.appendChild(line);
+    sendLogEl.scrollTop = sendLogEl.scrollHeight;
+    var payload = JSON.stringify({
+      command: "=x6", button: st.button, pack: n, packs: 10,
+      carrierGHz: 8.4, clankFreqsHz: freqs, sentAt: new Date().toISOString()
+    });
+    var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+    if (ctrl) st.controllers.push(ctrl);
+    var timedOut = false;
+    var timeoutId = setTimeout(function () {
+      timedOut = true;
+      if (ctrl) ctrl.abort();
+    }, 850);
+    var opts = { method: "POST", mode: "no-cors", credentials: "omit",
+                 cache: "no-store", referrerPolicy: "no-referrer",
+                 headers: { "Content-Type": "text/plain;charset=UTF-8" },
+                 body: payload };
+    if (ctrl) opts.signal = ctrl.signal;
+    fetch(st.target.url, opts).then(function (res) {
+      clearTimeout(timeoutId);
+      st.delivered++; st.settled++;
+      line.textContent = "#" + n + " · POST " + st.target.url + " · delivered in " +
+        Math.round(performance.now() - t0) + "ms" +
+        (res && res.type === "opaque"
+          ? " · browser hides the reply status (opaque)"
+          : " · HTTP " + (res ? res.status : "?"));
+      afterPack(st);
+    }).catch(function (err) {
+      clearTimeout(timeoutId);
+      st.failed++; st.settled++;
+      var why;
+      if (st.stopped) {
+        why = "aborted by STOP";
+      } else if (timedOut) {
+        why = "no reply read within 850ms · request was sent, then timed out";
+      } else {
+        why = "failed · browser reported " +
+          (err && err.name ? err.name : "error") + ": " +
+          (err && err.message ? err.message : "request failed");
+        if (window.location.protocol === "https:" &&
+            st.target.protocol === "http:" &&
+            !/^(localhost|127\.0\.0\.1|\[?::1\]?)$/.test(st.target.host)) {
+          why += " · this page is HTTPS and the ip is HTTP, so the browser " +
+                 "blocks it as mixed content · use an https:// address";
+        } else {
+          why += " · no web server answering there, or the browser blocked it";
+        }
+      }
+      line.textContent = "#" + n + " · POST " + st.target.url + " · " + why +
+        " · " + Math.round(performance.now() - t0) + "ms";
+      afterPack(st);
+    });
+  }
+  function afterPack(st) {
+    sendLogEl.scrollTop = sendLogEl.scrollHeight;
+    if (!st.shooting && !st.stopped && st.settled >= 10) finalSummary(st);
+  }
+  function finishSend(st) {
+    if (st.stopped) return;
+    st.shooting = false;
+    clearInterval(st.countTimer);
+    if (sendState === st) sendState = null;
+    stopAudio();
+    enableSendControls();
+    sendStatusEl.textContent = "=x6 DONE · 10 seconds shot · 10 packs sent · " +
+      st.delivered + " delivered · " + st.failed + " failed" +
+      (st.settled < 10 ? " · waiting on " + (10 - st.settled) + " replies" : "");
+    eqPrint("=x6 DONE · 10 seconds · 10 packs to " + st.target.url);
+    if (st.settled >= 10) finalSummary(st);
+  }
+  function finalSummary(st) {
+    if (st.summarized) return;
+    st.summarized = true;
+    sendStatusEl.textContent = "=x6 DONE · 10 seconds shot · 10 packs · " +
+      st.delivered + " delivered · " + st.failed + " failed";
+    eqPrint("=x6 result · " + st.delivered + " delivered · " + st.failed +
+            " failed · " + st.target.url);
+  }
+  function stopSend(reason) {
+    var st = sendState;
+    if (!st) return;
+    st.stopped = true;
+    st.shooting = false;
+    st.timers.forEach(function (t) { clearTimeout(t); });
+    clearTimeout(st.endTimer);
+    clearInterval(st.countTimer);
+    st.controllers.forEach(function (c) { try { c.abort(); } catch (e) {} });
+    sendState = null;
+    stopAudio();
+    enableSendControls();
+    sendStatusEl.textContent = "=x6 STOPPED · " + reason + " · " + st.sent +
+      " of 10 packs sent";
+    eqPrint("=x6 STOPPED · " + reason + " · " + st.sent + " of 10 packs sent");
+  }
+  ipEnterEl.addEventListener("click", startSend);
+  ipInputEl.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") { e.preventDefault(); startSend(); }
+  });
+  sendStopEl.addEventListener("click", function () { stopSend("stopped by you"); });
+
   window.addEventListener("resize", resize);
   resize();
   requestAnimationFrame(frame);
+  /* No auto-run: the screen starts empty and black, with no code
+     printed and nothing on it until it is touched. */
 })();
 </script>
 </body>
