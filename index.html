@@ -336,6 +336,62 @@
     box-shadow:inset 0 10px 24px rgba(0,0,0,.6)}
   footer{margin-top:16px;color:var(--muted);font-size:13px;line-height:1.6}
 
+  /* ---------- Vampire folders + Merge ---------- */
+  .merge-panel{margin-top:14px;border-radius:16px;padding:16px;border:2px solid #ffd76e;
+    background:linear-gradient(165deg,rgba(255,215,0,.20),rgba(90,8,0,.55) 55%,rgba(25,2,0,.85));
+    box-shadow:inset 0 1px 0 rgba(255,240,190,.7),0 0 36px rgba(255,190,60,.5),0 18px 36px rgba(0,0,0,.5)}
+  .merge-panel h3{margin:0;font-size:clamp(20px,4vw,27px);font-weight:1000;color:#ffe98a;
+    text-shadow:0 0 12px rgba(255,215,110,.85),0 2px 12px rgba(0,0,0,.6)}
+  .merge-panel p{margin:7px 0 0;color:#ffe9d6;font-size:14px;line-height:1.6}
+  .merge-panel p b{color:#fff}
+  .merge-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+  .merge-label{font-family:var(--mono);font-size:12.5px;font-weight:900;letter-spacing:.06em;
+    text-transform:uppercase;color:#ffd9b8}
+  .flip-pick{min-height:46px;min-width:52px;padding:8px 12px;border-radius:12px;
+    font-family:var(--mono);font-size:15px;font-weight:1000;color:#ffe9d6;
+    border:1px solid rgba(255,214,180,.6);background:linear-gradient(180deg,#4a1c10,#220703);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 9px 20px rgba(0,0,0,.42)}
+  .flip-pick.on{color:#3d2400;border-color:#fff3b0;
+    background:linear-gradient(180deg,#fff8c9,#ffd700 52%,#d99a00);
+    box-shadow:0 0 22px rgba(255,215,0,.9),0 10px 22px rgba(0,0,0,.45)}
+  .merge-input{flex:1 1 220px;min-height:48px;border-radius:12px;padding:10px 14px;
+    border:1px solid #7c2113;background:linear-gradient(165deg,#431209,#1c0401 60%,#310b06);
+    color:#fff;font-family:var(--mono);font-size:15px;outline:none;
+    box-shadow:inset 0 10px 22px rgba(0,0,0,.6)}
+  .merge-input::placeholder{color:#ffb4a6}
+  .merge-go{min-height:62px;padding:12px 26px;border-radius:14px;border:2px solid #fff3b0;
+    font-size:21px;font-weight:1000;letter-spacing:.03em;color:#3d2400;
+    background:linear-gradient(180deg,#fff8c9,#ffd700 46%,#d99a00 78%,#a86e00);
+    box-shadow:inset 0 2px 0 #fff,0 0 34px rgba(255,215,0,.9),0 14px 30px rgba(0,0,0,.5)}
+  .merge-go:disabled{opacity:.5;cursor:default;box-shadow:none}
+  .merge-count{font-family:var(--mono);font-size:13px;font-weight:900;color:#7d0600;
+    background:linear-gradient(180deg,#fff,#ffd98f);border-radius:999px;padding:6px 14px;
+    box-shadow:0 0 18px rgba(255,220,140,.9)}
+  .merge-summary{margin-top:10px;font-family:var(--mono);font-size:12.5px;line-height:1.6;
+    color:#ffe9b8;word-break:break-word}
+  .vampire-head{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;
+    margin-top:14px;padding:15px;border-radius:15px;border:2px solid #ff2413;
+    background:linear-gradient(165deg,rgba(140,10,0,.75),rgba(40,2,0,.9) 60%,#120100);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 0 38px rgba(255,36,19,.75),0 16px 32px rgba(0,0,0,.5)}
+  .vampire-title{font-size:28px;font-weight:1000;line-height:1.05;color:#fff;
+    text-shadow:0 0 10px rgba(255,255,255,.7),0 0 30px rgba(255,36,19,.95)}
+  .vampire-sub{margin-top:4px;font-size:13.5px;font-weight:700;line-height:1.5;color:#ffe9d6}
+  .vampire-head .lib-count{margin-left:auto}
+  .vfolder-head{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:12px;
+    padding:11px 14px;border-radius:13px;border:1px solid rgba(255,120,90,.65);
+    background:linear-gradient(180deg,rgba(255,60,30,.30),rgba(50,4,0,.7));
+    font-size:17px;font-weight:1000;color:#fff}
+  .vfolder-head span{font-family:var(--mono);font-size:12px;font-weight:800;color:#ffd9b8}
+  .vfolder-head .lib-btn{margin-left:auto}
+  .lib-item.in-merge{border-color:#ffd76e;background:linear-gradient(180deg,rgba(255,215,0,.22),rgba(60,30,0,.5));
+    box-shadow:0 0 24px rgba(255,215,0,.65),0 12px 24px rgba(0,0,0,.4)}
+  .lib-btn.merge-btn{color:#3d2400;border-color:#fff3b0;
+    background:linear-gradient(180deg,#fff8c9,#ffd700 52%,#d99a00);
+    box-shadow:inset 0 1px 0 #fff,0 0 20px rgba(255,215,0,.75),0 10px 22px rgba(0,0,0,.4)}
+  .lib-btn.merge-btn.on{background:linear-gradient(180deg,#ff8a70,var(--red) 52%,#8f0a00);color:#fff}
+  .lib-more{color:#ffe9b8;font-family:var(--mono);font-size:12.5px;line-height:1.6;margin:2px 0}
+  .vamp-digits{font-size:clamp(34px,8vw,54px);letter-spacing:.22em}
+
   @media(prefers-reduced-motion:reduce){
     .rays,.ring,.bulb3d,.digits .d,.digit-block.sweep::after{animation:none}
     .key,.run-btn{transition:none}
@@ -345,16 +401,16 @@
 <body>
 <div class="wrap">
   <h1>Binary Number Rotator</h1>
-  <p class="sub">Tap the <b>big gold RUN</b> and it saves everything instantly: the <b>huge 1000-digit file</b> first, then the <b>pairs and their flips starting from the beginning</b> — <b>pair 1</b> alone, then <b>pair 1+2</b> together, then <b>pair 1+2+3</b>, moving forward and adding pairs with all their flips, <b>all thirteen steps</b> in every file — <b>four flips</b>, then the <b>pair flip</b>: the <b>first 2 digits with the second 2 digits</b>, making <b>1100 and 0011 at the same time</b>, then <b>turn all the pairs out</b> flipping between <b>1001 → 0110 → 1111 → 0000 → 0110 → 1110 → 1101 → 1010</b> — <b>each one all at the same time, one after another</b>, and <b>each flip saved as its own file in order</b> — the whole line changes together — all the way up to <b>1000 digits</b>. Every one is saved on this site as its own file in <b>Folder 1</b>: <b>File 1 = pair 1</b>, <b>File 2 = pair 1+2</b>, and so on. Tap the <b>big red FILES &amp; FOLDERS</b> button to go straight to the <b>file and folder storage</b> where they are all held.</p>
+  <p class="sub">Tap the <b>big gold RUN</b> and it saves everything instantly. <b>Each pair flips by itself</b>, starting at <b>pair 1</b>: pair 1 flips through <b>flip 0 thru 7</b> — <b>1001 → 0110 → 1111 → 0000 → 0110 → 1110 → 1101 → 1010</b> — and is saved in <b>🧛 Vampire Folder 1</b>, <b>each flip saved individually</b> inside it. Then <b>pair 2 flips by itself</b> through flip 0 thru 7 and is saved in <b>🧛 Vampire Folder 2</b>, and so on for every pair. Every vampire flip file has a <b>Merge button</b>: merge <b>pair 1 and any other pair</b>, <b>any of their flips 0 thru 7 you choose</b>, or <b>as many pairs and flips as you choose</b>, into one merged file. The <b>huge 1000-digit file</b> and <b>Folder 1</b> (File 1 = pair 1, File 2 = pair 1+2…) are still saved too. Tap the <b>big red FILES &amp; FOLDERS</b> button to go straight to the storage.</p>
 
   <div class="big-actions">
     <button class="big-btn big-gold" id="bigRunBtn" type="button">
       <span class="big-title">▶ RUN</span>
-      <span class="big-sub">Save the huge 1000-digit file + every pair file + each turn-out flip (1001 → 0110 → 1111 → 0000 → 0110 → 1110 → 1101 → 1010) as its own file, in order</span>
+      <span class="big-sub">Each pair flips by itself, flip 0 thru 7 (1001 → 0110 → 1111 → 0000 → 0110 → 1110 → 1101 → 1010), saved in its own Vampire Folder + the huge 1000-digit file</span>
     </button>
     <button class="big-btn big-red" id="bigFilesBtn" type="button">
       <span class="big-title">📁 FILES &amp; FOLDERS</span>
-      <span class="big-sub">Open the storage — Folder 1: File 1 = pair 1, File 2 = pair 1+2…</span>
+      <span class="big-sub">Open the storage — 🧛 Vampire Folder 1, 2, 3… flip 0 thru 7 in each, with Merge buttons</span>
     </button>
   </div>
 
@@ -392,7 +448,7 @@
       <button class="run-btn" id="runBtn" type="button">▶ RUN</button>
       <div class="presets" id="presets" aria-label="Quick digit counts"></div>
       <p class="error" id="errorMsg" role="alert"></p>
-      <p class="calc-note">Pressing <b>=</b> or <b>Run</b> answers in one instant and <b>saves every file instantly</b> into the <b>file &amp; folder storage</b> below — <b>Folder 1</b>, File 1 = pair 1, File 2 = pair 1+2, and so on. Then watch the <b>pair flips start at the beginning</b>, <b>each flip all at the same time</b>: pair 1 alone, then pair 1 + pair 2 together, adding pairs and moving forward with all their flips, every stage saved, up to the last pair.</p>
+      <p class="calc-note">Pressing <b>=</b> or <b>Run</b> saves every file instantly into the storage below: <b>each pair by itself</b> in its own <b>🧛 Vampire Folder</b> — Vampire Folder 1 = pair 1, flip 0 thru 7, each flip its own file; Vampire Folder 2 = pair 2, flip 0 thru 7; and so on. Then watch <b>pair 1 flip by itself</b>, then <b>pair 2 by itself</b>, moving forward pair by pair. Use the <b>Merge</b> button on any flip file to merge any pairs and any flips you choose.</p>
     </section>
 
     <section class="card bulb-card" id="bulbCard" aria-label="Light">
@@ -428,7 +484,7 @@
     <span class="screw tl"></span><span class="screw tr"></span><span class="screw bl"></span><span class="screw br"></span>
     <h2 id="resultsTitle">Instant answer — 1000 digits</h2>
     <div class="flip-head">
-      <div class="flip-title">THE PAIR FLIPS — FROM THE BEGINNING, ALL AT THE SAME TIME<span>Pair 1 alone flips first, then pair 1 + pair 2 together, then pairs 1+2+3 — moving forward, adding one pair at a time, every stage saved, up to 1000 digits. In every flip, the whole line changes together in the same instant: flip 1, all 1s become 0s at the same time as all 0s become 1s (0101… → 1010…); then flip 2, all 1s become 0s at the same time as all 0s become 0s; then flip 3, all 0s become 1s, all at the same time (→ 1111…); then flip 4, all 1s become 0s, all at the same time; then flip 5, the pair flip — the first 2 digits with the second 2 digits, making 1100 and 0011 at the same time; then turn all the pairs out, flipping between 1001 → 0110 → 1111 → 0000 → 0110 → 1110 → 1101 → 1010 — each one all at the same time, one after another, each saved as its own file in order. Amber is the pair just added.</span></div>
+      <div class="flip-title">EACH PAIR FLIPS BY ITSELF — FLIP 0 THRU 7<span>Pair 1 alone flips first: flip 0 = 1001, flip 1 = 0110, flip 2 = 1111, flip 3 = 0000, flip 4 = 0110, flip 5 = 1110, flip 6 = 1101, flip 7 = 1010 — each flip all at the same time, one after another, each saved individually in 🧛 Vampire Folder 1. Then pair 2 flips by itself through flip 0 thru 7, saved in 🧛 Vampire Folder 2, and so on, pair by pair, up to the last pair. The big digits are that pair by itself; the pattern it flipped to is shown with it.</span></div>
       <span class="flip-btns">
         <button class="lib-btn" id="replayFlips" type="button">▶ Replay from pair 1</button>
         <button class="lib-btn ghost" id="pauseFlips" type="button">⏸ Pause</button>
@@ -473,7 +529,8 @@ Turn out 5: 0110 — saved as its own file
 Turn out 6: 1110 — saved as its own file
 Turn out 7: 1101 — saved as its own file
 Turn out 8: 1010 — saved as its own file
-In each flip the whole line changes together, in the same instant. The flips run one after another, and each flip is saved as its own file, in order.</div>
+In each flip the whole line changes together, in the same instant. The flips run one after another, and each flip is saved as its own file, in order.
+Vampire folders: those same eight turn-outs are flip 0 thru 7 for each pair by itself — pair 1 in Vampire Folder 1 (flip 0 = 1001 … flip 7 = 1010, each flip its own file), pair 2 in Vampire Folder 2, and so on. Every vampire flip file has a Merge button.</div>
       </div>
     </div>
     <p class="note" id="comboNote"></p>
@@ -485,9 +542,26 @@ In each flip the whole line changes together, in the same instant. The flips run
       <h2>🗂 File &amp; Folder Storage</h2>
       <span class="lib-count" id="libCount">0 files</span>
     </div>
-    <p class="lib-sub">Everything the <b>gold RUN</b> saves is held right here on the site: the <b>huge 1000-digit file</b> and the main files first, then <b>📁 Folder 1</b> — <b>File 1 = pair 1</b>, <b>File 2 = pair 1+2</b>, <b>File 3 = pair 1+2+3</b>, and so on, each pair and the pairs after it along with them, starting at the beginning, every file saved separate with <b>all the flips, each one all at the same time</b> (thirteen steps: flip 1 all 1s become 0s at the same time as all 0s become 1s, 0101… → 1010…; flip 2 all 1s become 0s at the same time as all 0s become 0s; flip 3 all 0s become 1s, all at the same time, → 1111…; flip 4 all 1s become 0s, all at the same time; flip 5, the pair flip — the first 2 digits with the second 2 digits, making 1100 and 0011 at the same time; then turn all the pairs out 1001 → 0110 → 1111 → 0000 → 0110 → 1110 → 1101 → 1010, each all at the same time, one after another — <b>each flip in that cycle saved as its own file, in order</b>: 1001, then 0110, then 1111, then 0000, then 0110, then 1110, then 1101, then 1010), all the way up to 1000 digits. Tap <b>View</b> to open and read a file, or <b>Download</b> to save it to your device.</p>
+    <p class="lib-sub">Everything the <b>gold RUN</b> saves is held right here: the <b>huge file</b> and main files, then the <b>🧛 Vampire Folders</b> — <b>each pair flips by itself</b>: <b>Vampire Folder 1 = pair 1</b> with <b>flip 0 thru 7</b> saved individually inside it (flip 0 = 1001, flip 1 = 0110, flip 2 = 1111, flip 3 = 0000, flip 4 = 0110, flip 5 = 1110, flip 6 = 1101, flip 7 = 1010), <b>Vampire Folder 2 = pair 2</b> flip 0 thru 7, and so on for every pair — then <b>📁 Folder 1</b> (File 1 = pair 1, File 2 = pair 1+2…) with all thirteen steps. Every vampire flip file has a <b>Merge button</b> — tap it on any flips, from any pairs, as many as you choose, then tap <b>MERGE SELECTED</b> to make one merged file. Tap <b>View</b> to read a file, <b>Download</b> to save it to your device.</p>
+    <div class="merge-panel" id="mergePanel">
+      <h3>🧛 MERGE — any pairs, any flips 0 thru 7</h3>
+      <p>Tap the <b>Merge</b> button on any vampire flip file below — <b>pair 1 and any other pair</b>, <b>any of their 7 flips you choose</b> (flip 0 thru 7), or <b>as many pairs and flips as you choose</b>. Or add them fast here: pick the flips, type the pairs, tap <b>Add to merge</b>. Then tap <b>MERGE SELECTED</b> and one merged file is saved at the top of the storage.</p>
+      <div class="merge-row"><span class="merge-label">Flips</span><span id="mergeFlipPicks"></span></div>
+      <div class="merge-row">
+        <input class="merge-input" id="mergePairInput" type="text" autocomplete="off" spellcheck="false"
+               placeholder="Pairs — type 1,2 or 1-10 or 1,5,9-12" aria-label="Pair numbers to add to the merge" />
+        <button class="lib-btn merge-btn" id="mergeAddPairs" type="button">＋ Add to merge</button>
+        <button class="lib-btn ghost" id="mergeAddAll" type="button">Add every pair</button>
+      </div>
+      <div class="merge-row">
+        <button class="merge-go" id="mergeGo" type="button" disabled>🧛 MERGE SELECTED</button>
+        <span class="merge-count" id="mergeCount">0 flips picked</span>
+        <button class="lib-btn ghost" id="mergeClear" type="button">Clear</button>
+      </div>
+      <div class="merge-summary" id="mergeSummary">Nothing picked yet — tap Merge on a flip file, or add pairs above.</div>
+    </div>
     <input class="lib-filter" id="libFilter" type="text" autocomplete="off" spellcheck="false"
-           placeholder="Find a file — type 1001, 0110, File 250, pair-250, flip…" aria-label="Find a file in the storage" />
+           placeholder="Find a file — type vampire folder 2, flip 3, 1001, File 250, merged…" aria-label="Find a file in the storage" />
     <div class="lib-list" id="libList"><p class="lib-empty">No files yet — press Run.</p></div>
     <div class="reader" id="reader" hidden>
       <div class="reader-head">
@@ -515,6 +589,9 @@ In each flip the whole line changes together, in the same instant. The flips run
   var library = [];        // every saved file, newest first
   var fileSeq = 0;
   var openFileId = null;
+  var vampirePairs = [];   // vampirePairs[pair-1][flip] = {pair, flip, pattern, digits}
+  var mergeSel = {};       // "pair:flip" -> true, the flips picked for merging
+  var mergeFlipPick = [true,true,true,true,true,true,true,true]; // flips 0 thru 7 for quick-add
 
   function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
   function fmtBytes(n){
@@ -638,6 +715,7 @@ In each flip the whole line changes together, in the same instant. The flips run
     var pairTotal = Math.max(1, Math.floor(r.n / 2));
     combined.push("");
     combined.push("Pair files saved after this one in Folder 1, in order: File 1 = pair 1 alone with all the flips, File 2 = pair 1+2 together with all the flips, File 3 = pair 1+2+3, and so on up to File " + pairTotal + " — " + pairTotal + " files in Folder 1, each one carrying every pair behind it and all their flips.");
+    combined.push("Vampire folders saved too, each pair by itself: Vampire Folder 1 = pair 1, flip 0 thru 7 (1001, 0110, 1111, 0000, 0110, 1110, 1101, 1010), each flip saved individually; Vampire Folder 2 = pair 2, flip 0 thru 7; and so on up to Vampire Folder " + pairTotal + ". Every vampire flip file has a Merge button.");
     files.push({ name:"binary-" + stamp + "-everything.txt",
                  desc:"The whole answer in one file — start, the flips all at the same time, patterns, combinations",
                  content:combined.join("\n") + "\n" });
@@ -736,16 +814,57 @@ In each flip the whole line changes together, in the same instant. The flips run
                      : "Folder 1 · File " + k + " — " + pairLabel.toLowerCase() + " flipping together, all the flips, plus each pair by itself",
                    content:body.join("\n") + "\n" });
     }
+    /* Vampire folders: each pair flips BY ITSELF, starting at pair 1.
+       Pair 1 flips through flip 0 thru 7 (1001, 0110, 1111, 0000,
+       0110, 1110, 1101, 1010) and is saved in Vampire Folder 1, each
+       flip saved individually inside it. Then pair 2 flips by itself
+       through flip 0 thru 7, saved in Vampire Folder 2, and so on. */
+    vampirePairs = [];
+    var vampPatterns = ["1001", "0110", "1111", "0000", "0110", "1110", "1101", "1010"];
+    var vampFull = vampPatterns.map(function(pat){ return repeatTo(pat, r.n); });
+    for (var vk = 1; vk <= pairCount; vk++){
+      var pairFlips = [];
+      for (var vf = 0; vf <= 7; vf++){
+        var vPattern = vampPatterns[vf];
+        var vFull = vampFull[vf];
+        var vDigits = vFull.slice((vk - 1) * 2, vk * 2);
+        pairFlips.push({ pair:vk, flip:vf, pattern:vPattern, digits:vDigits });
+        var vBody = [];
+        vBody.push("Binary Number Rotator — Vampire Folder " + vk + " — Pair " + vk + " by itself");
+        vBody.push("Flip " + vf + " of 0 thru 7 — " + vPattern);
+        vBody.push("");
+        vBody.push("Pair " + vk + " flipping by itself, flip " + vf + ": (" + vDigits + ")");
+        vBody.push("The whole pattern at flip " + vf + ": (" + vPattern + ")");
+        vBody.push("The whole line at flip " + vf + " (" + r.n + " digits): (" + vFull + ")");
+        vBody.push("");
+        vBody.push("Vampire Folder " + vk + " holds pair " + vk + " and all its flips, each flip saved individually:");
+        for (var vj = 0; vj <= 7; vj++){
+          vBody.push("Flip " + vj + ": " + vampPatterns[vj] + " — pair " + vk +
+            " by itself (" + vampFull[vj].slice((vk - 1) * 2, vk * 2) + ")" +
+            (vj === vf ? "  <- this file" : ""));
+        }
+        vBody.push("");
+        vBody.push("Merge: this file has a Merge button in the storage. Merge pair " + vk +
+          " flip " + vf + " with any other pair and any of their flips 0 thru 7 you choose — as many pairs and flips as you choose — into one merged file.");
+        files.push({ name:"vampire-folder-" + vk + "-pair-" + vk + "-flip-" + vf + "-" + vPattern + ".txt",
+                     group:"vampire", pairNo:vk, flipNo:vf, pattern:vPattern, pairDigits:vDigits,
+                     desc:"Vampire Folder " + vk + " · Pair " + vk + " by itself · Flip " + vf +
+                          " of 0 thru 7 — " + vPattern + " — pair " + vk + " is (" + vDigits + ")",
+                     content:vBody.join("\n") + "\n" });
+      }
+      vampirePairs.push(pairFlips);
+    }
     return files;
   }
 
   /* ---------- Library: every saved file, viewable in the app ---------- */
   function saveToLibrary(files){
     var added = files.map(function(f){
-      var blob = new Blob([f.content], { type:"text/plain;charset=utf-8" });
       return { id:++fileSeq, name:f.name, desc:f.desc, content:f.content,
                group:f.group || "main", fileNo:f.fileNo || null, pairLabel:f.pairLabel || "",
-               size:blob.size, url:URL.createObjectURL(blob) };
+               pairNo:f.pairNo || null, flipNo:(typeof f.flipNo === "number" ? f.flipNo : null),
+               pattern:f.pattern || "", pairDigits:f.pairDigits || "",
+               size:f.content.length };
     });
     library = added.concat(library);
     document.getElementById("libFilter").value = "";
@@ -756,7 +875,11 @@ In each flip the whole line changes together, in the same instant. The flips run
     var list = document.getElementById("libList");
     var q = document.getElementById("libFilter").value.trim().toLowerCase();
     var shown = q ? library.filter(function(f){
-      var extra = f.fileNo ? " folder 1 file " + f.fileNo + " " + f.pairLabel : "";
+      var extra = "";
+      if (f.fileNo) extra += " folder 1 file " + f.fileNo + " " + f.pairLabel;
+      if (f.group === "vampire") extra += " vampire folder " + f.pairNo + " pair " + f.pairNo +
+        " flip " + f.flipNo + " " + f.pattern + " merge";
+      if (f.group === "merged") extra += " merged merge";
       return (f.name + " " + f.desc + extra).toLowerCase().indexOf(q) !== -1;
     }) : library;
     document.getElementById("libCount").textContent = q
@@ -772,35 +895,90 @@ In each flip the whole line changes together, in the same instant. The flips run
     }
     function itemHtml(f){
       var badge = "";
-      if (f.group === "folder1" && f.fileNo){
+      if (f.group === "vampire"){
+        badge = '<div><span class="lib-file-no">Flip ' + f.flipNo + ' · ' + esc(f.pattern) + '</span>' +
+          '<span class="lib-pair">Pair ' + f.pairNo + ' by itself (' + esc(f.pairDigits) + ')</span></div>';
+      } else if (f.group === "merged"){
+        badge = '<div><span class="lib-file-no">🧛 Merged</span>' +
+          '<span class="lib-pair">Pairs + flips merged into one file</span></div>';
+      } else if (f.group === "folder1" && f.fileNo){
         badge = '<div><span class="lib-file-no">File ' + f.fileNo + '</span>' +
           '<span class="lib-pair">' + esc(f.pairLabel) + '</span></div>';
       } else if (f.name.indexOf("-everything") !== -1){
         badge = '<div><span class="lib-file-no">★ Huge file</span>' +
           '<span class="lib-pair">All the digits + all the flips together</span></div>';
       }
-      return '<div class="lib-item' + (f.id === openFileId ? " open" : "") + '">' +
+      var inMerge = f.group === "vampire" && mergeSel[f.pairNo + ":" + f.flipNo];
+      var mergeBtn = f.group === "vampire"
+        ? '<button class="lib-btn merge-btn' + (inMerge ? " on" : "") + '" type="button" data-merge-toggle="' +
+          f.pairNo + ":" + f.flipNo + '">' + (inMerge ? "✓ In merge" : "🧛 Merge") + '</button>'
+        : "";
+      return '<div class="lib-item' + (f.id === openFileId ? " open" : "") + (inMerge ? " in-merge" : "") + '">' +
         '<div class="lib-meta">' + badge + '<div class="lib-name">' + esc(f.name) + '</div>' +
         '<div class="lib-desc">' + esc(f.desc) + ' · ' + fmtBytes(f.size) + '</div></div>' +
+        mergeBtn +
         '<button class="lib-btn" type="button" data-view="' + f.id + '">View</button>' +
         '<button class="lib-btn ghost" type="button" data-download="' + f.id + '">⬇ Download</button>' +
         '</div>';
     }
-    var mainShown = shown.filter(function(f){ return f.group !== "folder1"; });
+    var mergedShown = shown.filter(function(f){ return f.group === "merged"; });
+    var mainShown = shown.filter(function(f){ return f.group === "main"; });
+    var vampShown = shown.filter(function(f){ return f.group === "vampire"; });
     var folderShown = shown.filter(function(f){ return f.group === "folder1"; });
     var html = "";
+    if (mergedShown.length){
+      html += '<div class="storage-head">🧛 Merged files<span>' +
+        mergedShown.length + (mergedShown.length === 1 ? " file" : " files") + '</span></div>' +
+        mergedShown.map(itemHtml).join("");
+    }
     if (mainShown.length){
       html += '<div class="storage-head">★ Huge file &amp; main files<span>' +
         mainShown.length + (mainShown.length === 1 ? " file" : " files") + '</span></div>' +
         mainShown.map(itemHtml).join("");
     }
+    if (vampShown.length){
+      var vampFolders = [], seenFolder = {};
+      vampShown.forEach(function(f){
+        if (!seenFolder[f.pairNo]){ seenFolder[f.pairNo] = []; vampFolders.push(f.pairNo); }
+        seenFolder[f.pairNo].push(f);
+      });
+      var folderLimit = q ? 40 : 12;
+      var foldersToShow = vampFolders.slice(0, folderLimit);
+      html += '<div class="vampire-head"><span class="folder-icon" aria-hidden="true">🧛</span>' +
+        '<div><div class="vampire-title">Vampire Folders</div>' +
+        '<div class="vampire-sub">Each pair flips by itself — Vampire Folder 1 = pair 1, flip 0 thru 7, ' +
+        'each flip saved individually · Vampire Folder 2 = pair 2, flip 0 thru 7 · and so on. ' +
+        'Every flip file has a Merge button.</div></div>' +
+        '<span class="lib-count">' + vampShown.length + ' flip files</span></div>';
+      foldersToShow.forEach(function(pairNo){
+        var flips = seenFolder[pairNo].slice().sort(function(a,b){ return a.flipNo - b.flipNo; });
+        var allIn = flips.length === 8 && flips.every(function(f){ return mergeSel[f.pairNo + ":" + f.flipNo]; });
+        html += '<div class="vfolder-head">🧛 Vampire Folder ' + pairNo +
+          ' <span>Pair ' + pairNo + ' by itself · flip 0 thru 7 · ' + flips.length + ' files</span>' +
+          '<button class="lib-btn merge-btn' + (allIn ? " on" : "") + '" type="button" data-merge-folder="' +
+          pairNo + '">' + (allIn ? "✓ Flip 0–7 in merge" : "🧛 Merge flip 0–7") + '</button></div>' +
+          flips.map(itemHtml).join("");
+      });
+      if (vampFolders.length > foldersToShow.length){
+        html += '<p class="lib-more">Showing Vampire Folders ' + foldersToShow[0] + '–' +
+          foldersToShow[foldersToShow.length - 1] + ' of ' + vampFolders.length +
+          ' folders here — type “vampire folder ' + vampFolders[foldersToShow.length] +
+          '” in the finder above to jump to any folder, or add any pairs in the Merge panel.</p>';
+      }
+    }
     if (folderShown.length){
+      var folderLimit2 = q ? 200 : 60;
+      var folderToShow = folderShown.slice(0, folderLimit2);
       html += '<div class="folder-head"><span class="folder-icon" aria-hidden="true">📁</span>' +
         '<div><div class="folder-title">Folder 1</div>' +
         '<div class="folder-sub">File 1 = pair 1 · File 2 = pair 1+2 · File 3 = pair 1+2+3 · and so on — ' +
         'every pair with the pairs after it along with them, starting at the beginning, all the flips in every file.</div></div>' +
         '<span class="lib-count">' + folderShown.length + (folderShown.length === 1 ? " file" : " files") + '</span></div>' +
-        folderShown.map(itemHtml).join("");
+        folderToShow.map(itemHtml).join("");
+      if (folderShown.length > folderToShow.length){
+        html += '<p class="lib-more">Showing Folder 1 files 1–' + folderToShow.length + ' of ' +
+          folderShown.length + ' here — type “File 250” in the finder above to jump to any file.</p>';
+      }
     }
     list.innerHTML = html;
   }
@@ -809,9 +987,11 @@ In each flip the whole line changes together, in the same instant. The flips run
     return null;
   }
   function downloadFile(f){
+    var url = URL.createObjectURL(new Blob([f.content], { type:"text/plain;charset=utf-8" }));
     var a = document.createElement("a");
-    a.href = f.url; a.download = f.name;
+    a.href = url; a.download = f.name;
     document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
   }
   function openReader(f){
     openFileId = f.id;
@@ -823,10 +1003,166 @@ In each flip the whole line changes together, in the same instant. The flips run
     reader.scrollIntoView({ behavior:"smooth", block:"nearest" });
   }
   document.getElementById("libFilter").addEventListener("input", renderLibrary);
+  /* ---------- Merge: any pairs, any flips 0 thru 7, as many as you choose ---------- */
+  function mergeSelectedList(){
+    return Object.keys(mergeSel).filter(function(k){ return mergeSel[k]; })
+      .map(function(k){ var a = k.split(":"); return { pair:Number(a[0]), flip:Number(a[1]) }; })
+      .filter(function(x){ return vampirePairs[x.pair - 1] && vampirePairs[x.pair - 1][x.flip]; })
+      .sort(function(a,b){ return a.pair - b.pair || a.flip - b.flip; });
+  }
+  function updateMergeUI(){
+    var sel = mergeSelectedList();
+    document.getElementById("mergeCount").textContent =
+      sel.length + (sel.length === 1 ? " flip picked" : " flips picked");
+    document.getElementById("mergeGo").disabled = !sel.length;
+    var summary = document.getElementById("mergeSummary");
+    if (!sel.length){
+      summary.textContent = "Nothing picked yet — tap Merge on a flip file, or add pairs above.";
+      return;
+    }
+    var byPair = {}, order = [];
+    sel.forEach(function(x){
+      if (!byPair[x.pair]){ byPair[x.pair] = []; order.push(x.pair); }
+      byPair[x.pair].push(x.flip);
+    });
+    var parts = order.map(function(pair){
+      return "Pair " + pair + " flip " + byPair[pair].join(", ");
+    });
+    var text = "Picked: " + parts.join(" · ");
+    if (text.length > 700) text = text.slice(0, 700) + " … and more (" + order.length + " pairs picked)";
+    summary.textContent = text;
+  }
+  function refreshMerge(){
+    updateMergeUI();
+    renderLibrary();
+  }
+  function initMergePicks(){
+    var wrap = document.getElementById("mergeFlipPicks");
+    wrap.innerHTML = mergeFlipPick.map(function(on, f){
+      return '<button class="flip-pick' + (on ? " on" : "") + '" type="button" data-flip-pick="' + f +
+        '">Flip ' + f + '</button>';
+    }).join(" ");
+  }
+  document.getElementById("mergeFlipPicks").addEventListener("click", function(e){
+    var b = e.target.closest("[data-flip-pick]");
+    if (!b) return;
+    var f = Number(b.getAttribute("data-flip-pick"));
+    mergeFlipPick[f] = !mergeFlipPick[f];
+    initMergePicks();
+  });
+  function parsePairList(text){
+    var pairs = [], seen = {};
+    String(text || "").split(",").forEach(function(part){
+      part = part.trim();
+      if (!part) return;
+      var m = part.match(/^(\d+)\s*-\s*(\d+)$/);
+      if (m){
+        var a = Number(m[1]), b = Number(m[2]);
+        if (a > b){ var t = a; a = b; b = t; }
+        for (var k = a; k <= b && k <= vampirePairs.length; k++){
+          if (k >= 1 && !seen[k]){ seen[k] = true; pairs.push(k); }
+        }
+      } else if (/^\d+$/.test(part)){
+        var n = Number(part);
+        if (n >= 1 && n <= vampirePairs.length && !seen[n]){ seen[n] = true; pairs.push(n); }
+      }
+    });
+    return pairs.sort(function(a,b){ return a - b; });
+  }
+  function addPairsToMerge(pairs){
+    var flips = [];
+    mergeFlipPick.forEach(function(on, f){ if (on) flips.push(f); });
+    if (!flips.length) flips = [0,1,2,3,4,5,6,7];
+    pairs.forEach(function(pair){
+      flips.forEach(function(f){ mergeSel[pair + ":" + f] = true; });
+    });
+    refreshMerge();
+  }
+  document.getElementById("mergeAddPairs").addEventListener("click", function(){
+    var pairs = parsePairList(document.getElementById("mergePairInput").value);
+    if (!pairs.length){
+      document.getElementById("mergeSummary").textContent =
+        "Type pair numbers first — like 1,2 or 1-10 — pairs go 1 to " + vampirePairs.length + ".";
+      return;
+    }
+    addPairsToMerge(pairs);
+  });
+  document.getElementById("mergeAddAll").addEventListener("click", function(){
+    var pairs = [];
+    for (var k = 1; k <= vampirePairs.length; k++) pairs.push(k);
+    addPairsToMerge(pairs);
+  });
+  document.getElementById("mergeClear").addEventListener("click", function(){
+    mergeSel = {};
+    refreshMerge();
+  });
+  document.getElementById("mergeGo").addEventListener("click", function(){
+    var sel = mergeSelectedList();
+    if (!sel.length) return;
+    var byPair = {}, order = [], flipsPresent = {};
+    sel.forEach(function(x){
+      if (!byPair[x.pair]){ byPair[x.pair] = []; order.push(x.pair); }
+      byPair[x.pair].push(x);
+      flipsPresent[x.flip] = true;
+    });
+    var body = [];
+    body.push("Binary Number Rotator — Merged file");
+    body.push("Merged " + sel.length + " flip" + (sel.length === 1 ? "" : "s") +
+      " from " + order.length + " pair" + (order.length === 1 ? "" : "s") +
+      ": " + order.map(function(p){ return "pair " + p; }).join(", "));
+    body.push("Each pair flipped by itself through flip 0 thru 7 (1001, 0110, 1111, 0000, 0110, 1110, 1101, 1010) in its own Vampire Folder. The flips you chose are merged here into one file.");
+    body.push("");
+    order.forEach(function(pair){
+      body.push("Vampire Folder " + pair + " — Pair " + pair + " by itself:");
+      byPair[pair].forEach(function(x){
+        var d = vampirePairs[pair - 1][x.flip];
+        body.push("  Flip " + x.flip + " — " + d.pattern + " — pair " + pair + " is (" + d.digits + ")");
+      });
+      body.push("");
+    });
+    body.push("Merged lines — the chosen pairs joined together, flip by flip:");
+    Object.keys(flipsPresent).map(Number).sort(function(a,b){ return a - b; }).forEach(function(f){
+      var pairsAtFlip = sel.filter(function(x){ return x.flip === f; });
+      var joined = pairsAtFlip.map(function(x){ return vampirePairs[x.pair - 1][f].digits; }).join("");
+      body.push("Flip " + f + " — " + vampirePairs[0][f].pattern + " — pairs " +
+        pairsAtFlip.map(function(x){ return x.pair; }).join("+") + " merged: (" + joined + ")");
+    });
+    var name = order.length <= 6
+      ? "merged-pairs-" + order.join("-") + "-flips-" +
+        Object.keys(flipsPresent).sort().join("-") + ".txt"
+      : "merged-" + order.length + "-pairs-" + sel.length + "-flips.txt";
+    var added = saveToLibrary([{ name:name, group:"merged",
+      desc:"Merged " + sel.length + " flips from " + order.length + " pairs (" +
+        order.slice(0, 8).map(function(p){ return "pair " + p; }).join(", ") +
+        (order.length > 8 ? ", …" : "") + "), flips " +
+        Object.keys(flipsPresent).sort().join(", "),
+      content:body.join("\n") + "\n" }]);
+    updateMergeUI();
+    openReader(added[0]);
+  });
   document.getElementById("libList").addEventListener("click", function(e){
+    var mt = e.target.closest("[data-merge-toggle]");
+    if (mt){
+      var key = mt.getAttribute("data-merge-toggle");
+      if (mergeSel[key]) delete mergeSel[key]; else mergeSel[key] = true;
+      refreshMerge();
+      return;
+    }
+    var mf = e.target.closest("[data-merge-folder]");
+    if (mf){
+      var pairNo = Number(mf.getAttribute("data-merge-folder"));
+      var allIn = true;
+      for (var f = 0; f <= 7; f++) if (!mergeSel[pairNo + ":" + f]) allIn = false;
+      for (var g = 0; g <= 7; g++){
+        if (allIn) delete mergeSel[pairNo + ":" + g];
+        else mergeSel[pairNo + ":" + g] = true;
+      }
+      refreshMerge();
+      return;
+    }
     var v = e.target.closest("[data-view]"), d = e.target.closest("[data-download]");
-    if (v){ var f = findFile(Number(v.getAttribute("data-view"))); if (f) openReader(f); }
-    if (d){ var g = findFile(Number(d.getAttribute("data-download"))); if (g) downloadFile(g); }
+    if (v){ var file = findFile(Number(v.getAttribute("data-view"))); if (file) openReader(file); }
+    if (d){ var dl = findFile(Number(d.getAttribute("data-download"))); if (dl) downloadFile(dl); }
   });
   document.getElementById("readerClose").addEventListener("click", function(){
     document.getElementById("reader").hidden = true;
@@ -836,12 +1172,11 @@ In each flip the whole line changes together, in the same instant. The flips run
     var f = findFile(openFileId); if (f) downloadFile(f);
   });
 
-  /* ---------- Render: pair flips from the beginning ----------
-     Pair 1 alone flips first, then pair 1 + pair 2 together, then
-     pairs 1+2+3 — moving forward, adding one pair at a time with all
-     their flips, every stage already saved as its pair file, up to
-     the last pair (500 pairs = 1000 digits). Early pairs hold long
-     enough to read, then it fast-forwards through the rest. */
+  /* ---------- Render: each pair flips by itself ----------
+     Pair 1 alone flips through flip 0 thru 7 first, saved in
+     Vampire Folder 1. Then pair 2 flips by itself through flip 0
+     thru 7, saved in Vampire Folder 2, and so on pair by pair.
+     Early pairs hold long enough to read, then it fast-forwards. */
   var lastResult = null;
   var lastSaved = [];
   var pairTimer = null, pairK = 0, pairSub = 0, pairTotal = 0, pairPlaying = false, pairEls = null;
@@ -851,20 +1186,24 @@ In each flip the whole line changes together, in the same instant. The flips run
      watch all 0s and 1s change together; later pairs fast-forward,
      but every flip still swaps the whole line in one instant. */
   function flipDelay(k, total){
-    if (total <= 6) return 460;
-    var first = [460, 400, 340, 285, 235, 190, 150, 115, 88, 68];
-    if (k <= first.length) return first[k - 1];
-    if (k <= 20) return 45;
-    if (k <= 40) return 24;
-    if (k <= 80) return 13;
-    if (k <= 160) return 7;
+    if (total <= 6) return 520;
+    if (k <= 1) return 520;
+    if (k <= 2) return 420;
+    if (k <= 4) return 300;
+    if (k <= 8) return 170;
+    if (k <= 16) return 80;
+    if (k <= 32) return 35;
+    if (k <= 64) return 16;
+    if (k <= 128) return 8;
     return 3;
   }
-  function pairDone(){ return pairK >= pairTotal && pairSub >= (lastResult ? lastResult.steps.length : 13); }
-  function pairFileFor(k){
-    var pairFiles = lastSaved.filter(function(f){ return f.name.indexOf("-pair-") !== -1; });
-    if (!pairFiles.length) return null;
-    return pairFiles[Math.min(k, pairFiles.length) - 1];
+  function pairDone(){ return pairK >= pairTotal && pairSub >= 7; }
+  function pairFileFor(k, sub){
+    for (var i = 0; i < lastSaved.length; i++){
+      var f = lastSaved[i];
+      if (f.group === "vampire" && f.pairNo === k && f.flipNo === sub) return f;
+    }
+    return null;
   }
   function updatePairButtons(){
     var pauseBtn = document.getElementById("pauseFlips");
@@ -878,38 +1217,18 @@ In each flip the whole line changes together, in the same instant. The flips run
     if (!lastResult || !pairEls) return;
     if (typeof sub !== "number") sub = pairSub;
     var r = lastResult;
-    var upto = Math.min(r.n, k * 2);
-    var added = upto - Math.min(r.n, (k - 1) * 2);
-    var sources = [r.start].concat(r.steps.map(function(s){ return s.digits; }));
+    var flips = vampirePairs[k - 1] || [];
+    var cur = flips[sub] || { pattern:"", digits:"" };
     pairEls.rows.forEach(function(row, idx){
-      var s = sources[idx].slice(0, upto);
-      row.prefix.textContent = s.slice(0, upto - added);
-      row.added.textContent = s.slice(upto - added);
-      var also = idx > 0 && r.steps[idx - 1].alsoDigits ? r.steps[idx - 1].alsoDigits.slice(0, upto) : null;
-      if (also && row.prefix2){
-        row.prefix2.textContent = also.slice(0, upto - added);
-        row.added2.textContent = also.slice(upto - added);
-      }
+      var d = flips[idx];
+      if (d) row.digits.textContent = "(" + d.digits + ")";
       row.el.classList.toggle("active", idx === sub);
     });
-    /* The live line: the whole line swaps in one instant, so the whole line
-       changes together in the same instant, flip after flip — never
-       digit after digit. */
-    var live = sources[sub].slice(0, upto);
-    pairEls.livePrefix.textContent = live.slice(0, upto - added);
-    pairEls.liveAdded.textContent = live.slice(upto - added);
-    pairEls.liveDigits.classList.toggle("small", upto > 48);
-    var liveAlso = sub > 0 && r.steps[sub - 1].alsoDigits ? r.steps[sub - 1].alsoDigits.slice(0, upto) : null;
-    pairEls.liveAlso.hidden = !liveAlso;
-    if (liveAlso){
-      pairEls.liveAlsoPrefix.textContent = liveAlso.slice(0, upto - added);
-      pairEls.liveAlsoAdded.textContent = liveAlso.slice(upto - added);
-      pairEls.liveAlso.classList.toggle("small", upto > 48);
-    }
-    pairEls.liveLabel.textContent = sub === 0
-      ? "START — then the flips, all at the same time"
-      : "FLIP " + sub + " OF " + r.steps.length + " — " + r.steps[sub - 1].rule + " — together, all at once";
-    if (!reduceMotion && sub > 0 && flipDelay(k, pairTotal) >= 60 && pairEls.liveDigits.animate){
+    pairEls.liveDigits.textContent = "(" + cur.digits + ")";
+    pairEls.liveLabel.textContent =
+      "FLIP " + sub + " OF 0 THRU 7 — " + cur.pattern +
+      " — pair " + k + " by itself, all at the same time";
+    if (!reduceMotion && flipDelay(k, pairTotal) >= 60 && pairEls.liveDigits.animate){
       pairEls.liveDigits.animate(
         [{ transform:"rotateX(0)", opacity:1 },
          { transform:"rotateX(84deg)", opacity:.2, offset:.45 },
@@ -917,23 +1236,17 @@ In each flip the whole line changes together, in the same instant. The flips run
          { transform:"rotateX(0)", opacity:1 }],
         { duration:380, easing:"ease" });
     }
-    var oddFinal = upto === r.n && r.n % 2 === 1 && k > 1;
-    var title;
-    if (k === 1) title = r.n === 1 ? "Digit 1 alone — flipping" : "Pair 1 alone — flipping";
-    else if (oddFinal) title = (k - 1 === 1 ? "Pair 1" : "Pairs 1 to " + (k - 1)) + " + last digit together — flipping";
-    else if (k === 2) title = "Pair 1 + pair 2 together — flipping";
-    else title = "Pairs 1 to " + k + " together — flipping, pair " + k + " added";
-    pairEls.title.textContent = title;
-    pairEls.count.textContent = upto + " of " + r.n + " digits · pair " + k + " of " + pairTotal;
-    pairEls.fill.style.width = (pairTotal ? (k / pairTotal) * 100 : 100) + "%";
-    var f = pairFileFor(k);
-    var savedWhat;
-    if (k === 1) savedWhat = "pair 1 and all its flips";
-    else if (oddFinal) savedWhat = "every pair flipping together and all their flips";
-    else savedWhat = "pairs 1 to " + k + " flipping together and all their flips";
+    pairEls.title.textContent = r.n === 1
+      ? "Digit 1 alone — flipping by itself"
+      : "Pair " + k + " alone — flipping by itself";
+    pairEls.count.textContent = "🧛 Vampire Folder " + k + " · flip " + sub +
+      " of 0 thru 7 · pair " + k + " of " + pairTotal;
+    pairEls.fill.style.width = (pairTotal ? (((k - 1) + (sub + 1) / 8) / pairTotal) * 100 : 100) + "%";
+    var f = pairFileFor(k, sub);
     pairEls.saved.textContent = f
-      ? "✓ Saved in Folder 1, File " + k + ": " + f.name + " — " + savedWhat +
-        (k >= pairTotal ? " · All pairs done — every stage saved, up to " + r.n + " digits." : "")
+      ? "✓ Saved in 🧛 Vampire Folder " + k + ", Flip " + sub + ": " + f.name +
+        " — each flip saved individually inside Vampire Folder " + k +
+        (pairDone() ? " · All pairs done — every pair flipped by itself, flip 0 thru 7, every flip saved." : "")
       : "";
     updatePairButtons();
   }
@@ -943,7 +1256,7 @@ In each flip the whole line changes together, in the same instant. The flips run
     if (pairDone()){ pairPlaying = false; updatePairButtons(); return; }
     pairPlaying = true; updatePairButtons();
     pairTimer = setTimeout(function(){
-      if (pairSub < (lastResult ? lastResult.steps.length : 13)) pairSub++;
+      if (pairSub < 7) pairSub++;
       else { pairK++; pairSub = 0; }
       showPairStage(pairK, pairSub);
       schedulePair();
@@ -958,13 +1271,10 @@ In each flip the whole line changes together, in the same instant. The flips run
   }
   function renderBlocks(r){
     clearPairTimer();
-    var labels = ["Start — alternating 0101…"].concat(r.steps.map(function(s){ return s.name + " — " + s.rule; }));
-    var rows = labels.map(function(label, idx){
-      var also = idx > 0 && r.steps[idx - 1].alsoDigits;
-      return '<div class="pair-row"><div class="pair-row-label">' + esc(label) + '</div>' +
-        '<div class="digits">(<span class="pair-prefix"></span><span class="pair-added"></span>)</div>' +
-        (also ? '<div class="digits">and at the same time: (<span class="pair-prefix2"></span><span class="pair-added pair-added2"></span>)</div>' : '') +
-        '</div>';
+    var patterns = ["1001", "0110", "1111", "0000", "0110", "1110", "1101", "1010"];
+    var rows = patterns.map(function(pattern, idx){
+      return '<div class="pair-row"><div class="pair-row-label">Flip ' + idx + ' — ' + pattern +
+        '</div><div class="digits pair-flip-digits"></div></div>';
     }).join("");
     document.getElementById("digitBlocks").innerHTML =
       '<div class="digit-block pair-stage">' +
@@ -973,35 +1283,25 @@ In each flip the whole line changes together, in the same instant. The flips run
         '<div class="pair-progress"><div id="pairProgressFill"></div></div>' +
         '<p class="pair-saved" id="pairSaved"></p>' +
         '<div class="flip-live"><div class="flip-live-label" id="flipLiveLabel"></div>' +
-        '<div class="digits flip-live-digits" id="flipLiveDigits">(<span id="flipLivePrefix"></span>' +
-        '<span class="pair-added" id="flipLiveAdded"></span>)</div>' +
-        '<div class="digits flip-live-digits" id="flipLiveAlso" hidden>and at the same time: (<span id="flipLiveAlsoPrefix"></span>' +
-        '<span class="pair-added" id="flipLiveAlsoAdded"></span>)</div></div>' +
+        '<div class="digits flip-live-digits vamp-digits" id="flipLiveDigits"></div></div>' +
         '<div id="pairRows">' + rows + '</div>' +
-        '<button class="lib-btn ghost pair-view" id="pairViewFile" type="button">View this pair file</button>' +
+        '<button class="lib-btn ghost pair-view" id="pairViewFile" type="button">View this vampire flip file</button>' +
       '</div>';
     pairEls = {
       title: document.getElementById("pairStageTitle"),
       count: document.getElementById("pairStageCount"),
       fill: document.getElementById("pairProgressFill"),
       saved: document.getElementById("pairSaved"),
-      rowsWrap: document.getElementById("pairRows"),
       liveLabel: document.getElementById("flipLiveLabel"),
       liveDigits: document.getElementById("flipLiveDigits"),
-      livePrefix: document.getElementById("flipLivePrefix"),
-      liveAdded: document.getElementById("flipLiveAdded"),
-      liveAlso: document.getElementById("flipLiveAlso"),
-      liveAlsoPrefix: document.getElementById("flipLiveAlsoPrefix"),
-      liveAlsoAdded: document.getElementById("flipLiveAlsoAdded"),
       rows: Array.prototype.map.call(document.querySelectorAll("#pairRows .pair-row"), function(row){
-        return { el: row, prefix: row.querySelector(".pair-prefix"), added: row.querySelector(".pair-added"),
-                 prefix2: row.querySelector(".pair-prefix2"), added2: row.querySelector(".pair-added2") };
+        return { el: row, digits: row.querySelector(".pair-flip-digits") };
       })
     };
-    pairTotal = Math.max(1, Math.ceil(r.n / 2));
+    pairTotal = Math.max(1, Math.floor(r.n / 2));
     document.getElementById("pairViewFile").addEventListener("click", function(){
       clearPairTimer(); pairPlaying = false; updatePairButtons();
-      var f = pairFileFor(pairK);
+      var f = pairFileFor(pairK, pairSub);
       if (f) openReader(f);
     });
     bulbCard.classList.add("flash");
@@ -1018,7 +1318,7 @@ In each flip the whole line changes together, in the same instant. The flips run
   document.getElementById("finishFlips").addEventListener("click", function(){
     clearPairTimer(); pairPlaying = false;
     pairK = pairTotal;
-    pairSub = lastResult ? lastResult.steps.length : 13;
+    pairSub = 7;
     showPairStage(pairK, pairSub);
   });
 
@@ -1035,7 +1335,9 @@ In each flip the whole line changes together, in the same instant. The flips run
     var t0 = performance.now();
     var r = computeAll(n);
     var files = buildFiles(r);
+    mergeSel = {};
     var saved = saveToLibrary(files);
+    updateMergeUI();
     var ms = Math.max(1, Math.round(performance.now() - t0));
 
     expr.textContent = "=" + n + " digits → Flips, all at the same time + combinations + patterns";
@@ -1046,7 +1348,7 @@ In each flip the whole line changes together, in the same instant. The flips run
     document.getElementById("statTime").textContent = ms + " ms";
     document.getElementById("statPow").textContent = n;
     document.getElementById("statTotal").textContent = r.total.toString();
-    bulbStatus.innerHTML = "Done — <b>" + n + " digits</b> counted, patterned and every file saved in <b>" + ms + " ms</b>. Pair flips start at the beginning, <b>each flip all at the same time</b>: <b>pair 1 alone</b>, then <b>pair 1 + pair 2 together</b>, adding pairs moving forward to <b>" + n + " digits</b>, every stage saved.";
+    bulbStatus.innerHTML = "Done — <b>" + n + " digits</b> counted, patterned and every file saved in <b>" + ms + " ms</b>. <b>Each pair flips by itself</b>, flip 0 thru 7: <b>pair 1 alone</b> in <b>🧛 Vampire Folder 1</b>, then <b>pair 2 by itself</b> in <b>Vampire Folder 2</b>, and so on — each flip saved individually, every flip file with a <b>Merge button</b>.";
 
     lastResult = r;
     lastSaved = saved;
@@ -1065,7 +1367,7 @@ In each flip the whole line changes together, in the same instant. The flips run
     }).join("\n");
     document.getElementById("comboNote").innerHTML = n <= 18
       ? "All <b>" + r.total.toString() + " combinations</b> are listed in full in the combinations file in the storage."
-      : "The exact total above is every combination that exists at <b>" + n + " digits</b>, worked out instantly like a calculator — listing them one by one would take longer than forever and no file could hold them, so the storage file carries the total with the first and last combinations. Every pattern and every flip is saved in full.";
+      : "The exact total above is every combination that exists at <b>" + n + " digits</b>, worked out instantly like a calculator — listing them one by one would take longer than forever and no file could hold them, so the storage file carries the total with the first and last combinations. Every pattern and every flip is saved in full, and each pair is saved by itself in its Vampire Folder, flip 0 thru 7, ready to merge.";
 
     markPreset(n);
     if (downloadNow) downloadFile(saved[0]);
@@ -1114,6 +1416,7 @@ In each flip the whole line changes together, in the same instant. The flips run
     run(false);
   });
 
+  initMergePicks();
   /* Open with the full 1000-digit answer already on screen and saved */
   run(false);
 })();
