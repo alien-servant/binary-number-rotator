@@ -212,6 +212,17 @@
   .flip-head .flip-title{font-weight:900;font-size:17px;letter-spacing:.02em;
     text-shadow:0 0 8px rgba(255,255,255,.7),0 0 24px rgba(255,120,50,.85)}
   .flip-head .flip-title span{display:block;font-weight:700;font-size:13px;color:#ffd9b8;margin-top:2px}
+  .flip-btns{display:flex;flex-wrap:wrap;gap:8px}
+  .pair-progress{height:11px;border-radius:999px;overflow:hidden;border:1px solid rgba(255,214,180,.45);
+    background:rgba(0,0,0,.5);box-shadow:inset 0 3px 8px rgba(0,0,0,.7)}
+  #pairProgressFill{height:100%;width:0;border-radius:999px;transition:width .15s linear;
+    background:linear-gradient(90deg,var(--red-deep),var(--red) 55%,var(--amber));
+    box-shadow:0 0 16px rgba(255,120,50,.9)}
+  .pair-saved{margin:9px 0 0;font-family:var(--mono);font-size:12.5px;line-height:1.55;color:#ffe9b8;word-break:break-all}
+  .pair-row{margin-top:12px}
+  .pair-row-label{font-family:var(--mono);font-size:13px;color:#ffd9b8;margin-bottom:3px}
+  .pair-added{color:var(--amber);display:inline-block}
+  .pair-view{margin-top:14px}
 
   .combo-list{margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
   @media(max-width:720px){.combo-list{grid-template-columns:1fr}}
@@ -253,6 +264,7 @@
   .lib-btn.ghost{color:#ffe9d6;background:linear-gradient(180deg,#4a1c10,#220703);
     box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 9px 20px rgba(0,0,0,.42)}
   .lib-btn:active{transform:translateY(1px)}
+  .lib-btn:disabled{opacity:.55;cursor:default}
   .lib-empty{color:var(--muted);font-size:14px}
 
   .reader{margin-top:14px;border-radius:14px;padding:16px 18px;position:relative;
@@ -277,7 +289,7 @@
 <body>
 <div class="wrap">
   <h1>Binary Number Rotator</h1>
-  <p class="sub">A <b>calculator</b> now — no counting run, no waiting. Type the digits, press <b>=</b> or <b>Run</b>, and the answer lands <b>instantly</b>: <b>all 1000 digits on screen</b>, the <b>4-step flip</b> done in one shot, every <b>combination counted</b> and every <b>pattern</b> built — with <b>all the files saved instantly</b> into the <b>library</b> below — then the <b>pair files save automatically right after</b>: <b>pair 1</b> alone with all its flips, then <b>pairs 1+2</b> together with all their flips, then <b>pairs 1+2+3</b>, and so on, every pair file carrying the pairs behind it and their flips along with its own.</p>
+  <p class="sub">A <b>calculator</b> now — no counting run, no waiting. Type the digits, press <b>=</b> or <b>Run</b>, and the answer lands <b>instantly</b>: <b>all 1000 digits on screen</b>, the <b>4-step flip</b> done in one shot, every <b>combination counted</b> and every <b>pattern</b> built — with <b>all the files saved instantly</b> into the <b>library</b> below. Then the <b>pair flips start at the beginning</b>: <b>pair 1</b> alone flipping, then <b>pair 1 + pair 2 together</b> flipping, then <b>pairs 1+2+3</b>, <b>keeping moving forward and adding one pair at a time</b> with all their flips, <b>every stage saved</b> as its pair file, all the way up to <b>1000 digits</b>.</p>
 
   <div class="top">
     <section class="card" aria-label="Calculator">
@@ -313,7 +325,7 @@
       <button class="run-btn" id="runBtn" type="button">▶ RUN — instant flip + save all files</button>
       <div class="presets" id="presets" aria-label="Quick digit counts"></div>
       <p class="error" id="errorMsg" role="alert"></p>
-      <p class="calc-note">Pressing <b>=</b> or <b>Run</b> answers in one instant and <b>saves every file instantly</b> — the combined file downloads right away, every file lands in the <b>library</b> below, and then the <b>pair files save automatically</b> in order: pair 1 with all its flips, pairs 1+2 with all their flips together, pairs 1+2+3, and so on to the last pair.</p>
+      <p class="calc-note">Pressing <b>=</b> or <b>Run</b> answers in one instant and <b>saves every file instantly</b> into the <b>library</b> below. Then watch the <b>pair flips start at the beginning</b>: pair 1 alone, then pair 1 + pair 2 together, adding pairs and moving forward with all their flips, every stage saved, up to the last pair.</p>
     </section>
 
     <section class="card bulb-card" id="bulbCard" aria-label="Light">
@@ -349,8 +361,12 @@
     <span class="screw tl"></span><span class="screw tr"></span><span class="screw bl"></span><span class="screw br"></span>
     <h2 id="resultsTitle">Instant answer — 1000 digits</h2>
     <div class="flip-head">
-      <div class="flip-title">THE FLIPS<span>Every digit flips one after another, first to last — amber marks where a digit changed, white flipped and landed the same.</span></div>
-      <button class="lib-btn" id="replayFlips" type="button">▶ Replay the flips</button>
+      <div class="flip-title">THE PAIR FLIPS — FROM THE BEGINNING<span>Pair 1 alone flips first, then pair 1 + pair 2 together, then pairs 1+2+3 — moving forward, adding one pair at a time, all of them flipping together, every stage saved, up to 1000 digits. Amber is the pair just added.</span></div>
+      <span class="flip-btns">
+        <button class="lib-btn" id="replayFlips" type="button">▶ Replay from pair 1</button>
+        <button class="lib-btn ghost" id="pauseFlips" type="button">⏸ Pause</button>
+        <button class="lib-btn ghost" id="finishFlips" type="button">Jump to the end</button>
+      </span>
     </div>
     <div id="digitBlocks"></div>
     <div class="stats">
@@ -392,7 +408,7 @@ Each step is its own saved file.</div>
       <h2>📚 Library — every saved file</h2>
       <span class="lib-count" id="libCount">0 files</span>
     </div>
-    <p class="lib-sub">Every file the calculator saves lands here, all in one place — the main files first, then the <b>pair files automatically after them</b>, pair 1, pairs 1+2, pairs 1+2+3, all the way to the last pair, each with all its flips and the pairs behind it — <b>every pair file on the same four-step flip formula</b>: every 1 becomes 0, every 0 becomes 1, every 1 becomes 1, every 0 becomes 0. Tap <b>View</b> to open and read a file right in the app, or <b>Download</b> to save it to your device. New runs add their files to the top.</p>
+    <p class="lib-sub">Every file the calculator saves lands here, all in one place — the main files first, then the <b>pair files in flipping order</b> — pair 1 alone, then pairs 1+2 together, then pairs 1+2+3, moving forward adding pairs all the way to the last pair at 1000 digits, each file with all the flips they had together and the pairs behind it — <b>every pair file on the same four-step flip formula</b>: every 1 becomes 0, every 0 becomes 1, every 1 becomes 1, every 0 becomes 0. Tap <b>View</b> to open and read a file right in the app, or <b>Download</b> to save it to your device. New runs add their files to the top.</p>
     <input class="lib-filter" id="libFilter" type="text" autocomplete="off" spellcheck="false"
            placeholder="Find a file — type pair-250, step, patterns…" aria-label="Find a file in the library" />
     <div class="lib-list" id="libList"><p class="lib-empty">No files yet — press Run.</p></div>
@@ -558,10 +574,10 @@ Each step is its own saved file.</div>
       body.push("Binary Number Rotator — pair file " + k + " of " + pairCount);
       body.push(k === 1
         ? "Pair 1 by itself (" + upto + " digits), with all the flips it went through."
-        : "Pairs 1 to " + k + " together (" + upto + " digits), with all the flips they went through — every pair behind pair " + k + " is in here too.");
+        : "Pairs 1 to " + k + " flipping together (" + upto + " digits), with all the flips they went through — every pair behind pair " + k + " is in here too.");
       body.push("Four-step flip formula, the same for every pair file: step 1 every 1 becomes 0, step 2 every 0 becomes 1, step 3 every 1 becomes 1, step 4 every 0 becomes 0.");
       body.push("");
-      body.push(k === 1 ? "Pair 1 — start and every flip:" : "Pairs 1 to " + k + " together — start and every flip:");
+      body.push(k === 1 ? "Pair 1 — start and every flip:" : "Pairs 1 to " + k + " flipping together — start and every flip:");
       body.push("Start: (" + r.start.slice(0, upto) + ")");
       for (i = 0; i < 4; i++){
         body.push(r.steps[i].name + " — " + r.steps[i].rule + ": (" + r.steps[i].digits.slice(0, upto) + ")");
@@ -581,7 +597,7 @@ Each step is its own saved file.</div>
       files.push({ name:"binary-" + stamp + "-pair-" + num + ".txt",
                    desc:k === 1
                      ? "Pair 1 alone — all the flips pair 1 went through"
-                     : "Pairs 1–" + k + " together, all their flips, plus each pair by itself",
+                     : "Pairs 1–" + k + " flipping together, all their flips, plus each pair by itself",
                    content:body.join("\n") + "\n" });
     }
     return files;
@@ -657,50 +673,148 @@ Each step is its own saved file.</div>
     var f = findFile(openFileId); if (f) downloadFile(f);
   });
 
-  /* ---------- Render the instant answer ---------- */
+  /* ---------- Render: pair flips from the beginning ----------
+     Pair 1 alone flips first, then pair 1 + pair 2 together, then
+     pairs 1+2+3 — moving forward, adding one pair at a time with all
+     their flips, every stage already saved as its pair file, up to
+     the last pair (500 pairs = 1000 digits). Early pairs hold long
+     enough to read, then it fast-forwards through the rest. */
   var lastResult = null;
-  function digitBlock(name, rule, digits, prev, stepIndex, flipped){
-    /* Every digit flips, one after another from the first to the last,
-       in small chunks so 1000 digits stay fast on a phone. A chunk that
-       contains a changed digit lands amber; chunks that flip and land
-       the same stay white. The wave takes about a second per step. */
-    var chunkSize = 5, chunks = Math.ceil(digits.length / chunkSize);
-    var perChunk = Math.min(60, 900 / Math.max(chunks, 1));
-    var body = "";
-    for (var c = 0; c < chunks; c++){
-      var piece = digits.slice(c * chunkSize, (c + 1) * chunkSize);
-      var changed = false;
-      if (prev){
-        for (var j = 0; j < piece.length; j++){
-          if (prev.charAt(c * chunkSize + j) !== piece.charAt(j)){ changed = true; break; }
-        }
+  var lastSaved = [];
+  var pairTimer = null, pairK = 0, pairTotal = 0, pairPlaying = false, pairEls = null;
+  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function pairDelay(k, total){
+    if (total <= 6) return 650;
+    var first = [650, 550, 450, 350, 280, 220, 170, 130, 100, 80];
+    if (k <= first.length) return first[k - 1];
+    if (k <= 20) return 60;
+    if (k <= 40) return 35;
+    if (k <= 80) return 20;
+    if (k <= 160) return 12;
+    return 4;
+  }
+  function pairFileFor(k){
+    var pairFiles = lastSaved.filter(function(f){ return f.name.indexOf("-pair-") !== -1; });
+    if (!pairFiles.length) return null;
+    return pairFiles[Math.min(k, pairFiles.length) - 1];
+  }
+  function updatePairButtons(){
+    var pauseBtn = document.getElementById("pauseFlips");
+    var finishBtn = document.getElementById("finishFlips");
+    var done = pairK >= pairTotal;
+    pauseBtn.disabled = done;
+    finishBtn.disabled = done;
+    pauseBtn.textContent = done ? "✓ All pairs flipped" : (pairPlaying ? "⏸ Pause" : "▶ Resume");
+  }
+  function showPairStage(k){
+    if (!lastResult || !pairEls) return;
+    var r = lastResult;
+    var upto = Math.min(r.n, k * 2);
+    var added = upto - Math.min(r.n, (k - 1) * 2);
+    var sources = [r.start].concat(r.steps.map(function(s){ return s.digits; }));
+    pairEls.rows.forEach(function(row, idx){
+      var s = sources[idx].slice(0, upto);
+      row.prefix.textContent = s.slice(0, upto - added);
+      row.added.textContent = s.slice(upto - added);
+      if (!reduceMotion && row.added.animate){
+        row.added.animate(
+          [{ transform:"rotateX(0)", opacity:1 },
+           { transform:"rotateX(88deg) scale(1.3)", opacity:.15, offset:.45 },
+           { transform:"rotateX(-88deg) scale(1.3)", opacity:.15, offset:.55 },
+           { transform:"rotateX(0)", opacity:1 }],
+          { duration:420, easing:"ease" });
       }
-      body += '<span class="d' + (changed ? " changed" : "") + '" style="animation-delay:' +
-        Math.round(stepIndex * 500 + c * perChunk) + 'ms">' + piece + '</span>';
+    });
+    if (!reduceMotion && pairEls.rowsWrap.animate){
+      pairEls.rowsWrap.animate(
+        [{ filter:"brightness(1.45)" }, { filter:"brightness(1)" }],
+        { duration:260, easing:"ease-out" });
     }
-    var count = prev
-      ? flipped + " changed · " + (digits.length - flipped) + " flipped and landed the same · " + digits.length + " digits"
-      : digits.length + " digits on screen";
-    return '<div class="digit-block"><div class="digit-head">' +
-      '<span class="name">' + esc(name) + '</span>' +
-      '<span class="rule">' + esc(rule) + '</span>' +
-      '<span class="count">' + count + '</span></div>' +
-      '<div class="digits">(' + body + ')</div></div>';
+    var oddFinal = upto === r.n && r.n % 2 === 1 && k > 1;
+    var title;
+    if (k === 1) title = r.n === 1 ? "Digit 1 alone — flipping" : "Pair 1 alone — flipping";
+    else if (oddFinal) title = (k - 1 === 1 ? "Pair 1" : "Pairs 1 to " + (k - 1)) + " + last digit together — flipping";
+    else if (k === 2) title = "Pair 1 + pair 2 together — flipping";
+    else title = "Pairs 1 to " + k + " together — flipping, pair " + k + " added";
+    pairEls.title.textContent = title;
+    pairEls.count.textContent = upto + " of " + r.n + " digits · pair " + k + " of " + pairTotal;
+    pairEls.fill.style.width = (pairTotal ? (k / pairTotal) * 100 : 100) + "%";
+    var f = pairFileFor(k);
+    var savedWhat;
+    if (k === 1) savedWhat = "pair 1 and all its flips";
+    else if (oddFinal) savedWhat = "every pair flipping together and all their flips";
+    else savedWhat = "pairs 1 to " + k + " flipping together and all their flips";
+    pairEls.saved.textContent = f
+      ? "✓ Saved: " + f.name + " — " + savedWhat +
+        (k >= pairTotal ? " · All pairs done — every stage saved, up to " + r.n + " digits." : "")
+      : "";
+    updatePairButtons();
+  }
+  function clearPairTimer(){ if (pairTimer){ clearTimeout(pairTimer); pairTimer = null; } }
+  function schedulePair(){
+    clearPairTimer();
+    if (pairK >= pairTotal){ pairPlaying = false; updatePairButtons(); return; }
+    pairPlaying = true; updatePairButtons();
+    pairTimer = setTimeout(function(){
+      pairK++;
+      showPairStage(pairK);
+      schedulePair();
+    }, pairDelay(pairK, pairTotal));
+  }
+  function startPairSequence(){
+    clearPairTimer();
+    pairK = 1;
+    showPairStage(pairK);
+    schedulePair();
   }
   function renderBlocks(r){
-    var blocks = digitBlock("Start", "alternating 0101… — every digit", r.start, null, 0, 0);
-    r.steps.forEach(function(s, i){
-      blocks += digitBlock(s.name, s.rule, s.digits, s.prev, i + 1, s.flipped);
+    clearPairTimer();
+    var labels = ["Start — alternating 0101…"].concat(r.steps.map(function(s){ return s.name + " — " + s.rule; }));
+    var rows = labels.map(function(label){
+      return '<div class="pair-row"><div class="pair-row-label">' + esc(label) + '</div>' +
+        '<div class="digits">(<span class="pair-prefix"></span><span class="pair-added"></span>)</div></div>';
+    }).join("");
+    document.getElementById("digitBlocks").innerHTML =
+      '<div class="digit-block pair-stage">' +
+        '<div class="digit-head"><span class="name" id="pairStageTitle"></span>' +
+        '<span class="count" id="pairStageCount"></span></div>' +
+        '<div class="pair-progress"><div id="pairProgressFill"></div></div>' +
+        '<p class="pair-saved" id="pairSaved"></p>' +
+        '<div id="pairRows">' + rows + '</div>' +
+        '<button class="lib-btn ghost pair-view" id="pairViewFile" type="button">View this pair file</button>' +
+      '</div>';
+    pairEls = {
+      title: document.getElementById("pairStageTitle"),
+      count: document.getElementById("pairStageCount"),
+      fill: document.getElementById("pairProgressFill"),
+      saved: document.getElementById("pairSaved"),
+      rowsWrap: document.getElementById("pairRows"),
+      rows: Array.prototype.map.call(document.querySelectorAll("#pairRows .pair-row"), function(row){
+        return { prefix: row.querySelector(".pair-prefix"), added: row.querySelector(".pair-added") };
+      })
+    };
+    pairTotal = Math.max(1, Math.ceil(r.n / 2));
+    document.getElementById("pairViewFile").addEventListener("click", function(){
+      clearPairTimer(); pairPlaying = false; updatePairButtons();
+      var f = pairFileFor(pairK);
+      if (f) openReader(f);
     });
-    document.getElementById("digitBlocks").innerHTML = blocks;
     bulbCard.classList.add("flash");
-    document.querySelectorAll(".digit-block").forEach(function(b, i){
-      setTimeout(function(){ b.classList.add("sweep"); }, i * 110);
-    });
     setTimeout(function(){ bulbCard.classList.remove("flash"); }, 650);
+    startPairSequence();
   }
   document.getElementById("replayFlips").addEventListener("click", function(){
     if (lastResult) renderBlocks(lastResult);
+  });
+  document.getElementById("pauseFlips").addEventListener("click", function(){
+    if (pairPlaying){ clearPairTimer(); pairPlaying = false; updatePairButtons(); }
+    else if (pairK < pairTotal){ schedulePair(); }
+  });
+  document.getElementById("finishFlips").addEventListener("click", function(){
+    clearPairTimer(); pairPlaying = false;
+    pairK = pairTotal;
+    showPairStage(pairK);
   });
 
   function run(downloadNow){
@@ -727,10 +841,10 @@ Each step is its own saved file.</div>
     document.getElementById("statTime").textContent = ms + " ms";
     document.getElementById("statPow").textContent = n;
     document.getElementById("statTotal").textContent = r.total.toString();
-    bulbStatus.innerHTML = "Done — <b>" + n + " digits</b> flipped, counted, patterned and saved in <b>" + ms + " ms</b>, then <b>" +
-      Math.max(1, Math.floor(n/2)) + " pair files</b> saved automatically after them, pair 1 up to the last pair, every one on the same four-step flip formula.";
+    bulbStatus.innerHTML = "Done — <b>" + n + " digits</b> counted, patterned and every file saved in <b>" + ms + " ms</b>. Pair flips start at the beginning: <b>pair 1 alone</b>, then <b>pair 1 + pair 2 together</b>, adding pairs moving forward to <b>" + n + " digits</b>, every stage saved.";
 
     lastResult = r;
+    lastSaved = saved;
     renderBlocks(r);
 
     document.getElementById("firstTitle").textContent =
