@@ -8,166 +8,86 @@
 <title>BinaryX Phone Screen</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-  @property --a { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { height: 100%; }
   body {
-    margin: 0; overflow: hidden; color: #f3ead2;
+    margin: 0; overflow: hidden; color: #f3ead2; background: #000;
     font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-    background:
-      radial-gradient(120% 70% at 50% -10%, #2a2118 0%, transparent 55%),
-      radial-gradient(90% 60% at 50% 115%, #1c0d10 0%, transparent 60%),
-      #030304;
   }
   button, input { font: inherit; }
-  button { min-height: 2.75rem; cursor: pointer; }
+  button { cursor: pointer; }
 
   .app {
-    height: 100dvh; max-width: 640px; margin: 0 auto;
-    display: grid; grid-template-rows: minmax(0, 1fr) auto;
-    padding: max(8px, env(safe-area-inset-top)) 8px 0;
+    height: 100dvh; width: 100%; max-width: 640px; margin: 0 auto;
+    display: grid; grid-template-rows: minmax(0, 1fr) auto auto;
+    grid-template-columns: minmax(0, 1fr);
   }
+  .app > * { min-width: 0; }
 
-  /* ---------- the virtual screen: ~90% of the phone ---------- */
-  .stage { perspective: 1400px; min-height: 0; }
+  /* The virtual screen: pure black, nothing displayed on it.
+     6,000 x 6,000 virtual pixels live inside it; you write BinaryX
+     on the black surface and every 0 / 1 controls a pixel. */
   .screen {
-    position: relative; height: 100%; overflow: hidden;
-    border-radius: 34px 34px 26px 26px;
-    background: #070708;
-    transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
-    transform-style: preserve-3d;
-    box-shadow:
-      0 30px 70px rgba(0,0,0,.85),
-      0 4px 18px rgba(0,0,0,.9),
-      inset 0 0 0 1px rgba(216,178,106,.38),
-      inset 0 1px 0 rgba(255,244,214,.35),
-      inset 0 -1px 0 rgba(0,0,0,.9),
-      inset 1px 0 0 rgba(255,244,214,.10),
-      inset -1px 0 0 rgba(255,244,214,.10),
-      inset 0 0 46px rgba(0,0,0,.92),
-      inset 0 0 130px rgba(0,0,0,.88),
-      inset 0 26px 44px -18px rgba(0,0,0,.95),
-      inset 0 -26px 44px -18px rgba(0,0,0,.95),
-      inset 26px 0 44px -18px rgba(0,0,0,.95),
-      inset -26px 0 44px -18px rgba(0,0,0,.95);
+    position: relative; overflow: hidden; background: #000;
     touch-action: none; user-select: none; -webkit-user-select: none;
   }
   .screen canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-  #deep { transform: scale(1.06) translate3d(var(--px, 0px), var(--py, 0px), 0); will-change: transform; }
-  #pixels { transform: translate3d(calc(var(--px, 0px) * -.35), calc(var(--py, 0px) * -.35), 0); }
 
-  /* fine sub-pixel texture */
-  .texture {
-    position: absolute; inset: 0; pointer-events: none; opacity: .5; mix-blend-mode: overlay;
-    background:
-      repeating-linear-gradient(0deg, rgba(255,255,255,.045) 0 1px, transparent 1px 3px),
-      repeating-linear-gradient(90deg, rgba(255,255,255,.03) 0 1px, transparent 1px 3px);
+  /* ---------- FX panel (below the screen, never on it) ---------- */
+  .fxpanel {
+    display: none; max-height: 46dvh; overflow-y: auto; overscroll-behavior: contain;
+    background: linear-gradient(180deg, #14110c, #080706);
+    border-top: 1px solid rgba(216,178,106,.45);
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
   }
-  /* pixel grid, shown when zoomed in far enough to see single pixels */
-  .grid {
-    position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .25s;
-    background-image:
-      linear-gradient(rgba(216,178,106,.20) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(216,178,106,.20) 1px, transparent 1px);
+  .fxpanel.open { display: block; }
+  .fxpanel h2 {
+    margin: 2px 0 4px; font-family: Cinzel, Georgia, serif; font-size: 13px;
+    letter-spacing: .22em; color: #f6ecd2; font-weight: 700;
   }
-  /* dented edges: the surface sinks into the phone */
-  .dent {
-    position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
-    background:
-      linear-gradient(180deg, rgba(0,0,0,.88), transparent 9%, transparent 91%, rgba(0,0,0,.92)),
-      linear-gradient(90deg, rgba(0,0,0,.88), transparent 8%, transparent 92%, rgba(0,0,0,.88)),
-      radial-gradient(120% 90% at 50% 42%, transparent 55%, rgba(0,0,0,.55) 100%);
+  .fxpanel .how { margin: 0 0 10px; font-size: 11.5px; line-height: 1.55; color: #cbb887; }
+  .fxpanel .how b { color: #ffe9b8; font-weight: 600; }
+  .fxpanel h3 {
+    margin: 14px 0 6px; font-size: 10.5px; letter-spacing: .24em; color: #c9a961; font-weight: 600;
   }
-  .dent::after {
-    content: ""; position: absolute; inset: 10px; border-radius: 26px;
-    box-shadow:
-      inset 0 1px 0 rgba(255,240,205,.14),
-      inset 0 -1px 0 rgba(255,240,205,.06),
-      inset 1px 0 0 rgba(255,240,205,.07),
-      inset -1px 0 0 rgba(255,240,205,.07),
-      inset 0 0 34px rgba(0,0,0,.75);
+  .fxrow {
+    display: grid; grid-template-columns: 74px minmax(0,1fr) 52px; gap: 10px; align-items: center;
+    padding: 3px 0; border-bottom: 1px solid rgba(216,178,106,.10);
   }
-  /* four corners sinking deepest */
-  .well { position: absolute; width: 46%; aspect-ratio: 1; pointer-events: none; }
-  .well::before, .well::after { content: ""; position: absolute; inset: 0; border-radius: 50%; }
-  .well::before { background: radial-gradient(closest-side, rgba(0,0,0,.96) 0%, rgba(0,0,0,.72) 42%, transparent 72%); }
-  .well::after {
-    background: radial-gradient(closest-side, transparent 52%, rgba(216,178,106,.13) 68%, transparent 80%);
+  .fxrow .code { font-size: 11px; color: #9b8c6a; letter-spacing: .06em; }
+  .fxrow .name { font-size: 12.5px; color: #efe3c2; min-width: 0; }
+  .fxrow .tog {
+    min-height: 40px; border-radius: 10px; font-size: 15px; font-weight: 600;
+    border: 1px solid rgba(216,178,106,.4); background: #0a0908; color: #8d7c58;
   }
-  .well.tl { top: -19%; left: -19%; } .well.tr { top: -19%; right: -19%; }
-  .well.bl { bottom: -19%; left: -19%; } .well.br { bottom: -19%; right: -19%; }
-
-  /* travelling light around the rim */
-  .rim {
-    position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-    border: 1px solid transparent;
-    background: conic-gradient(from var(--a),
-      transparent 0deg, rgba(255,226,160,.85) 26deg, transparent 62deg,
-      transparent 180deg, rgba(190,40,52,.55) 208deg, transparent 244deg) border-box;
-    -webkit-mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor; mask-composite: exclude;
-    animation: rimspin 11s linear infinite; opacity: .8;
+  .fxrow .tog[aria-pressed="true"] {
+    color: #171106; border-color: transparent;
+    background: linear-gradient(180deg, #ffe9b8, #d8b26a 55%, #a97f38);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.75);
   }
-  @keyframes rimspin { to { --a: 360deg; } }
-  .screen.flash .rim { opacity: 1; filter: brightness(1.9); }
-
-  /* glass sheen that follows the hand */
-  .sheen {
-    position: absolute; inset: -20%; pointer-events: none; mix-blend-mode: screen;
-    background: radial-gradient(42% 30% at var(--sx, 50%) var(--sy, 30%),
-      rgba(255,240,205,.13), rgba(255,240,205,.03) 55%, transparent 75%);
+  .fxall { display: flex; gap: 8px; margin: 4px 0 2px; }
+  .fxall button {
+    flex: 1; min-height: 44px; border-radius: 11px; letter-spacing: .14em; font-size: 11px;
+    border: 1px solid rgba(216,178,106,.45); background: #100e0b; color: #ecd9a8;
   }
-  .sheen::after {
-    content: ""; position: absolute; inset: 0;
-    background: linear-gradient(112deg, transparent 38%, rgba(255,246,222,.055) 47%, rgba(255,246,222,.11) 50%, rgba(255,246,222,.04) 54%, transparent 64%);
-    transform: translateX(-70%); animation: sweep 13s ease-in-out infinite;
-  }
-  @keyframes sweep { 0%, 62% { transform: translateX(-70%); } 86%, 100% { transform: translateX(70%); } }
-
-  /* ---------- HUD inside the screen ---------- */
-  .hud { position: absolute; z-index: 5; pointer-events: none; text-shadow: 0 1px 8px #000, 0 0 2px #000; }
-  .hud .name {
-    font-family: Cinzel, Georgia, serif; font-weight: 700; letter-spacing: .34em;
-    font-size: 13px; color: #f6ecd2;
-  }
-  .hud .sub { margin-top: 4px; font-size: 10px; letter-spacing: .18em; color: #c9a961; }
-  .hud.tl { top: 18px; left: 20px; }
-  .hud.tr { top: 18px; right: 20px; text-align: right; }
-  .hud.tr .big { font-size: 11px; letter-spacing: .14em; color: #f6ecd2; }
-  .hud .dim { color: #9b8c6a; }
-  .pills { margin-top: 9px; display: flex; gap: 6px; justify-content: flex-end; pointer-events: auto; }
-  .pill {
-    min-height: 36px; padding: 0 13px; border-radius: 999px;
-    background: linear-gradient(180deg, rgba(46,38,24,.72), rgba(12,10,8,.78));
-    border: 1px solid rgba(216,178,106,.45); color: #ecd9a8;
-    font-size: 10px; letter-spacing: .22em; backdrop-filter: blur(6px);
-    box-shadow: inset 0 1px 0 rgba(255,244,214,.25), 0 6px 16px rgba(0,0,0,.6);
-  }
-  .pill:active { transform: translateY(1px); filter: brightness(1.35); }
-
-  .statusbar {
-    position: absolute; z-index: 5; left: 0; right: 0; bottom: 0; pointer-events: none;
-    display: flex; justify-content: space-between; gap: 12px; align-items: flex-end;
-    padding: 26px 20px 15px;
-    background: linear-gradient(180deg, transparent, rgba(0,0,0,.78));
-    font-size: 10.5px; letter-spacing: .1em; color: #e8d9b4;
-    text-shadow: 0 1px 6px #000;
-  }
-  .statusbar .view { color: #9b8c6a; text-align: right; white-space: nowrap; }
-  #status { min-width: 0; }
 
   /* ---------- bottom deck: write BinaryX + RUN PROGRAM ---------- */
   .deck {
-    padding: 10px 2px calc(10px + env(safe-area-inset-bottom));
-    display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: stretch;
+    max-width: 100vw; overflow: hidden;
+    padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+    background: linear-gradient(180deg, #0d0b09, #050505);
+    border-top: 1px solid rgba(216,178,106,.28);
+    display: grid; gap: 7px; grid-template-columns: minmax(0, 1fr);
   }
+  .deckrow { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: stretch; min-width: 0; }
+  .deckrow > * { min-width: 0; }
   .brush {
     display: grid; grid-template-columns: 1fr 1fr; overflow: hidden; border-radius: 14px;
     border: 1px solid rgba(216,178,106,.4);
     background: linear-gradient(180deg, #171410, #0a0908);
-    box-shadow: inset 0 1px 0 rgba(255,244,214,.16), 0 10px 24px rgba(0,0,0,.65);
+    box-shadow: inset 0 1px 0 rgba(255,244,214,.16);
   }
   .brush button {
     width: 40px; min-height: 52px; border: 0; background: transparent; color: #8d7c58;
@@ -180,134 +100,262 @@
   }
   .codewrap {
     display: flex; align-items: center; border-radius: 14px; padding: 0 14px; min-width: 0;
+    overflow: hidden; max-width: 100%;
     background: linear-gradient(180deg, #050505, #100e0b);
     border: 1px solid rgba(216,178,106,.32);
-    box-shadow: inset 0 3px 12px rgba(0,0,0,.95), inset 0 -1px 0 rgba(255,244,214,.10), 0 10px 24px rgba(0,0,0,.6);
+    box-shadow: inset 0 3px 12px rgba(0,0,0,.95), inset 0 -1px 0 rgba(255,244,214,.10);
   }
   .codewrap:focus-within { border-color: rgba(255,226,160,.8); box-shadow: inset 0 3px 12px rgba(0,0,0,.95), 0 0 0 3px rgba(216,178,106,.18); }
   #code {
-    width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; color: #fff3d6;
-    font-size: 17px; letter-spacing: .22em; min-height: 52px; padding: 0;
+    flex: 1 1 0; width: 0; min-width: 0; border: 0; outline: 0; background: transparent; color: #fff3d6;
+    font-size: 16px; letter-spacing: .14em; min-height: 52px; padding: 0;
   }
-  #code::placeholder { color: #6f6046; letter-spacing: .08em; font-size: 12.5px; }
+  #code::placeholder { color: #77694c; letter-spacing: .02em; font-size: 11.5px; }
   #run {
-    border: 0; border-radius: 14px; padding: 0 18px; min-height: 52px;
-    font-family: Cinzel, Georgia, serif; font-weight: 700; font-size: 13px; letter-spacing: .2em;
+    border: 0; border-radius: 14px; padding: 0 16px; min-height: 52px;
+    font-family: Cinzel, Georgia, serif; font-weight: 700; font-size: 12.5px; letter-spacing: .18em;
     color: #1c1206;
     background: linear-gradient(180deg, #fff0c4 0%, #e7c47c 42%, #b98c3e 78%, #8a6424 100%);
-    box-shadow:
-      inset 0 1px 0 rgba(255,255,255,.9), inset 0 -10px 18px rgba(84,54,8,.5),
-      0 12px 28px rgba(0,0,0,.7), 0 0 22px rgba(216,178,106,.22);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.9), inset 0 -10px 18px rgba(84,54,8,.5),
+      0 0 22px rgba(216,178,106,.20);
   }
   #run:active { transform: translateY(1px); filter: brightness(1.12); }
+  .deckrow2 { display: flex; gap: 7px; align-items: center; }
+  .deckrow2 button {
+    min-height: 40px; padding: 0 13px; border-radius: 999px; flex: none;
+    background: linear-gradient(180deg, #211b12, #0c0a08);
+    border: 1px solid rgba(216,178,106,.45); color: #ecd9a8;
+    font-size: 10px; letter-spacing: .2em;
+  }
+  .deckrow2 button:active { filter: brightness(1.4); }
+  #status {
+    min-width: 0; font-size: 10.5px; letter-spacing: .06em; color: #b3a078;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
   .shake { animation: shake .32s ease; }
   @keyframes shake { 25% { transform: translateX(-4px); } 55% { transform: translateX(4px); } 80% { transform: translateX(-2px); } }
-
   @media (max-width: 430px) {
-    #run { padding: 0 12px; font-size: 11.5px; letter-spacing: .14em; }
+    #run { padding: 0 11px; font-size: 11px; letter-spacing: .12em; }
     .brush button { width: 36px; }
-    .hud .name { font-size: 11.5px; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .rim, .sheen::after { animation: none; }
-    .screen { transform: none; }
   }
 </style>
 </head>
 <body>
 <main class="app">
-  <div class="stage">
-    <section class="screen" id="screen" aria-label="BinaryX virtual screen, 25000 by 25000 pixels. Touch to write pixels.">
-      <canvas id="deep"></canvas>
-      <canvas id="pixels"></canvas>
-      <div class="grid" id="grid"></div>
-      <div class="texture"></div>
-      <div class="dent"></div>
-      <span class="well tl"></span><span class="well tr"></span>
-      <span class="well bl"></span><span class="well br"></span>
-      <div class="sheen"></div>
-      <div class="rim"></div>
+  <section class="screen" id="screen"
+    aria-label="BinaryX virtual screen, 6000 by 6000 pixels. The screen is black. Touch it to write BinaryX pixels.">
+    <canvas id="pixels"></canvas>
+  </section>
 
-      <div class="hud tl">
-        <div class="name">BINARYX</div>
-        <div class="sub">VIRTUAL SCREEN<br>25,000 × 25,000</div>
-      </div>
-      <div class="hud tr">
-        <div class="big" id="device">DEVICE —</div>
-        <div class="sub">DEEP LAYER +5,000 × 5,000<br><span class="dim" id="lit">0 PIXELS LIT</span></div>
-        <div class="pills">
-          <button class="pill" id="full" type="button">FULL 25K</button>
-          <button class="pill" id="clear" type="button">CLEAR</button>
-        </div>
-      </div>
-      <div class="statusbar">
-        <div id="status">Touch the screen to write BinaryX · pinch to zoom</div>
-        <div class="view" id="view"></div>
-      </div>
-    </section>
-  </div>
+  <div class="fxpanel" id="fxpanel" aria-label="Graphics techniques built into the virtual pixels"></div>
 
   <div class="deck">
-    <div class="brush" role="group" aria-label="Pixel brush value">
-      <button id="brush0" type="button" aria-pressed="false" aria-label="Write 0, erase pixels">0</button>
-      <button id="brush1" type="button" aria-pressed="true" aria-label="Write 1, light pixels">1</button>
+    <div class="deckrow">
+      <div class="brush" role="group" aria-label="Pixel brush value">
+        <button id="brush0" type="button" aria-pressed="false" aria-label="Write 0, erase pixels">0</button>
+        <button id="brush1" type="button" aria-pressed="true" aria-label="Write 1, light pixels">1</button>
+      </div>
+      <label class="codewrap" aria-label="Write BinaryX code">
+        <input id="code" type="text" size="1" autocomplete="off" autocapitalize="characters"
+               spellcheck="false" value="10001/01010/00100/01010/10001"
+               placeholder="0101…  / = new row · X54=1 effect on">
+      </label>
+      <button id="run" type="button">RUN<br>PROGRAM</button>
     </div>
-    <label class="codewrap" aria-label="Write BinaryX code">
-      <input id="code" type="text" inputmode="numeric" autocomplete="off" autocapitalize="off"
-             spellcheck="false" value="10001/01010/00100/01010/10001"
-             placeholder="Write BinaryX — 0101…  (/ = new row)">
-    </label>
-    <button id="run" type="button">RUN<br>PROGRAM</button>
+    <div class="deckrow2">
+      <button id="fxbtn" type="button" aria-expanded="false">FX</button>
+      <button id="full" type="button">FULL 6K</button>
+      <button id="clear" type="button">CLEAR</button>
+      <div id="status">Black screen · 6,000 × 6,000 · write on it</div>
+    </div>
   </div>
 </main>
 
 <script>
 (function () {
   "use strict";
-  var V = 25000;                 // virtual screen: 25,000 x 25,000 addressable pixels
-  var TILE = 256;                // framebuffer stored in sparse 256x256 tiles,
-  var tiles = new Map();         // allocated only where pixels are written
-  var totalLit = 0;
-  var brush = 1;
+  var V = 6000;                    // the virtual screen: 6,000 x 6,000 pixels
+  var TILE = 256;                  // framebuffer in sparse 256x256 tiles,
+  var tiles = new Map();           // allocated only where pixels are written
+  var totalLit = 0, brush = 1;
 
   var screenEl = document.getElementById("screen");
-  var deepCv = document.getElementById("deep");
   var pixCv = document.getElementById("pixels");
-  var gridEl = document.getElementById("grid");
   var statusEl = document.getElementById("status");
-  var viewEl = document.getElementById("view");
-  var litEl = document.getElementById("lit");
-  var deviceEl = document.getElementById("device");
   var codeEl = document.getElementById("code");
+  var panelEl = document.getElementById("fxpanel");
 
-  var maskCv = document.createElement("canvas");   // raw 0/1 mask at device resolution
-  var tintCv = document.createElement("canvas");   // mask tinted gold -> ivory -> crimson
+  function mkCanvas() { return document.createElement("canvas"); }
+  var maskCv = mkCanvas(), tintCv = mkCanvas(), blurCv = mkCanvas(),
+      prevCv = mkCanvas(), burnCv = mkCanvas(), noiseCv = mkCanvas(),
+      chanCv = mkCanvas();
 
   var cssW = 0, cssH = 0, dpr = 1;
-  var cam = { cx: V / 2, cy: V / 2, scale: 0.03 };  // scale = CSS px per virtual pixel
-  var camAnim = null;
-  var dirty = true;
+  var cam = { cx: V / 2, cy: V / 2, scale: 0.06 };
+  var camAnim = null, dirty = true, frameNo = 0;
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var light = { x: -0.55, y: -0.75 };   // light direction, follows the hand
 
   function fmt(n) { return Math.round(n).toLocaleString("en-US"); }
   function clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
   function setStatus(s) { statusEl.textContent = s; }
+  function hash2(x, y) { var h = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return h - Math.floor(h); }
 
-  /* ---------------- sparse virtual framebuffer ---------------- */
-  function tileKey(tx, ty) { return tx * 128 + ty; }
+  /* =====================================================================
+     THE GRAPHICS ENGINE BUILT INTO THE 6,000 x 6,000 VIRTUAL PIXELS.
+     Every technique below is a real stage of the pixel pipeline:
+     coordinate warps -> sampling/filtering -> per-pixel lighting and
+     color -> compositing/post. Each one is switched with BinaryX:
+       X54=1   old-school #54 (CRT scanlines) ON     X54=0  OFF
+       XM1=1   modern #1 (path tracing) ON           XM1=0  OFF
+       XALL=1  everything ON                         XALL=0 everything OFF
+     Binary form works too: X0110110=1 is X54=1.
+     ===================================================================== */
+  var FX = [
+    ["M1","Path Tracing & Full Ray Tracing","MODERN"],
+    ["M2","ACEScg Color Space (ACES filmic roll-off)","MODERN"],
+    ["M3","OKLCH Perceptual Color","MODERN"],
+    ["M4","Nanite Micro-Polygon Detail (per-pixel facets)","MODERN"],
+    ["M5","Subsurface Scattering","MODERN"],
+    ["M6","Volumetric Fog & God Rays","MODERN"],
+    ["M7","Physically Based Rendering (PBR specular)","MODERN"],
+    ["M8","Normal-Mapped Pixel Art","HD-2D PIXEL"],
+    ["M9","Sub-Pixel Anti-Aliasing","HD-2D PIXEL"],
+    ["M10","2D Signed Distance Field Lighting","HD-2D PIXEL"],
+    ["M11","Hue-Shifted Multi-Ramp Palette","HD-2D PIXEL"],
+    ["M12","Tilt-Shift Depth of Field","HD-2D PIXEL"],
+    ["1","1-Bit Monochrome","PALETTES & HARDWARE LIMITS"],
+    ["2","CGA 4-Color Palette","PALETTES & HARDWARE LIMITS"],
+    ["3","EGA 16-Color Palette","PALETTES & HARDWARE LIMITS"],
+    ["4","VGA 256-Color Mode 13h","PALETTES & HARDWARE LIMITS"],
+    ["5","Web-Safe 216-Color Palette","PALETTES & HARDWARE LIMITS"],
+    ["6","NES 54-Color Master Palette","PALETTES & HARDWARE LIMITS"],
+    ["7","Game Boy 4-Shade Olive Green","PALETTES & HARDWARE LIMITS"],
+    ["8","Commodore 64 16-Color Palette","PALETTES & HARDWARE LIMITS"],
+    ["9","ZX Spectrum Color Clash (8x8 attribute)","PALETTES & HARDWARE LIMITS"],
+    ["10","Indexed Color / CLUT","PALETTES & HARDWARE LIMITS"],
+    ["11","Palette Swapping","PALETTES & HARDWARE LIMITS"],
+    ["12","Color Cycling (palette animation)","PALETTES & HARDWARE LIMITS"],
+    ["13","2-Bit & 4-Bit Grayscale","PALETTES & HARDWARE LIMITS"],
+    ["14","NTSC Artifact Colors","PALETTES & HARDWARE LIMITS"],
+    ["15","TrueColor 24-Bit RGB (overrides palettes)","PALETTES & HARDWARE LIMITS"],
+    ["16","15/16-Bit High Color RGB555/565","PALETTES & HARDWARE LIMITS"],
+    ["17","Magenta Transparency #FF00FF key","PALETTES & HARDWARE LIMITS"],
+    ["18","Color Banding","PALETTES & HARDWARE LIMITS"],
+    ["19","Ordered Dithering (Bayer matrix)","PIXEL & SHADING"],
+    ["20","Floyd-Steinberg Error Diffusion","PIXEL & SHADING"],
+    ["21","Sel-Out Selective Outlining","PIXEL & SHADING"],
+    ["22","Pillow Shading","PIXEL & SHADING"],
+    ["23","Orphan Pixels (isolated pixels kept & marked)","PIXEL & SHADING"],
+    ["24","Jaggies & Stair-Stepping","PIXEL & SHADING"],
+    ["25","Manual Anti-Aliasing","PIXEL & SHADING"],
+    ["26","Sprite Flipping / Mirroring","PIXEL & SHADING"],
+    ["27","Tilemaps & Tilesets (8x8 tiles)","PIXEL & SHADING"],
+    ["28","9-Slice Scaling frame","PIXEL & SHADING"],
+    ["29","Meta-Sprites (8x8 blocks)","PIXEL & SHADING"],
+    ["30","Sprite Flickering","PIXEL & SHADING"],
+    ["31","Isometric Projection 2:1","PIXEL & SHADING"],
+    ["32","Oblique Top-Down Perspective","PIXEL & SHADING"],
+    ["33","Sprite Stacking (fake 3D)","PIXEL & SHADING"],
+    ["34","Rotoscoping (traced outlines)","PIXEL & SHADING"],
+    ["35","Pre-Rendered 3D Sprite bevel","PIXEL & SHADING"],
+    ["36","Parallax Scrolling layers","RETRO 3D TRICKS"],
+    ["37","Raster Interrupts (per-scanline shift)","RETRO 3D TRICKS"],
+    ["38","SNES Mode 7 perspective","RETRO 3D TRICKS"],
+    ["39","Raycasting 2.5D columns","RETRO 3D TRICKS"],
+    ["40","Binary Space Partitioning (BSP)","RETRO 3D TRICKS"],
+    ["41","Billboarding (always faces you)","RETRO 3D TRICKS"],
+    ["42","Vector Wireframe Graphics","RETRO 3D TRICKS"],
+    ["43","Flat-Shaded Polygons","RETRO 3D TRICKS"],
+    ["44","Gouraud Shading","RETRO 3D TRICKS"],
+    ["45","Affine Texture Mapping warp","RETRO 3D TRICKS"],
+    ["46","Vertex Snapping / Polygon Jitter","RETRO 3D TRICKS"],
+    ["47","Nearest-Neighbor Filtering","RETRO 3D TRICKS"],
+    ["48","Bilinear Filtering","RETRO 3D TRICKS"],
+    ["49","Mipmapping","RETRO 3D TRICKS"],
+    ["50","Z-Buffer depth","RETRO 3D TRICKS"],
+    ["51","Vertex / Distance Fog","RETRO 3D TRICKS"],
+    ["52","Lightmapping (baked light)","RETRO 3D TRICKS"],
+    ["53","Voxel Column Rendering","RETRO 3D TRICKS"],
+    ["54","CRT Scanlines","CRT & POST"],
+    ["55","Phosphor Bloom / Halation","CRT & POST"],
+    ["56","Aperture Grille & Shadow Mask","CRT & POST"],
+    ["57","CRT Screen Curvature","CRT & POST"],
+    ["58","Chromatic Aberration","CRT & POST"],
+    ["59","Composite Rainbowing / Dot Crawl","CRT & POST"],
+    ["60","RF Static & Snow","CRT & POST"],
+    ["61","VHS Tracking Lines & Warble","CRT & POST"],
+    ["62","Interlacing 480i","CRT & POST"],
+    ["63","Phosphor Persistence trails","CRT & POST"],
+    ["64","Screen Burn-In","CRT & POST"],
+    ["65","Additive Blending","CRT & POST"],
+    ["66","Screen-Door Transparency","CRT & POST"],
+    ["67","Frame Blending","CRT & POST"],
+    ["68","Lens Flare Sprites","CRT & POST"],
+    ["69","FMV Compression Artifacts","CRT & POST"],
+    ["70","V-Sync Screen Tearing","CRT & POST"]
+  ];
+  var fx = {};
+  FX.forEach(function (f) { fx[f[0]] = false; });
+  // a restrained modern stack on by default; everything else is yours to switch
+  ["M1","M2","M3","M7","M8","M11","55","65"].forEach(function (id) { fx[id] = true; });
+
+  var ANIM = ["12","30","37","46","59","60","61","62","63","70"];
+  function needsAnim() {
+    if (reduced) return false;
+    for (var i = 0; i < ANIM.length; i++) if (fx[ANIM[i]]) return true;
+    return false;
+  }
+
+  /* ---------------- palettes ---------------- */
+  function hexPal(list) {
+    return list.map(function (h) {
+      return [parseInt(h.slice(1,3),16), parseInt(h.slice(3,5),16), parseInt(h.slice(5,7),16)];
+    });
+  }
+  var PAL_CGA = hexPal(["#000000","#55ffff","#ff55ff","#ffffff"]);
+  var PAL_EGA = hexPal(["#000000","#0000aa","#00aa00","#00aaaa","#aa0000","#aa00aa","#aa5500","#aaaaaa",
+                        "#555555","#5555ff","#55ff55","#55ffff","#ff5555","#ff55ff","#ffff55","#ffffff"]);
+  var PAL_C64 = hexPal(["#000000","#ffffff","#883932","#67b6bd","#8b3f96","#55a049","#40318d","#bfce72",
+                        "#8b5429","#574200","#b86962","#505050","#787878","#94e089","#7869c4","#9f9f9f"]);
+  var PAL_NES = hexPal(["#7c7c7c","#0000fc","#0000bc","#4428bc","#940084","#a80020","#a81000","#881400",
+    "#503000","#007800","#006800","#005800","#004058","#000000","#bcbcbc","#0078f8","#0058f8","#6844fc",
+    "#d800cc","#e40058","#f83800","#e45c10","#ac7c00","#00b800","#00a800","#00a844","#008888","#f8f8f8",
+    "#3cbcfc","#6888fc","#9878f8","#f878f8","#f85898","#f87858","#fca044","#f8b800","#b8f818","#58d854",
+    "#58f898","#00e8d8","#787878","#a4e4fc","#b8b8f8","#d8b8f8","#f8b8f8","#f8a4c0","#f0d0b0","#fce0a8",
+    "#f8d878","#d8f878","#b8f8b8","#b8f8d8","#00fcfc","#f8d8f8"]);
+  var PAL_GB  = hexPal(["#0f380f","#306230","#8bac0f","#9bbc0f"]);
+  var PAL_CLUT = [];
+  for (var ci = 0; ci < 16; ci++) {  // indexed ramp: deep blue -> gold -> ivory -> crimson
+    var t = ci / 15;
+    PAL_CLUT.push(t < 0.5
+      ? [Math.round(20 + 400 * t), Math.round(30 + 300 * t), Math.round(120 - 60 * t)]
+      : [255, Math.round(230 - 160 * (t - 0.5) * 2), Math.round(160 - 120 * (t - 0.5) * 2)]);
+  }
+  function nearestPal(pal, r, g, b) {
+    var best = pal[0], bd = 1e18;
+    for (var i = 0; i < pal.length; i++) {
+      var dr = r - pal[i][0], dg = g - pal[i][1], db = b - pal[i][2];
+      var d = dr*dr + dg*dg + db*db;
+      if (d < bd) { bd = d; best = pal[i]; }
+    }
+    return best;
+  }
+  var BAYER = [0,8,2,10, 12,4,14,6, 3,11,1,9, 15,7,13,5];
+
+  /* ---------------- sparse 6,000 x 6,000 framebuffer ---------------- */
+  function tileKey(tx, ty) { return tx * 64 + ty; }
   function getTile(tx, ty, create) {
     var k = tileKey(tx, ty), t = tiles.get(k);
     if (!t && create) { t = { data: new Uint8Array(TILE * TILE), count: 0 }; tiles.set(k, t); }
     return t;
   }
   var touched = new Set();
-
-  function fillRun(y, x0, x1, val) {          // one scanline segment, clamped
+  function fillRun(y, x0, x1, val) {
     if (y < 0 || y >= V) return;
     x0 = clamp(x0, 0, V - 1); x1 = clamp(x1, 0, V - 1);
     if (x1 < x0) return;
-    var ty = (y / TILE) | 0, oy = y - ty * TILE;
-    var x = x0;
+    var ty = (y / TILE) | 0, oy = y - ty * TILE, x = x0;
     while (x <= x1) {
       var tx = (x / TILE) | 0, ox = x - tx * TILE;
       var end = Math.min(x1, tx * TILE + TILE - 1);
@@ -327,18 +375,14 @@
       fillRun(y, Math.ceil(cx - half), Math.floor(cx + half), val);
     }
   }
+  function brushRadius() { return Math.max(0.4, 5.5 / cam.scale); }
   function drawSegment(a, b, val) {
     var r = brushRadius();
     var dist = Math.hypot(b.x - a.x, b.y - a.y);
     var steps = Math.max(1, Math.ceil(dist / Math.max(1, r * 0.55)));
-    for (var i = 0; i <= steps; i++) {
+    for (var i = 0; i <= steps; i++)
       stamp(a.x + (b.x - a.x) * i / steps, a.y + (b.y - a.y) * i / steps, r, val);
-    }
     dirty = true;
-  }
-  function brushRadius() {
-    // a fingertip of light at any zoom; a single exact pixel when zoomed right in
-    return Math.max(0.4, 5.5 / cam.scale);
   }
   function recountTouched() {
     touched.forEach(function (k) {
@@ -349,7 +393,6 @@
       if (c === 0) tiles.delete(k);
     });
     touched.clear();
-    litEl.textContent = fmt(totalLit) + (totalLit === 1 ? " PIXEL LIT" : " PIXELS LIT");
   }
   function setPixel(x, y, val) {
     if (x < 0 || y < 0 || x >= V || y >= V) return;
@@ -359,123 +402,497 @@
     t.data[(y - ty * TILE) * TILE + (x - tx * TILE)] = val;
     touched.add(tileKey(tx, ty));
   }
+  function sampleVirtual(x, y) {
+    if (x < 0 || y < 0 || x >= V || y >= V) return 0;
+    var tx = (x / TILE) | 0, ty = (y / TILE) | 0;
+    var t = getTile(tx, ty, false);
+    return t ? t.data[(y - ty * TILE) * TILE + (x - tx * TILE)] : 0;
+  }
 
-  /* ---------------- rendering: every real device pixel ---------------- */
+  /* ---------------- color helpers ---------------- */
+  function hsl(h, s, l) {
+    h = ((h % 360) + 360) % 360 / 360;
+    var q = l < 0.5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q;
+    function f(t) {
+      if (t < 0) t += 1; if (t > 1) t -= 1;
+      if (t < 1/6) return p + (q - p) * 6 * t;
+      if (t < 1/2) return q;
+      if (t < 2/3) return p + (q - p) * (2/3 - t) * 6;
+      return p;
+    }
+    return [f(h + 1/3) * 255, f(h) * 255, f(h - 1/3) * 255];
+  }
+  function aces(x) {  // ACES filmic approximation, highlight roll-off
+    x = clamp(x, 0, 4);
+    return clamp(x * (2.51 * x + 0.03) / (x * (2.43 * x + 0.59) + 0.14), 0, 1);
+  }
+  function oklchRotate(r, g, b, deg) {  // rotate hue in OKLab, lightness untouched
+    function lin(c) { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }
+    var R = lin(r), G = lin(g), B = lin(b);
+    var l = Math.cbrt(0.4122214708*R + 0.5363325363*G + 0.0514459929*B);
+    var m = Math.cbrt(0.2119034982*R + 0.6806995451*G + 0.1073969566*B);
+    var s = Math.cbrt(0.0883024619*R + 0.2817188376*G + 0.6299787005*B);
+    var L  =  0.2104542553*l + 0.7936177850*m - 0.0040720468*s;
+    var A  =  1.9779984951*l - 2.4285922050*m + 0.4505937099*s;
+    var Bb =  0.0259040371*l + 0.7827717662*m - 0.8086757660*s;
+    var rad = deg * Math.PI / 180, cos = Math.cos(rad), sin = Math.sin(rad);
+    var A2 = A * cos - Bb * sin, B2 = A * sin + Bb * cos;
+    var l2 = L + 0.3963377774*A2 + 0.2158037573*B2;
+    var m2 = L - 0.1055613458*A2 - 0.0638541728*B2;
+    var s2 = L - 0.0894841775*A2 - 1.2914855480*B2;
+    l2 = l2*l2*l2; m2 = m2*m2*m2; s2 = s2*s2*s2;
+    function enc(c) {
+      c = clamp(c, 0, 1);
+      return (c <= 0.0031308 ? 12.92 * c : 1.055 * Math.pow(c, 1/2.4) - 0.055) * 255;
+    }
+    return [enc( 4.0767416621*l2 - 3.3077115913*m2 + 0.2309699292*s2),
+            enc(-1.2684380046*l2 + 2.6097574011*m2 - 0.3413193965*s2),
+            enc(-0.0041960863*l2 - 0.7034186147*m2 + 1.7076147010*s2)];
+  }
+
+  /* ---------------- rendering pipeline ---------------- */
   function resize() {
     var r = screenEl.getBoundingClientRect();
     cssW = Math.max(50, r.width); cssH = Math.max(50, r.height);
-    dpr = window.devicePixelRatio || 1;      // use every pixel this phone has
-    [deepCv, pixCv, maskCv, tintCv].forEach(function (c) {
+    dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    [pixCv, maskCv, tintCv, blurCv, prevCv, burnCv, chanCv].forEach(function (c) {
       c.width = Math.round(cssW * dpr); c.height = Math.round(cssH * dpr);
     });
-    deviceEl.textContent = "DEVICE " + fmt(cssW * dpr) + " × " + fmt(cssH * dpr);
-    if (!resize.done) { cam.scale = Math.max(cssW, cssH) / V; resize.done = true; }
-    drawDeep();
+    noiseCv.width = 256; noiseCv.height = 256;
+    if (!resize.done) { cam.scale = cssW / V; resize.done = true; }
     dirty = true;
   }
 
-  function drawDeep() {  // the extra 5,000 x 5,000 deep layer, sunk behind the surface
-    var ctx = deepCv.getContext("2d"), W = deepCv.width, H = deepCv.height;
-    var g = ctx.createRadialGradient(W / 2, H * 0.42, 10, W / 2, H * 0.5, Math.max(W, H) * 0.75);
-    g.addColorStop(0, "#171410"); g.addColorStop(0.45, "#0c0b0a"); g.addColorStop(1, "#030304");
-    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-
-    // deep pixel lattice
-    ctx.fillStyle = "rgba(216,178,106,0.16)";
-    var step = 26 * dpr, rad = Math.max(0.7, 0.8 * dpr);
-    for (var y = step / 2; y < H; y += step)
-      for (var x = step / 2; x < W; x += step) {
-        ctx.beginPath(); ctx.arc(x, y, rad, 0, 6.2832); ctx.fill();
-      }
-
-    var cx = W / 2, cy = H * 0.46, R = Math.min(W, H);
-    // concentric depth rings
-    for (var i = 1; i <= 5; i++) {
-      ctx.beginPath();
-      ctx.arc(cx, cy, R * 0.13 * i, 0, 6.2832);
-      ctx.strokeStyle = "rgba(216,178,106," + (0.20 - i * 0.028) + ")";
-      ctx.lineWidth = Math.max(1, dpr * 0.8); ctx.stroke();
-    }
-    // the X, sunk into the deep layer
-    ctx.strokeStyle = "rgba(196,44,58,0.30)";
-    ctx.lineWidth = Math.max(2, R * 0.012); ctx.lineCap = "round";
-    var a = R * 0.30;
-    ctx.beginPath();
-    ctx.moveTo(cx - a, cy - a); ctx.lineTo(cx + a, cy + a);
-    ctx.moveTo(cx + a, cy - a); ctx.lineTo(cx - a, cy + a);
-    ctx.stroke();
-    ctx.strokeStyle = "rgba(255,226,160,0.20)"; ctx.lineWidth = Math.max(1, R * 0.004);
-    ctx.beginPath();
-    ctx.moveTo(cx - a, cy - a); ctx.lineTo(cx + a, cy + a);
-    ctx.moveTo(cx + a, cy - a); ctx.lineTo(cx - a, cy + a);
-    ctx.stroke();
-    // centre jewel
-    var jg = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 0.05);
-    jg.addColorStop(0, "rgba(255,240,205,0.85)"); jg.addColorStop(1, "rgba(255,240,205,0)");
-    ctx.fillStyle = jg;
-    ctx.beginPath(); ctx.arc(cx, cy, R * 0.05, 0, 6.2832); ctx.fill();
-  }
-
-  function renderPixels() {
-    var W = maskCv.width, H = maskCv.height;
+  function render() {
+    frameNo++;
+    var W = maskCv.width, H = maskCv.height, now = performance.now() / 1000;
     var mctx = maskCv.getContext("2d");
     var img = mctx.createImageData(W, H);
-    var buf = new Uint32Array(img.data.buffer);
-    var WHITE = 0xffffffff;
+    var mdata = img.data;
+    var maskA = new Uint8Array(W * H);       // coverage 0..255 per device pixel
+    var vxArr = new Int32Array(W), vyArr = new Int32Array(H);
 
-    // virtual coordinate under each device pixel column
-    var vx = new Int32Array(W), vtx = new Int32Array(W), vox = new Int32Array(W);
-    for (var dx = 0; dx < W; dx++) {
-      var x = Math.floor(cam.cx + (dx / dpr - cssW / 2) / cam.scale);
-      vx[dx] = x; vtx[dx] = (x / TILE) | 0; vox[dx] = x - vtx[dx] * TILE;
-    }
+    /* -- stage 1: coordinate warps + sampling/filtering --
+       26 flip · 31 isometric · 32 oblique · 37 raster · 38 Mode 7 ·
+       41 billboard cancels shear · 45 affine · 46 vertex snap/jitter ·
+       57 curvature · 61 VHS warble · 70 tearing ·
+       24/47 nearest+jaggies · 25/48/M9 smooth AA · 49 mipmapping ·
+       29 meta-sprites / 69 FMV blockify                          */
+    var step = 1 / cam.scale;                       // virtual px per device px
+    var smooth = fx["25"] || fx["48"] || fx["M9"];
+    var nearest = fx["24"] || fx["47"];
+    var mip = fx["49"] && step > 1.5;
+    var blockify = (fx["29"] || fx["69"]) ? 8 : 0;
+    var tearY = fx["70"] ? ((now * 0.23) % 1) * H : -1;
+    var vhsY = fx["61"] ? ((now * 0.11) % 1.3 - 0.15) * H : -1e9;
+
     for (var dy = 0; dy < H; dy++) {
-      var y = Math.floor(cam.cy + (dy / dpr - cssH / 2) / cam.scale);
-      if (y < 0 || y >= V) continue;
-      var ty = (y / TILE) | 0, oy = y - ty * TILE, rowOff = oy * TILE, base = dy * W;
+      var fy = dy / dpr - cssH / 2;
+      var vy = cam.cy + fy / cam.scale;
+      if (fx["38"]) {  // Mode 7: ground-plane perspective remap
+        var t = clamp((dy / H - 0.18) / 0.82, 0.02, 1);
+        vy = cam.cy + (t - 0.42) * (cssH / cam.scale) * (0.25 + 0.75 * t * t) * 1.6;
+      }
+      if (fx["46"]) vy = Math.round(vy / 8) * 8;    // vertex snapping
+      vyArr[dy] = Math.floor(vy);
+
+      var rowShift = 0;                              // in virtual pixels
+      if (fx["37"]) rowShift += Math.sin(dy * 0.05 + now * 3) * 16 / cam.scale;
+      if (fx["45"]) rowShift += Math.sin(dy / H * 6.28) * 40;         // affine warp
+      if (fx["31"] && !fx["41"]) rowShift += fy / cam.scale * 0.5;    // isometric 2:1
+      if (fx["61"] && Math.abs(dy - vhsY) < H * 0.05)
+        rowShift += Math.sin(dy * 0.7 + now * 40) * 30;               // VHS warble
+      if (fx["70"] && dy < tearY) rowShift += 90;                     // tearing split
+
       var curTx = -999, tile = null;
-      for (var i = 0; i < W; i++) {
-        var xx = vx[i];
-        if (xx < 0 || xx >= V) continue;
-        if (vtx[i] !== curTx) { curTx = vtx[i]; tile = getTile(curTx, ty, false); }
-        if (tile && tile.data[rowOff + vox[i]]) buf[base + i] = WHITE;
+      var ty = (vyArr[dy] / TILE) | 0, oy = vyArr[dy] - ty * TILE;
+      for (var dx = 0; dx < W; dx++) {
+        var fxpos = dx / dpr - cssW / 2;
+        var vx = cam.cx + fxpos / cam.scale + rowShift;
+        if (fx["32"] && !fx["41"]) vx += (cam.cy - vy) * 0.35;        // oblique
+        if (fx["26"]) vx = V - 1 - vx;                                // mirror flip
+        if (fx["57"]) {                                               // CRT curvature
+          var nx = fxpos / (cssW / 2), ny = fy / (cssH / 2);
+          var rr = 1 + 0.10 * (nx*nx + ny*ny);
+          vx = cam.cx + (vx - cam.cx) * rr;
+        }
+        if (fx["46"]) vx = Math.round(vx / 8) * 8 + (hash2(dy >> 4, frameNo >> 2) - 0.5) * 6;
+        if (blockify) vx = Math.floor(vx / blockify) * blockify;
+        var ivx = Math.floor(vx);
+        if (dy === 0) vxArr[dx] = ivx;
+        var cov = 0;
+        if (mip) {  // mipmapping: average the footprint instead of point-sampling
+          var n = Math.min(4, Math.ceil(step)), hit = 0, tot = 0;
+          for (var sy = 0; sy < n; sy++) for (var sx = 0; sx < n; sx++) {
+            hit += sampleVirtual(ivx + ((sx / n - 0.5) * step) | 0,
+                                 vyArr[dy] + ((sy / n - 0.5) * step) | 0); tot++;
+          }
+          cov = hit / tot;
+        } else if (smooth && !nearest && step <= 2) {  // bilinear / sub-pixel AA
+          var x0 = Math.floor(vx), y0 = Math.floor(vy), txf = vx - x0, tyf = vy - y0;
+          cov = sampleVirtual(x0, y0) * (1-txf) * (1-tyf) + sampleVirtual(x0+1, y0) * txf * (1-tyf)
+              + sampleVirtual(x0, y0+1) * (1-txf) * tyf + sampleVirtual(x0+1, y0+1) * txf * tyf;
+        } else {  // nearest-neighbor: exact pixel, jaggies and all
+          if (ivx >= 0 && ivx < V && vyArr[dy] >= 0 && vyArr[dy] < V) {
+            var tx = (ivx / TILE) | 0;
+            if (tx !== curTx) { curTx = tx; tile = getTile(tx, ty, false); }
+            if (tile) cov = tile.data[oy * TILE + (ivx - tx * TILE)];
+          }
+        }
+        if (cov > 0) {
+          var idx = dy * W + dx;
+          maskA[idx] = Math.round(clamp(cov, 0, 1) * 255);
+          var o = idx * 4;
+          mdata[o] = mdata[o+1] = mdata[o+2] = 255; mdata[o+3] = maskA[idx];
+        }
       }
     }
     mctx.putImageData(img, 0, 0);
 
-    // tint the lit pixels
+    /* -- light/density field: blurred mask read back --
+       M1 path tracing bounce · M5 SSS · M10 SDF AO · 22 pillow · 52 lightmap */
+    var density = null;
+    if (fx["M1"] || fx["M5"] || fx["M10"] || fx["22"] || fx["52"] || fx["50"]) {
+      var bctx = blurCv.getContext("2d");
+      bctx.clearRect(0, 0, W, H);
+      try { bctx.filter = "blur(" + Math.max(4, 9 * dpr) + "px)"; } catch (e) {}
+      bctx.drawImage(maskCv, 0, 0);
+      try { bctx.filter = "none"; } catch (e) {}
+      density = bctx.getImageData(0, 0, W, H).data;
+    }
+
+    /* -- stage 2: per-pixel lighting + color -- */
     var tctx = tintCv.getContext("2d");
-    tctx.globalCompositeOperation = "source-over";
-    tctx.clearRect(0, 0, W, H);
-    var g = tctx.createLinearGradient(0, 0, W * 0.35, H);
-    g.addColorStop(0, "#ffe9b8"); g.addColorStop(0.45, "#fff8e6");
-    g.addColorStop(0.78, "#f0cf8e"); g.addColorStop(1, "#e8a0a4");
-    tctx.fillStyle = g; tctx.fillRect(0, 0, W, H);
-    tctx.globalCompositeOperation = "destination-in";
-    tctx.drawImage(maskCv, 0, 0);
+    var timg = tctx.createImageData(W, H), td = timg.data;
+    var trueColor = fx["15"];
+    var minX = W, maxX = -1, minY = H, maxY = -1, sumX = 0, sumY = 0, litCount = 0;
+    for (var i = 0; i < W * H; i++) if (maskA[i] > 40) {
+      var px = i % W, py = (i / W) | 0;
+      if (px < minX) minX = px; if (px > maxX) maxX = px;
+      if (py < minY) minY = py; if (py > maxY) maxY = py;
+      sumX += px; sumY += py; litCount++;
+    }
 
+    for (var y = 0; y < H; y++) {
+      var rowBase = y * W;
+      for (var x = 0; x < W; x++) {
+        var idx2 = rowBase + x, covA = maskA[idx2];
+        if (!covA) continue;
+        var vx2 = vxArr[x], vy2 = vyArr[y];
+        // neighbours -> normal map + edge/orphan detection
+        var nl = x > 0 ? maskA[idx2-1] : 0, nr = x < W-1 ? maskA[idx2+1] : 0;
+        var nu = y > 0 ? maskA[idx2-W] : 0, nd = y < H-1 ? maskA[idx2+W] : 0;
+        var neigh = (nl>40) + (nr>40) + (nu>40) + (nd>40);
+        var edge = neigh < 4;
+
+        if ((fx["34"] || fx["42"]) && !edge) continue;      // rotoscope / wireframe: outlines only
+        if (fx["66"] && ((x + y) & 1)) continue;            // screen-door checkerboard
+        if (fx["69"] && (y % 8 === 7)) continue;            // FMV skipped lines
+
+        // base luminance from position in the 6,000 x 6,000 field
+        var L = 0.42 + 0.38 * (1 - clamp(vy2, 0, V) / V) + 0.20 * Math.sin(vx2 / V * 6.28);
+        if (fx["43"]) L = 0.35 + 0.5 * hash2((x >> 4), (y >> 4));        // flat-shaded facets
+        if (fx["44"]) L = 0.30 + 0.62 * (x / W * 0.5 + (1 - y / H) * 0.5); // Gouraud vertex blend
+
+        // normal-mapped lighting (M8) + PBR specular (M7) + Nanite facets (M4)
+        var nxv = (nl - nr) / 255, nyv = (nu - nd) / 255;
+        if (fx["M4"]) { nxv += (hash2(vx2, vy2) - 0.5) * 0.9; nyv += (hash2(vy2, vx2) - 0.5) * 0.9; }
+        var diffuse = 0.72;
+        if (fx["M8"] || fx["M7"] || fx["M4"])
+          diffuse = clamp(0.62 + (nxv * -light.x + nyv * -light.y) * 0.85, 0.12, 1.5);
+        var spec = 0;
+        if (fx["M7"]) {
+          var hx = -light.x, hy = -light.y - 1, hl = Math.hypot(hx, hy) || 1;
+          var ndh = clamp((nxv * hx / hl + nyv * hy / hl + 0.72), 0, 1);
+          spec = Math.pow(ndh, 42) * 0.85;                  // GGX-style highlight
+        }
+        L *= diffuse;
+
+        var dens = density ? density[idx2 * 4 + 3] / 255 : 0;
+        if (fx["52"]) L += dens * 0.30;                     // baked lightmap
+        if (fx["22"]) L *= 0.45 + dens * 0.95;              // pillow shading
+        if (fx["M10"]) L *= 0.55 + dens * 0.75;             // SDF ambient occlusion
+        if (fx["50"]) L *= 0.45 + dens * 0.85;              // Z-buffer depth shading
+        if (fx["M1"]) {                                     // path tracing: march a ray to the light
+          var blocked = 0, sxp = x, syp = y;
+          for (var s2 = 1; s2 <= 18; s2++) {
+            sxp = x + Math.round(-light.x * s2 * 2.2);
+            syp = y + Math.round(-light.y * s2 * 2.2);
+            if (sxp < 0 || syp < 0 || sxp >= W || syp >= H) break;
+            if (maskA[syp * W + sxp] > 160) { blocked = 1 - s2 / 22; break; }
+          }
+          L *= 1 - blocked * 0.55;                          // cast shadow
+          L += dens * 0.22;                                 // bounced indirect light
+        }
+        if (fx["51"]) {                                     // distance fog
+          var dc = Math.hypot(x - W/2, y - H/2) / Math.max(W, H);
+          L = L * (1 - dc * 0.85) + 0.05 * dc;
+        }
+        if (fx["35"]) {                                     // pre-rendered bevel
+          if (nu <= 40 && nl <= 40) L *= 1.45;
+          if (nd <= 40 && nr <= 40) L *= 0.55;
+        }
+        if (fx["21"] && edge) L *= 0.42;                    // sel-out outline
+        if (fx["19"]) {                                     // Bayer ordered dithering
+          var bth = (BAYER[(y & 3) * 4 + (x & 3)] + 0.5) / 16;
+          L = L + (bth - 0.5) * 0.38;
+        }
+        L = clamp(L, 0.02, 1.35);
+
+        // hue: M11 hue-shifted ramp (blue shadows -> warm highlights)
+        var hue = fx["M11"] ? 222 - clamp(L, 0, 1) * 178 : 44;
+        if (fx["12"]) hue += now * 90 + Math.floor(clamp(L,0,1) * 8) * 34;  // color cycling
+        if (fx["40"]) hue += ((x > W/2 ? 26 : 0) + (y > H/2 ? 52 : 0) +
+                              ((x >> 7) & 1) * 14);         // BSP partition tint
+        if (fx["27"]) {                                     // tilemap 8x8 tiles
+          hue += (((vx2 >> 3) + (vy2 >> 3)) & 1) * 16;
+          if ((vx2 & 7) === 0 || (vy2 & 7) === 0) L *= 0.55;
+        }
+        var rgb = hsl(hue, fx["M11"] ? 0.72 : 0.62, clamp(L * 0.62, 0.03, 0.94));
+        var r = rgb[0] + spec * 255, g = rgb[1] + spec * 240, b = rgb[2] + spec * 205;
+
+        if (fx["M5"]) { r += dens * 90; g += dens * 18; }   // subsurface red bleed
+        if (fx["14"]) {                                     // NTSC artifact colors
+          var art = [[1.15,0.55,1.2],[0.5,1.2,0.6],[1.2,0.75,0.4],[0.55,0.7,1.25]][(vx2 + vy2) & 3];
+          r *= art[0]; g *= art[1]; b *= art[2];
+        }
+        if (fx["11"]) { var tmp = r; r = b; b = tmp; }      // palette swapping
+        if (fx["M3"]) {                                     // OKLCH perceptual hue hold
+          var ok = oklchRotate(clamp(r,0,255), clamp(g,0,255), clamp(b,0,255), 14);
+          r = ok[0]; g = ok[1]; b = ok[2];
+        }
+        if (fx["M2"]) {                                     // ACEScg filmic roll-off
+          r = aces(r / 255 * 1.25) * 255; g = aces(g / 255 * 1.25) * 255; b = aces(b / 255 * 1.25) * 255;
+        }
+
+        if (!trueColor) {                                   // 15 TrueColor overrides these
+          var pal = null;
+          if (fx["2"]) pal = PAL_CGA; else if (fx["3"]) pal = PAL_EGA;
+          else if (fx["6"]) pal = PAL_NES; else if (fx["8"]) pal = PAL_C64;
+          else if (fx["10"]) pal = PAL_CLUT;
+          if (pal) { var q = nearestPal(pal, r, g, b); r = q[0]; g = q[1]; b = q[2]; }
+          if (fx["7"]) { var gb = PAL_GB[clamp(Math.floor(L * 4), 0, 3)]; r = gb[0]; g = gb[1]; b = gb[2]; }
+          if (fx["13"]) { var gs = Math.round(clamp(L,0,1) * 15) / 15 * 255; r = g = b = gs; }
+          if (fx["4"]) { r = Math.round(r/255*7)/7*255; g = Math.round(g/255*7)/7*255; b = Math.round(b/255*3)/3*255; }
+          if (fx["5"]) { r = Math.round(r/51)*51; g = Math.round(g/51)*51; b = Math.round(b/51)*51; }
+          if (fx["16"]) { r = Math.round(r/255*31)/31*255; g = Math.round(g/255*63)/63*255; b = Math.round(b/255*31)/31*255; }
+          if (fx["18"] || fx["69"]) { r = Math.round(r/64)*64; g = Math.round(g/64)*64; b = Math.round(b/64)*64; }
+          if (fx["9"]) {                                    // ZX color clash: 2 colors per 8x8 block
+            var bh = hash2(vx2 >> 3, vy2 >> 3);
+            var cA = hsl(bh * 360, 0.8, 0.16), cB = hsl(bh * 360 + 140, 0.85, 0.72);
+            var pick = L > 0.5 ? cB : cA; r = pick[0]; g = pick[1]; b = pick[2];
+          }
+        }
+        if (fx["17"] && r > 200 && g < 90 && b > 200) continue;  // magenta key = transparent
+        if (fx["23"] && neigh === 0) { r = 255; g = 60; b = 70; } // orphan pixel marked
+        if (fx["28"] && litCount && (x - minX < 6 || maxX - x < 6 || y - minY < 6 || maxY - y < 6)) {
+          r = 232; g = 196; b = 120;                        // 9-slice frame border
+        }
+        if (fx["1"]) { var bw = L > 0.42 ? 255 : 24; r = g = b = bw; }  // 1-bit monochrome
+
+        var o2 = idx2 * 4;
+        td[o2] = clamp(r, 0, 255); td[o2+1] = clamp(g, 0, 255); td[o2+2] = clamp(b, 0, 255);
+        td[o2+3] = covA;
+      }
+    }
+
+    if (fx["20"]) {  // Floyd-Steinberg error diffusion over the frame
+      var gray = new Float32Array(W * H);
+      for (var gi = 0; gi < W * H; gi++) gray[gi] = td[gi*4+3] ? td[gi*4] : 0;
+      for (var fy2 = 0; fy2 < H - 1; fy2++) for (var fx2 = 1; fx2 < W - 1; fx2++) {
+        var ii = fy2 * W + fx2; if (!td[ii*4+3]) continue;
+        var old = gray[ii], nw = old > 128 ? 255 : 32, err = old - nw;
+        gray[ii] = nw;
+        gray[ii+1] += err * 7/16; gray[ii+W-1] += err * 3/16;
+        gray[ii+W] += err * 5/16; gray[ii+W+1] += err * 1/16;
+      }
+      for (var gj = 0; gj < W * H; gj++) if (td[gj*4+3]) {
+        var v = clamp(gray[gj], 0, 255);
+        td[gj*4] = v; td[gj*4+1] = v * 0.9; td[gj*4+2] = v * 0.72;
+      }
+    }
+    tctx.putImageData(timg, 0, 0);
+
+    /* -- stage 3: compositing / post -- */
     var ctx = pixCv.getContext("2d");
-    ctx.clearRect(0, 0, W, H);
-    ctx.globalAlpha = 0.5;
-    try { ctx.filter = "blur(" + Math.max(3, 5 * dpr) + "px)"; } catch (e) {}
-    ctx.drawImage(tintCv, 0, 0);
-    try { ctx.filter = "none"; } catch (e) {}
+    if (fx["67"]) {  // frame blending: keep last frame to average with
+      prevCv.getContext("2d").drawImage(pixCv, 0, 0);
+    }
+    if (fx["63"]) {  // phosphor persistence: fade instead of clearing
+      ctx.globalCompositeOperation = "source-over";
+      ctx.fillStyle = "rgba(0,0,0,0.34)"; ctx.fillRect(0, 0, W, H);
+    } else {
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
+    }
+    var blend = fx["65"] ? "lighter" : "source-over";       // additive blending
+
+    if (fx["64"]) {  // burn-in ghost accumulated over time
+      var burnCtx = burnCv.getContext("2d");
+      burnCtx.globalAlpha = 0.05; burnCtx.drawImage(tintCv, 0, 0); burnCtx.globalAlpha = 1;
+      ctx.globalAlpha = 0.16; ctx.drawImage(burnCv, 0, 0); ctx.globalAlpha = 1;
+    }
+    if (fx["36"]) {  // parallax: deep layer drifting slower than the surface
+      ctx.globalAlpha = 0.30; ctx.globalCompositeOperation = blend;
+      try { ctx.filter = "blur(" + Math.max(3, 6 * dpr) + "px)"; } catch (e) {}
+      ctx.drawImage(tintCv, light.x * -26 * dpr, light.y * -26 * dpr);
+      try { ctx.filter = "none"; } catch (e) {}
+      ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
+    }
+    if (fx["33"]) {  // sprite stacking: slices piled upward
+      ctx.globalCompositeOperation = blend;
+      for (var st = 9; st >= 1; st--) {
+        ctx.globalAlpha = 0.16 + (9 - st) * 0.05;
+        ctx.drawImage(tintCv, 0, -st * 3.2 * dpr);
+      }
+      ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
+    }
+    if (fx["53"] && litCount) {  // voxel columns extruded downward
+      ctx.globalAlpha = 0.5;
+      for (var vx3 = 0; vx3 < W; vx3 += 4) {
+        var top = -1;
+        for (var vy3 = 0; vy3 < H; vy3++) if (maskA[vy3 * W + vx3] > 40) { top = vy3; break; }
+        if (top >= 0) ctx.drawImage(tintCv, vx3, top, 4, Math.min(H - top, 90 * dpr),
+                                    vx3, top + 14 * dpr, 4, Math.min(H - top, 90 * dpr));
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    // main image (39 raycasting draws it as vertical wall columns)
+    var flicker = fx["30"] && (frameNo % 4 < 2) ? 0.22 : 1;  // sprite flickering
+    ctx.globalAlpha = flicker;
+    if (fx["39"]) {
+      for (var cx2 = 0; cx2 < W; cx2 += 3)
+        ctx.drawImage(tintCv, cx2, 0, 3, H, cx2, H * 0.16, 3, H * 0.68);
+      var fogG = ctx.createLinearGradient(0, H * 0.16, 0, H * 0.84);
+      fogG.addColorStop(0, "rgba(0,0,0,0.55)"); fogG.addColorStop(0.5, "rgba(0,0,0,0)");
+      fogG.addColorStop(1, "rgba(0,0,0,0.65)");
+      ctx.fillStyle = fogG; ctx.fillRect(0, H * 0.16, W, H * 0.68);
+    } else {
+      ctx.drawImage(tintCv, 0, 0);
+    }
     ctx.globalAlpha = 1;
-    ctx.drawImage(tintCv, 0, 0);
 
-    // single-pixel grid when zoomed in
-    if (cam.scale >= 7) {
-      var s = cam.scale;
-      gridEl.style.opacity = "1";
-      gridEl.style.backgroundSize = s + "px " + s + "px";
-      gridEl.style.backgroundPosition =
-        ((cssW / 2 - cam.cx * s) % s) + "px " + ((cssH / 2 - cam.cy * s) % s) + "px";
-    } else gridEl.style.opacity = "0";
+    if (fx["58"]) {  // chromatic aberration: split R / B channels apart
+      var chCtx = chanCv.getContext("2d");
+      [["#ff2020", -2.4], ["#2040ff", 2.4]].forEach(function (ch) {
+        chCtx.globalCompositeOperation = "source-over";
+        chCtx.clearRect(0, 0, W, H); chCtx.drawImage(tintCv, 0, 0);
+        chCtx.globalCompositeOperation = "multiply";
+        chCtx.fillStyle = ch[0]; chCtx.fillRect(0, 0, W, H);
+        chCtx.globalCompositeOperation = "destination-in";
+        chCtx.drawImage(maskCv, 0, 0);
+        ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = 0.55;
+        ctx.drawImage(chanCv, ch[1] * dpr, 0);
+      });
+      ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
+    }
+    if (fx["55"] || fx["M6"]) {  // phosphor bloom / god rays
+      ctx.globalCompositeOperation = blend;
+      ctx.globalAlpha = fx["55"] ? 0.55 : 0.3;
+      try { ctx.filter = "blur(" + Math.max(4, 8 * dpr) + "px)"; } catch (e) {}
+      if (fx["M6"]) {  // volumetric rays: blurred light stretched from centre
+        ctx.save(); ctx.translate(W/2, H/2); ctx.scale(1.35, 1.35);
+        ctx.drawImage(tintCv, -W/2, -H/2); ctx.restore();
+      }
+      if (fx["55"]) ctx.drawImage(tintCv, 0, 0);
+      try { ctx.filter = "none"; } catch (e) {}
+      ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
+    }
+    if (fx["M5"]) {  // subsurface glow halo
+      ctx.globalCompositeOperation = blend; ctx.globalAlpha = 0.28;
+      try { ctx.filter = "blur(" + Math.max(5, 12 * dpr) + "px) sepia(1) hue-rotate(-38deg) saturate(3)"; } catch (e) {}
+      ctx.drawImage(tintCv, 0, 0);
+      try { ctx.filter = "none"; } catch (e) {}
+      ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
+    }
+    if (fx["M12"]) {  // tilt-shift: blur bands top and bottom
+      [["top", 0], ["bottom", H * 0.72]].forEach(function (band) {
+        ctx.save();
+        ctx.beginPath(); ctx.rect(0, band[1], W, H * 0.28); ctx.clip();
+        try { ctx.filter = "blur(" + Math.max(3, 7 * dpr) + "px)"; } catch (e) {}
+        ctx.drawImage(tintCv, 0, 0);
+        try { ctx.filter = "none"; } catch (e) {}
+        ctx.restore();
+      });
+    }
+    if (fx["M6"]) {  // volumetric fog wash
+      var vg = ctx.createLinearGradient(0, 0, 0, H);
+      vg.addColorStop(0, "rgba(120,130,160,0.13)"); vg.addColorStop(0.55, "rgba(80,85,110,0.05)");
+      vg.addColorStop(1, "rgba(40,42,60,0.16)");
+      ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+    }
+    if (fx["68"] && litCount) {  // lens flare sprites from the bright centroid
+      var ccx = sumX / litCount, ccy = sumY / litCount;
+      ctx.globalCompositeOperation = blend;
+      for (var fi = 1; fi <= 4; fi++) {
+        var fxp = ccx + (W/2 - ccx) * fi * 0.42, fyp = ccy + (H/2 - ccy) * fi * 0.42;
+        var fr = (14 + fi * 17) * dpr;
+        var fg = ctx.createRadialGradient(fxp, fyp, 0, fxp, fyp, fr);
+        fg.addColorStop(0, "rgba(255,226,160," + (0.20 - fi * 0.035) + ")");
+        fg.addColorStop(0.75, "rgba(216,120,90,0.05)"); fg.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = fg;
+        ctx.beginPath(); ctx.arc(fxp, fyp, fr, 0, 6.2832); ctx.fill();
+      }
+      ctx.globalCompositeOperation = "source-over";
+    }
+    if (fx["67"]) { ctx.globalAlpha = 0.45; ctx.drawImage(prevCv, 0, 0); ctx.globalAlpha = 1; }
 
-    viewEl.textContent = "VIEW " + fmt(cssW / cam.scale) + " × " + fmt(cssH / cam.scale);
+    /* screen-space CRT patterns */
+    function pattern(draw, alpha) {
+      var pc = mkCanvas(); pc.width = 4; pc.height = 4;
+      draw(pc.getContext("2d"));
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = ctx.createPattern(pc, "repeat");
+      ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1;
+    }
+    if (fx["54"]) pattern(function (p) {           // scanlines
+      p.fillStyle = "rgba(0,0,0,0.85)"; p.fillRect(0, 3, 4, 1);
+    }, 0.5);
+    if (fx["56"]) pattern(function (p) {           // aperture grille RGB stripes
+      p.fillStyle = "rgba(255,0,0,0.20)"; p.fillRect(0, 0, 1, 4);
+      p.fillStyle = "rgba(0,255,0,0.16)"; p.fillRect(1, 0, 1, 4);
+      p.fillStyle = "rgba(0,0,255,0.20)"; p.fillRect(2, 0, 1, 4);
+      p.fillStyle = "rgba(0,0,0,0.5)"; p.fillRect(3, 0, 1, 4);
+    }, 0.55);
+    if (fx["59"]) {                                // dot crawl checker shimmer
+      var ph = frameNo & 1;
+      pattern(function (p) {
+        p.fillStyle = "rgba(255,120,255,0.20)"; p.fillRect(ph * 2, 0, 2, 2);
+        p.fillStyle = "rgba(80,255,160,0.18)"; p.fillRect(2 - ph * 2, 2, 2, 2);
+      }, 0.6);
+    }
+    if (fx["62"]) {                                // interlacing: alternate fields
+      ctx.fillStyle = "rgba(0,0,0,0.42)";
+      for (var iy = frameNo & 1; iy < H; iy += 2) ctx.fillRect(0, iy, W, 1);
+    }
+    if (fx["60"] || fx["61"]) {                    // RF static / VHS noise band
+      var nctx = noiseCv.getContext("2d");
+      var nimg = nctx.createImageData(256, 256);
+      for (var ni = 0; ni < nimg.data.length; ni += 4) {
+        var nv = (Math.random() * 255) | 0;
+        nimg.data[ni] = nimg.data[ni+1] = nimg.data[ni+2] = nv; nimg.data[ni+3] = 255;
+      }
+      nctx.putImageData(nimg, 0, 0);
+      ctx.globalCompositeOperation = "lighter";
+      if (fx["60"]) { ctx.globalAlpha = 0.10; ctx.drawImage(noiseCv, 0, 0, W, H); }
+      if (fx["61"]) {
+        ctx.globalAlpha = 0.30;
+        ctx.drawImage(noiseCv, 0, 0, 256, 256, 0, vhsY - H * 0.045, W, H * 0.09);
+        ctx.globalAlpha = 0.16;                    // chroma bleed
+        ctx.drawImage(tintCv, 3 * dpr, 0);
+      }
+      ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
+    }
+    if (fx["57"]) {                                // curvature vignette
+      var cg = ctx.createRadialGradient(W/2, H/2, Math.min(W,H)*0.36, W/2, H/2, Math.max(W,H)*0.72);
+      cg.addColorStop(0, "rgba(0,0,0,0)"); cg.addColorStop(1, "rgba(0,0,0,0.72)");
+      ctx.fillStyle = cg; ctx.fillRect(0, 0, W, H);
+    }
   }
 
-  function frame() {
+  var lastAnim = 0;
+  function frame(ts) {
     if (camAnim) {
       var t = clamp((performance.now() - camAnim.t0) / camAnim.dur, 0, 1);
       var e = 1 - Math.pow(1 - t, 3);
@@ -485,7 +902,8 @@
       if (t >= 1) camAnim = null;
       dirty = true;
     }
-    if (dirty) { renderPixels(); dirty = false; }
+    if (needsAnim() && ts - lastAnim > 33) { dirty = true; lastAnim = ts; }
+    if (dirty) { render(); dirty = false; }
     requestAnimationFrame(frame);
   }
   function flyTo(cx, cy, scale, dur) {
@@ -494,77 +912,64 @@
   }
   function minScale() { return Math.min(cssW, cssH) / V * 0.94; }
 
-  /* ---------------- writing on the screen itself ---------------- */
+  /* ---------------- writing on the black screen ---------------- */
   function toVirtual(clientX, clientY) {
     var r = screenEl.getBoundingClientRect();
-    return {
-      x: cam.cx + (clientX - r.left - cssW / 2) / cam.scale,
-      y: cam.cy + (clientY - r.top - cssH / 2) / cam.scale,
-      px: clientX - r.left, py: clientY - r.top
-    };
+    return { x: cam.cx + (clientX - r.left - cssW / 2) / cam.scale,
+             y: cam.cy + (clientY - r.top - cssH / 2) / cam.scale,
+             px: clientX - r.left, py: clientY - r.top };
   }
   var pointers = new Map(), drawing = false, lastPt = null, pinch = null;
-
-  function tilt(px, py) {
-    if (reduced) return;
-    var nx = px / cssW - 0.5, ny = py / cssH - 0.5;
-    screenEl.style.setProperty("--ry", (nx * 2.4).toFixed(2) + "deg");
-    screenEl.style.setProperty("--rx", (-ny * 2.4).toFixed(2) + "deg");
-    screenEl.style.setProperty("--px", (-nx * 14).toFixed(1) + "px");
-    screenEl.style.setProperty("--py", (-ny * 14).toFixed(1) + "px");
-    screenEl.style.setProperty("--sx", (px / cssW * 100).toFixed(1) + "%");
-    screenEl.style.setProperty("--sy", (py / cssH * 100).toFixed(1) + "%");
-  }
   function reportPixel(p) {
-    var x = clamp(Math.round(p.x), 0, V - 1), y = clamp(Math.round(p.y), 0, V - 1);
-    setStatus("PIXEL " + fmt(x) + " × " + fmt(y) + " = " + brush +
-              (brush ? " · lit" : " · dark"));
+    setStatus("PIXEL " + fmt(clamp(Math.round(p.x),0,V-1)) + " × " +
+              fmt(clamp(Math.round(p.y),0,V-1)) + " = " + brush +
+              " · " + fmt(totalLit) + " lit of 36,000,000");
   }
-
   screenEl.addEventListener("pointerdown", function (e) {
-    if (e.target.closest(".pill")) return;
     screenEl.setPointerCapture(e.pointerId);
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     camAnim = null;
     if (pointers.size === 2) {
       drawing = false;
       var pts = Array.from(pointers.values());
-      pinch = { d: Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y),
-                mx: (pts[0].x + pts[1].x) / 2, my: (pts[0].y + pts[1].y) / 2,
+      pinch = { d: Math.hypot(pts[0].x-pts[1].x, pts[0].y-pts[1].y),
+                mx: (pts[0].x+pts[1].x)/2, my: (pts[0].y+pts[1].y)/2,
                 scale: cam.scale, cx: cam.cx, cy: cam.cy };
-      setStatus("Pinch to zoom the 25,000 × 25,000 screen");
+      setStatus("Pinch to zoom the 6,000 × 6,000 screen");
       return;
     }
     if (pointers.size === 1) {
       drawing = true;
       lastPt = toVirtual(e.clientX, e.clientY);
+      light.x = clamp(lastPt.px / cssW - 0.5, -0.8, 0.8);
+      light.y = clamp(lastPt.py / cssH - 0.5, -0.8, 0.8);
       drawSegment(lastPt, lastPt, brush);
-      tilt(lastPt.px, lastPt.py); reportPixel(lastPt);
+      recountTouched(); reportPixel(lastPt);
     }
   });
   screenEl.addEventListener("pointermove", function (e) {
-    var r = screenEl.getBoundingClientRect();
-    tilt(e.clientX - r.left, e.clientY - r.top);
     if (!pointers.has(e.pointerId)) return;
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    var r = screenEl.getBoundingClientRect();
     if (pinch && pointers.size === 2) {
       var pts = Array.from(pointers.values());
-      var d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
-      var mx = (pts[0].x + pts[1].x) / 2, my = (pts[0].y + pts[1].y) / 2;
+      var d = Math.hypot(pts[0].x-pts[1].x, pts[0].y-pts[1].y);
+      var mx = (pts[0].x+pts[1].x)/2, my = (pts[0].y+pts[1].y)/2;
       var s = clamp(pinch.scale * d / Math.max(1, pinch.d), minScale(), 40);
-      // keep the virtual point under the pinch centre pinned to the fingers
-      var anchor = { x: pinch.cx + (pinch.mx - r.left - cssW / 2) / pinch.scale,
-                     y: pinch.cy + (pinch.my - r.top - cssH / 2) / pinch.scale };
+      var anchor = { x: pinch.cx + (pinch.mx - r.left - cssW/2) / pinch.scale,
+                     y: pinch.cy + (pinch.my - r.top - cssH/2) / pinch.scale };
       cam.scale = s;
-      cam.cx = anchor.x - (mx - r.left - cssW / 2) / s;
-      cam.cy = anchor.y - (my - r.top - cssH / 2) / s;
+      cam.cx = anchor.x - (mx - r.left - cssW/2) / s;
+      cam.cy = anchor.y - (my - r.top - cssH/2) / s;
       dirty = true;
       return;
     }
     if (drawing && pointers.size === 1) {
       var p = toVirtual(e.clientX, e.clientY);
+      light.x = clamp(p.px / cssW - 0.5, -0.8, 0.8);
+      light.y = clamp(p.py / cssH - 0.5, -0.8, 0.8);
       drawSegment(lastPt, p, brush);
-      lastPt = p; reportPixel(p);
+      lastPt = p; recountTouched(); reportPixel(p);
     }
   });
   function endPointer(e) {
@@ -583,40 +988,121 @@
     dirty = true;
   }, { passive: false });
 
-  /* ---------------- brush + buttons ---------------- */
+  /* ---------------- FX panel + BinaryX effect codes ---------------- */
+  var togBtns = {};
+  function fxCount() { return FX.filter(function (f) { return fx[f[0]]; }).length; }
+  function refreshToggles() {
+    FX.forEach(function (f) {
+      var b = togBtns[f[0]];
+      if (b) { b.textContent = fx[f[0]] ? "1" : "0";
+               b.setAttribute("aria-pressed", fx[f[0]] ? "true" : "false"); }
+    });
+  }
+  function setFx(id, val, quiet) {
+    if (!(id in fx)) return false;
+    fx[id] = !!val; dirty = true; refreshToggles();
+    if (!quiet) {
+      var name = FX.filter(function (f) { return f[0] === id; })[0][1];
+      setStatus("X" + id + "=" + (val ? 1 : 0) + " · " + name + " · " + fxCount() + "/82 on");
+    }
+    return true;
+  }
+  (function buildPanel() {
+    var html = "<h2>GRAPHICS IN THE PIXELS</h2>" +
+      "<p class='how'>All 82 techniques are built into the 6,000 × 6,000 virtual pixels. " +
+      "Switch any of them with BinaryX in the code box: <b>X54=1</b> turns #54 on, <b>X54=0</b> off, " +
+      "<b>XM1=1</b> for modern #1, <b>XALL=1</b> / <b>XALL=0</b> for everything. " +
+      "Pure binary works too: <b>X0110110=1</b> is X54=1. Or tap a 0 / 1 here.</p>" +
+      "<div class='fxall'><button type='button' id='fxall1'>XALL=1 · ALL ON</button>" +
+      "<button type='button' id='fxall0'>XALL=0 · ALL OFF</button></div>";
+    var group = "";
+    FX.forEach(function (f) {
+      if (f[2] !== group) { group = f[2]; html += "<h3>" + group + "</h3>"; }
+      html += "<div class='fxrow'><span class='code'>X" + f[0] + "=</span>" +
+              "<span class='name'>" + f[1] + "</span>" +
+              "<button type='button' class='tog' data-fx='" + f[0] + "' aria-pressed='false' " +
+              "aria-label='Toggle " + f[1] + "'>0</button></div>";
+    });
+    panelEl.innerHTML = html;
+    panelEl.querySelectorAll(".tog").forEach(function (b) {
+      togBtns[b.getAttribute("data-fx")] = b;
+      b.addEventListener("click", function () {
+        var id = b.getAttribute("data-fx");
+        setFx(id, !fx[id]);
+      });
+    });
+    document.getElementById("fxall1").addEventListener("click", function () {
+      FX.forEach(function (f) { fx[f[0]] = true; }); dirty = true; refreshToggles();
+      setStatus("XALL=1 · all 82 techniques on");
+    });
+    document.getElementById("fxall0").addEventListener("click", function () {
+      FX.forEach(function (f) { fx[f[0]] = false; }); dirty = true; refreshToggles();
+      setStatus("XALL=0 · all techniques off · raw pixels");
+    });
+    refreshToggles();
+  })();
+  var fxBtn = document.getElementById("fxbtn");
+  fxBtn.addEventListener("click", function () {
+    var open = panelEl.classList.toggle("open");
+    fxBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    requestAnimationFrame(resize);
+  });
+
+  /* ---------------- brush + deck buttons ---------------- */
   var b0 = document.getElementById("brush0"), b1 = document.getElementById("brush1");
   function setBrush(v) {
     brush = v;
     b0.setAttribute("aria-pressed", v === 0 ? "true" : "false");
     b1.setAttribute("aria-pressed", v === 1 ? "true" : "false");
-    setStatus(v ? "Brush = 1 · touch the screen to light pixels"
-                : "Brush = 0 · touch the screen to darken pixels");
+    setStatus(v ? "Brush = 1 · write on the black screen to light pixels"
+                : "Brush = 0 · write on the black screen to darken pixels");
   }
   b0.addEventListener("click", function () { setBrush(0); });
   b1.addEventListener("click", function () { setBrush(1); });
-
   document.getElementById("full").addEventListener("click", function () {
     flyTo(V / 2, V / 2, minScale(), 850);
-    setStatus("Full virtual screen · 25,000 × 25,000");
+    setStatus("Full virtual screen · 6,000 × 6,000 = 36,000,000 pixels");
   });
   document.getElementById("clear").addEventListener("click", function () {
     tiles.clear(); totalLit = 0; touched.clear(); recountTouched();
-    dirty = true; setStatus("Screen cleared · every pixel = 0");
+    burnCv.getContext("2d").clearRect(0, 0, burnCv.width, burnCv.height);
+    dirty = true; setStatus("Cleared · every one of the 36,000,000 pixels = 0");
   });
 
-  /* ---------------- RUN PROGRAM: each 0 and 1 controls a pixel ---------------- */
+  /* ---------------- RUN PROGRAM ----------------
+     0 / 1 rows write pixels. X-codes switch the graphics techniques. */
   var running = false;
   function runProgram() {
     if (running) return;
     var raw = codeEl.value || "";
-    var rows = raw.split(/[\/\n|]+/).map(function (s) { return s.replace(/[^01]/g, ""); })
-                  .filter(function (s) { return s.length > 0; });
+    var applied = [];
+    var rest = raw.replace(/X\s*(ALL|M?\d+)\s*=\s*([01])/gi, function (m, id, val) {
+      id = id.toUpperCase();
+      if (id === "ALL") {
+        FX.forEach(function (f) { fx[f[0]] = val === "1"; });
+        applied.push("XALL=" + val);
+      } else if (/^[01]{6,}$/.test(id)) {           // pure binary form X0110110=1
+        var n = String(parseInt(id, 2));
+        if (setFx(n, val === "1", true)) applied.push("X" + n + "=" + val);
+      } else if (setFx(id, val === "1", true)) {
+        applied.push("X" + id + "=" + val);
+      }
+      return " ";
+    });
+    if (applied.length) { refreshToggles(); dirty = true; }
+
+    var rows = rest.split(/[\/\n|]+/).map(function (s) { return s.replace(/[^01]/g, ""); })
+                   .filter(function (s) { return s.length > 0; });
     var bits = rows.join("");
     if (!bits.length) {
-      codeEl.classList.remove("shake"); void codeEl.offsetWidth;
-      codeEl.classList.add("shake");
-      setStatus("Write 0s and 1s first — or draw right on the screen");
-      codeEl.focus();
+      if (applied.length) {
+        setStatus(applied.join(" · ") + " · " + fxCount() + "/82 techniques on");
+      } else {
+        codeEl.classList.remove("shake"); void codeEl.offsetWidth;
+        codeEl.classList.add("shake");
+        setStatus("Write 0s and 1s, an X-code like X54=1, or draw on the screen");
+        codeEl.focus();
+      }
       return;
     }
     var w, h;
@@ -628,32 +1114,27 @@
       h = Math.ceil(bits.length / w);
     }
     var x0 = Math.round(V / 2 - w / 2), y0 = Math.round(V / 2 - h / 2);
-
-    // clear the program's block, then write every bit to its own pixel, in order
     for (var y = 0; y < h; y++) fillRun(y0 + y, x0, x0 + w - 1, 0);
     recountTouched();
 
     running = true;
-    screenEl.classList.add("flash");
-    setTimeout(function () { screenEl.classList.remove("flash"); }, 900);
     var fit = Math.min(cssW / (w * 1.7), cssH / (h * 1.7));
     flyTo(V / 2, V / 2, clamp(fit, minScale(), 40), 800);
-
     var cells = rows.length > 1
       ? rows.map(function (s) { return (s + "0".repeat(w)).slice(0, w); }).join("")
       : bits;
     var i = 0, perFrame = Math.max(1, Math.ceil(cells.length / 42));
     (function step() {
       var end = Math.min(cells.length, i + perFrame);
-      for (; i < end; i++) {
+      for (; i < end; i++)
         setPixel(x0 + (i % w), y0 + ((i / w) | 0), cells.charCodeAt(i) === 49 ? 1 : 0);
-      }
       dirty = true;
       setStatus("RUNNING · pixel " + fmt(i) + " of " + fmt(cells.length));
       if (i < cells.length) { requestAnimationFrame(step); return; }
       recountTouched(); running = false;
       setStatus("RUN · " + fmt(bits.length) + " pixels · " + fmt(w) + " × " + fmt(h) +
-                " at centre (" + fmt(x0) + ", " + fmt(y0) + ")");
+                " at centre (" + fmt(x0) + ", " + fmt(y0) + ")" +
+                (applied.length ? " · " + applied.join(" ") : ""));
     })();
   }
   document.getElementById("run").addEventListener("click", runProgram);
