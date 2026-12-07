@@ -82,14 +82,36 @@
                0 12px 26px rgba(160,16,0,.45),0 0 30px rgba(255,60,30,.55);
   }
   .run-btn{
-    width:100%;min-height:64px;margin-top:12px;border-radius:15px;border:1px solid #fff3d6;
-    font-size:24px;font-weight:900;letter-spacing:.02em;color:#7d0600;
-    background:linear-gradient(180deg,#ffffff,#ffe9b8 52%,#ffc46b);
-    box-shadow:inset 0 1px 0 #fff,0 0 34px rgba(255,215,120,.85),0 0 70px rgba(255,80,35,.5),0 16px 32px rgba(0,0,0,.5);
+    width:100%;min-height:78px;margin-top:12px;border-radius:15px;border:2px solid #fff3b0;
+    font-size:30px;font-weight:1000;letter-spacing:.04em;color:#3d2400;
+    background:linear-gradient(180deg,#fff8c9,#ffd700 46%,#d99a00 78%,#a86e00);
+    box-shadow:inset 0 2px 0 #fff,inset 0 -10px 18px rgba(120,70,0,.45),
+               0 0 38px rgba(255,215,0,.9),0 0 76px rgba(255,150,30,.55),0 16px 32px rgba(0,0,0,.5);
     transition:transform .07s,filter .12s;
   }
-  .run-btn:hover{filter:brightness(1.06)}
+  .run-btn:hover{filter:brightness(1.07)}
   .run-btn:active{transform:translateY(2px)}
+
+  /* ---------- The two big buttons ---------- */
+  .big-actions{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:0 0 16px}
+  @media(max-width:620px){.big-actions{grid-template-columns:1fr}}
+  .big-btn{min-height:112px;border-radius:20px;padding:16px 20px;text-align:center;
+    transition:transform .07s,filter .12s}
+  .big-btn:hover{filter:brightness(1.08)}
+  .big-btn:active{transform:translateY(3px)}
+  .big-btn .big-title{display:block;font-size:clamp(34px,6.5vw,48px);font-weight:1000;
+    letter-spacing:.03em;line-height:1.05}
+  .big-btn .big-sub{display:block;margin-top:7px;font-size:14.5px;font-weight:800;line-height:1.4}
+  .big-gold{color:#3d2400;border:3px solid #fff3b0;
+    background:linear-gradient(180deg,#fff8c9,#ffd700 44%,#e0a400 76%,#a86e00);
+    box-shadow:inset 0 2px 0 #fff,inset 0 -14px 24px rgba(120,70,0,.5),
+               0 0 44px rgba(255,215,0,.95),0 0 90px rgba(255,150,30,.55),0 20px 40px rgba(0,0,0,.55)}
+  .big-gold .big-title{text-shadow:0 1px 0 #fff8c9,0 3px 10px rgba(120,70,0,.45)}
+  .big-red{color:#fff;border:3px solid #ffb4a6;
+    background:linear-gradient(180deg,#ff8a70,#ff1600 46%,#c40d00 76%,#7d0600);
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.75),inset 0 -14px 24px rgba(90,0,0,.55),
+               0 0 44px rgba(255,36,19,.95),0 0 90px rgba(255,80,30,.5),0 20px 40px rgba(0,0,0,.55)}
+  .big-red .big-title{text-shadow:0 0 10px rgba(255,255,255,.75),0 3px 12px rgba(90,0,0,.7)}
   .presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
   .preset{
     min-height:42px;padding:8px 15px;border-radius:999px;font-family:var(--mono);font-size:14px;font-weight:800;
@@ -266,6 +288,27 @@
   .lib-btn:active{transform:translateY(1px)}
   .lib-btn:disabled{opacity:.55;cursor:default}
   .lib-empty{color:var(--muted);font-size:14px}
+  .library{transition:box-shadow .3s,border-color .3s}
+  .library.storage-flash{border-color:#ffe3bb;
+    box-shadow:inset 0 1px 0 rgba(255,226,180,.6),0 0 70px rgba(255,36,19,.95),0 28px 56px rgba(0,0,0,.55)}
+  .storage-head{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between;
+    margin-top:6px;padding:12px 15px;border-radius:13px;border:1px solid rgba(255,215,0,.55);
+    background:linear-gradient(180deg,rgba(255,215,0,.22),rgba(80,50,0,.4));
+    font-size:17px;font-weight:1000;color:#ffe98a}
+  .storage-head span{font-family:var(--mono);font-size:12.5px;color:#ffe9b8}
+  .folder-head{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;
+    margin-top:14px;padding:15px;border-radius:15px;border:2px solid #ffb4a6;
+    background:linear-gradient(165deg,rgba(255,60,30,.4),rgba(90,8,0,.55) 60%,rgba(40,3,0,.8));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 0 34px rgba(255,60,30,.65),0 16px 32px rgba(0,0,0,.45)}
+  .folder-icon{font-size:44px;line-height:1;filter:drop-shadow(0 0 14px rgba(255,190,80,.9))}
+  .folder-title{font-size:28px;font-weight:1000;line-height:1.05;color:#fff;
+    text-shadow:0 0 10px rgba(255,255,255,.7),0 0 28px rgba(255,120,50,.9)}
+  .folder-sub{margin-top:4px;font-size:13.5px;font-weight:700;line-height:1.5;color:#ffe9d6}
+  .folder-head .lib-count{margin-left:auto}
+  .lib-file-no{display:inline-block;font-family:var(--mono);font-size:12px;font-weight:1000;
+    color:#3d2400;background:linear-gradient(180deg,#fff8c9,#ffd700);border-radius:999px;
+    padding:3px 11px;margin:0 8px 5px 0;box-shadow:0 0 14px rgba(255,215,0,.8);vertical-align:middle}
+  .lib-pair{font-size:16px;font-weight:1000;color:#fff;vertical-align:middle}
 
   .reader{margin-top:14px;border-radius:14px;padding:16px 18px;position:relative;
     border:1px solid #ffe3bb;background:linear-gradient(165deg,#2c0b05,#120201 60%,#1d0502);
@@ -289,7 +332,18 @@
 <body>
 <div class="wrap">
   <h1>Binary Number Rotator</h1>
-  <p class="sub">A <b>calculator</b> now — no counting run, no waiting. Type the digits, press <b>=</b> or <b>Run</b>, and the answer lands <b>instantly</b>: <b>all 1000 digits on screen</b>, the <b>4-step flip</b> done in one shot, every <b>combination counted</b> and every <b>pattern</b> built — with <b>all the files saved instantly</b> into the <b>library</b> below. Then the <b>pair flips start at the beginning</b>: <b>pair 1</b> alone flipping, then <b>pair 1 + pair 2 together</b> flipping, then <b>pairs 1+2+3</b>, <b>keeping moving forward and adding one pair at a time</b> with all their flips, <b>every stage saved</b> as its pair file, all the way up to <b>1000 digits</b>.</p>
+  <p class="sub">Tap the <b>big gold RUN</b> and it saves everything instantly: the <b>huge 1000-digit file</b> first, then the <b>pairs and their flips starting from the beginning</b> — <b>pair 1</b> alone, then <b>pair 1+2</b> together, then <b>pair 1+2+3</b>, moving forward and adding pairs with all their flips, <b>all four flips</b> in every file, all the way up to <b>1000 digits</b>. Every one is saved on this site as its own file in <b>Folder 1</b>: <b>File 1 = pair 1</b>, <b>File 2 = pair 1+2</b>, and so on. Tap the <b>big red FILES &amp; FOLDERS</b> button to go straight to the <b>file and folder storage</b> where they are all held.</p>
+
+  <div class="big-actions">
+    <button class="big-btn big-gold" id="bigRunBtn" type="button">
+      <span class="big-title">▶ RUN</span>
+      <span class="big-sub">Save the huge 1000-digit file + every pair file with all four flips</span>
+    </button>
+    <button class="big-btn big-red" id="bigFilesBtn" type="button">
+      <span class="big-title">📁 FILES &amp; FOLDERS</span>
+      <span class="big-sub">Open the storage — Folder 1: File 1 = pair 1, File 2 = pair 1+2…</span>
+    </button>
+  </div>
 
   <div class="top">
     <section class="card" aria-label="Calculator">
@@ -322,10 +376,10 @@
         <button class="key util" type="button" data-key="1000">1000</button>
         <button class="key util" type="button" data-key="equals">▶</button>
       </div>
-      <button class="run-btn" id="runBtn" type="button">▶ RUN — instant flip + save all files</button>
+      <button class="run-btn" id="runBtn" type="button">▶ RUN</button>
       <div class="presets" id="presets" aria-label="Quick digit counts"></div>
       <p class="error" id="errorMsg" role="alert"></p>
-      <p class="calc-note">Pressing <b>=</b> or <b>Run</b> answers in one instant and <b>saves every file instantly</b> into the <b>library</b> below. Then watch the <b>pair flips start at the beginning</b>: pair 1 alone, then pair 1 + pair 2 together, adding pairs and moving forward with all their flips, every stage saved, up to the last pair.</p>
+      <p class="calc-note">Pressing <b>=</b> or <b>Run</b> answers in one instant and <b>saves every file instantly</b> into the <b>file &amp; folder storage</b> below — <b>Folder 1</b>, File 1 = pair 1, File 2 = pair 1+2, and so on. Then watch the <b>pair flips start at the beginning</b>: pair 1 alone, then pair 1 + pair 2 together, adding pairs and moving forward with all their flips, every stage saved, up to the last pair.</p>
     </section>
 
     <section class="card bulb-card" id="bulbCard" aria-label="Light">
@@ -402,15 +456,15 @@ Each step is its own saved file.</div>
     <p class="note" id="comboNote"></p>
   </section>
 
-  <section class="card library" id="library" aria-label="File library">
+  <section class="card library" id="library" aria-label="File and folder storage">
     <span class="screw tl"></span><span class="screw tr"></span><span class="screw bl"></span><span class="screw br"></span>
     <div class="lib-head">
-      <h2>📚 Library — every saved file</h2>
+      <h2>🗂 File &amp; Folder Storage</h2>
       <span class="lib-count" id="libCount">0 files</span>
     </div>
-    <p class="lib-sub">Every file the calculator saves lands here, all in one place — the main files first, then the <b>pair files in flipping order</b> — pair 1 alone, then pairs 1+2 together, then pairs 1+2+3, moving forward adding pairs all the way to the last pair at 1000 digits, each file with all the flips they had together and the pairs behind it — <b>every pair file on the same four-step flip formula</b>: every 1 becomes 0, every 0 becomes 1, every 1 becomes 1, every 0 becomes 0. Tap <b>View</b> to open and read a file right in the app, or <b>Download</b> to save it to your device. New runs add their files to the top.</p>
+    <p class="lib-sub">Everything the <b>gold RUN</b> saves is held right here on the site: the <b>huge 1000-digit file</b> and the main files first, then <b>📁 Folder 1</b> — <b>File 1 = pair 1</b>, <b>File 2 = pair 1+2</b>, <b>File 3 = pair 1+2+3</b>, and so on, each pair and the pairs after it along with them, starting at the beginning, every file saved separate with <b>all four flips</b> (every 1 becomes 0, every 0 becomes 1, every 1 becomes 1, every 0 becomes 0), all the way up to 1000 digits. Tap <b>View</b> to open and read a file, or <b>Download</b> to save it to your device.</p>
     <input class="lib-filter" id="libFilter" type="text" autocomplete="off" spellcheck="false"
-           placeholder="Find a file — type pair-250, step, patterns…" aria-label="Find a file in the library" />
+           placeholder="Find a file — type File 250, pair-250, step, patterns…" aria-label="Find a file in the storage" />
     <div class="lib-list" id="libList"><p class="lib-empty">No files yet — press Run.</p></div>
     <div class="reader" id="reader" hidden>
       <div class="reader-head">
@@ -526,7 +580,7 @@ Each step is its own saved file.</div>
     }
     var pairTotal = Math.max(1, Math.floor(r.n / 2));
     combined.push("");
-    combined.push("Pair files saved after this one, in order: pair 1 alone with all its flips, then pairs 1-2 together with all their flips, then pairs 1-3, and so on up to pairs 1-" + pairTotal + " — " + pairTotal + " pair files in the library, each one carrying every pair behind it and all their flips.");
+    combined.push("Pair files saved after this one in Folder 1, in order: File 1 = pair 1 alone with all four flips, File 2 = pair 1+2 together with all four flips, File 3 = pair 1+2+3, and so on up to File " + pairTotal + " — " + pairTotal + " files in Folder 1, each one carrying every pair behind it and all their flips.");
     files.push({ name:"binary-" + stamp + "-everything.txt",
                  desc:"The whole answer in one file — start, 4 steps, patterns, combinations",
                  content:combined.join("\n") + "\n" });
@@ -570,8 +624,15 @@ Each step is its own saved file.</div>
       }
       pairLines += line + "\n";
       var upto = Math.min(r.n, k * 2);
+      var pairLabel;
+      if (k === 1) pairLabel = "Pair 1";
+      else if (k <= 6){
+        var chainParts = [];
+        for (var c = 1; c <= k; c++) chainParts.push(c);
+        pairLabel = "Pair " + chainParts.join("+");
+      } else pairLabel = "Pair 1+2+…+" + k;
       var body = [];
-      body.push("Binary Number Rotator — pair file " + k + " of " + pairCount);
+      body.push("Binary Number Rotator — Folder 1, File " + k + " of " + pairCount + " — " + pairLabel);
       body.push(k === 1
         ? "Pair 1 by itself (" + upto + " digits), with all the flips it went through."
         : "Pairs 1 to " + k + " flipping together (" + upto + " digits), with all the flips they went through — every pair behind pair " + k + " is in here too.");
@@ -595,9 +656,10 @@ Each step is its own saved file.</div>
       var num = String(k);
       while (num.length < pad) num = "0" + num;
       files.push({ name:"binary-" + stamp + "-pair-" + num + ".txt",
+                   group:"folder1", fileNo:k, pairLabel:pairLabel,
                    desc:k === 1
-                     ? "Pair 1 alone — all the flips pair 1 went through"
-                     : "Pairs 1–" + k + " flipping together, all their flips, plus each pair by itself",
+                     ? "Folder 1 · File 1 — pair 1 alone, all four flips pair 1 went through"
+                     : "Folder 1 · File " + k + " — " + pairLabel.toLowerCase() + " flipping together, all four flips, plus each pair by itself",
                    content:body.join("\n") + "\n" });
     }
     return files;
@@ -608,6 +670,7 @@ Each step is its own saved file.</div>
     var added = files.map(function(f){
       var blob = new Blob([f.content], { type:"text/plain;charset=utf-8" });
       return { id:++fileSeq, name:f.name, desc:f.desc, content:f.content,
+               group:f.group || "main", fileNo:f.fileNo || null, pairLabel:f.pairLabel || "",
                size:blob.size, url:URL.createObjectURL(blob) };
     });
     library = added.concat(library);
@@ -619,7 +682,8 @@ Each step is its own saved file.</div>
     var list = document.getElementById("libList");
     var q = document.getElementById("libFilter").value.trim().toLowerCase();
     var shown = q ? library.filter(function(f){
-      return (f.name + " " + f.desc).toLowerCase().indexOf(q) !== -1;
+      var extra = f.fileNo ? " folder 1 file " + f.fileNo + " " + f.pairLabel : "";
+      return (f.name + " " + f.desc + extra).toLowerCase().indexOf(q) !== -1;
     }) : library;
     document.getElementById("libCount").textContent = q
       ? shown.length + " of " + library.length + " files"
@@ -632,14 +696,39 @@ Each step is its own saved file.</div>
       list.innerHTML = '<p class="lib-empty">No file matches that — clear the finder to see every file.</p>';
       return;
     }
-    list.innerHTML = shown.map(function(f){
+    function itemHtml(f){
+      var badge = "";
+      if (f.group === "folder1" && f.fileNo){
+        badge = '<div><span class="lib-file-no">File ' + f.fileNo + '</span>' +
+          '<span class="lib-pair">' + esc(f.pairLabel) + '</span></div>';
+      } else if (f.name.indexOf("-everything") !== -1){
+        badge = '<div><span class="lib-file-no">★ Huge file</span>' +
+          '<span class="lib-pair">All the digits + all four flips together</span></div>';
+      }
       return '<div class="lib-item' + (f.id === openFileId ? " open" : "") + '">' +
-        '<div class="lib-meta"><div class="lib-name">' + esc(f.name) + '</div>' +
+        '<div class="lib-meta">' + badge + '<div class="lib-name">' + esc(f.name) + '</div>' +
         '<div class="lib-desc">' + esc(f.desc) + ' · ' + fmtBytes(f.size) + '</div></div>' +
         '<button class="lib-btn" type="button" data-view="' + f.id + '">View</button>' +
         '<button class="lib-btn ghost" type="button" data-download="' + f.id + '">⬇ Download</button>' +
         '</div>';
-    }).join("");
+    }
+    var mainShown = shown.filter(function(f){ return f.group !== "folder1"; });
+    var folderShown = shown.filter(function(f){ return f.group === "folder1"; });
+    var html = "";
+    if (mainShown.length){
+      html += '<div class="storage-head">★ Huge file &amp; main files<span>' +
+        mainShown.length + (mainShown.length === 1 ? " file" : " files") + '</span></div>' +
+        mainShown.map(itemHtml).join("");
+    }
+    if (folderShown.length){
+      html += '<div class="folder-head"><span class="folder-icon" aria-hidden="true">📁</span>' +
+        '<div><div class="folder-title">Folder 1</div>' +
+        '<div class="folder-sub">File 1 = pair 1 · File 2 = pair 1+2 · File 3 = pair 1+2+3 · and so on — ' +
+        'every pair with the pairs after it along with them, starting at the beginning, all four flips in every file.</div></div>' +
+        '<span class="lib-count">' + folderShown.length + (folderShown.length === 1 ? " file" : " files") + '</span></div>' +
+        folderShown.map(itemHtml).join("");
+    }
+    list.innerHTML = html;
   }
   function findFile(id){
     for (var i = 0; i < library.length; i++) if (library[i].id === id) return library[i];
@@ -746,7 +835,7 @@ Each step is its own saved file.</div>
     else if (oddFinal) savedWhat = "every pair flipping together and all their flips";
     else savedWhat = "pairs 1 to " + k + " flipping together and all their flips";
     pairEls.saved.textContent = f
-      ? "✓ Saved: " + f.name + " — " + savedWhat +
+      ? "✓ Saved in Folder 1, File " + k + ": " + f.name + " — " + savedWhat +
         (k >= pairTotal ? " · All pairs done — every stage saved, up to " + r.n + " digits." : "")
       : "";
     updatePairButtons();
@@ -859,8 +948,8 @@ Each step is its own saved file.</div>
       return p.name + ": (" + shown + ")";
     }).join("\n");
     document.getElementById("comboNote").innerHTML = n <= 18
-      ? "All <b>" + r.total.toString() + " combinations</b> are listed in full in the combinations file in the library."
-      : "The exact total above is every combination that exists at <b>" + n + " digits</b>, worked out instantly like a calculator — listing them one by one would take longer than forever and no file could hold them, so the library file carries the total with the first and last combinations. Every pattern and every flip step is saved in full.";
+      ? "All <b>" + r.total.toString() + " combinations</b> are listed in full in the combinations file in the storage."
+      : "The exact total above is every combination that exists at <b>" + n + " digits</b>, worked out instantly like a calculator — listing them one by one would take longer than forever and no file could hold them, so the storage file carries the total with the first and last combinations. Every pattern and every flip step is saved in full.";
 
     markPreset(n);
     if (downloadNow) downloadFile(saved[0]);
@@ -878,6 +967,15 @@ Each step is its own saved file.</div>
     input.value = next.slice(0, 4);
   });
   document.getElementById("runBtn").addEventListener("click", function(){ run(true); });
+  document.getElementById("bigRunBtn").addEventListener("click", function(){ run(true); });
+  document.getElementById("bigFilesBtn").addEventListener("click", function(){
+    document.getElementById("libFilter").value = "";
+    renderLibrary();
+    var storage = document.getElementById("library");
+    storage.scrollIntoView({ behavior:"smooth", block:"start" });
+    storage.classList.add("storage-flash");
+    setTimeout(function(){ storage.classList.remove("storage-flash"); }, 1800);
+  });
   input.addEventListener("keydown", function(e){ if (e.key === "Enter") run(true); });
   input.addEventListener("input", function(){
     input.value = input.value.replace(/[^0-9]/g, "").slice(0, 4);
