@@ -345,12 +345,12 @@
 <body>
 <div class="wrap">
   <h1>Binary Number Rotator</h1>
-  <p class="sub">Tap the <b>big gold RUN</b> and it saves everything instantly: the <b>huge 1000-digit file</b> first, then the <b>pairs and their flips starting from the beginning</b> — <b>pair 1</b> alone, then <b>pair 1+2</b> together, then <b>pair 1+2+3</b>, moving forward and adding pairs with all their flips, <b>all five steps</b> in every file — <b>four flips</b>, then the <b>pair flip last</b>: the <b>first 2 digits with the second 2 digits</b>, making <b>1100 and 0011 at the same time</b>, <b>each flip happening all at the same time</b> — the whole line changes together — all the way up to <b>1000 digits</b>. Every one is saved on this site as its own file in <b>Folder 1</b>: <b>File 1 = pair 1</b>, <b>File 2 = pair 1+2</b>, and so on. Tap the <b>big red FILES &amp; FOLDERS</b> button to go straight to the <b>file and folder storage</b> where they are all held.</p>
+  <p class="sub">Tap the <b>big gold RUN</b> and it saves everything instantly: the <b>huge 1000-digit file</b> first, then the <b>pairs and their flips starting from the beginning</b> — <b>pair 1</b> alone, then <b>pair 1+2</b> together, then <b>pair 1+2+3</b>, moving forward and adding pairs with all their flips, <b>all thirteen steps</b> in every file — <b>four flips</b>, then the <b>pair flip</b>: the <b>first 2 digits with the second 2 digits</b>, making <b>1100 and 0011 at the same time</b>, then <b>turn all the pairs out</b> flipping between <b>1001 → 0110 → 1111 → 0000 → 0110 → 1110 → 1101 → 1010</b> — <b>each one all at the same time, one after another</b>, and <b>each flip saved as its own file in order</b> — the whole line changes together — all the way up to <b>1000 digits</b>. Every one is saved on this site as its own file in <b>Folder 1</b>: <b>File 1 = pair 1</b>, <b>File 2 = pair 1+2</b>, and so on. Tap the <b>big red FILES &amp; FOLDERS</b> button to go straight to the <b>file and folder storage</b> where they are all held.</p>
 
   <div class="big-actions">
     <button class="big-btn big-gold" id="bigRunBtn" type="button">
       <span class="big-title">▶ RUN</span>
-      <span class="big-sub">Save the huge 1000-digit file + every pair file with all five steps</span>
+      <span class="big-sub">Save the huge 1000-digit file + every pair file + each turn-out flip (1001 → 0110 → 1111 → 0000 → 0110 → 1110 → 1101 → 1010) as its own file, in order</span>
     </button>
     <button class="big-btn big-red" id="bigFilesBtn" type="button">
       <span class="big-title">📁 FILES &amp; FOLDERS</span>
@@ -428,7 +428,7 @@
     <span class="screw tl"></span><span class="screw tr"></span><span class="screw bl"></span><span class="screw br"></span>
     <h2 id="resultsTitle">Instant answer — 1000 digits</h2>
     <div class="flip-head">
-      <div class="flip-title">THE PAIR FLIPS — FROM THE BEGINNING, ALL AT THE SAME TIME<span>Pair 1 alone flips first, then pair 1 + pair 2 together, then pairs 1+2+3 — moving forward, adding one pair at a time, every stage saved, up to 1000 digits. In every flip, the whole line changes together in the same instant: flip 1, all 1s become 0s at the same time as all 0s become 1s (0101… → 1010…); then flip 2, all 1s become 0s at the same time as all 0s become 0s; then flip 3, all 0s become 1s, all at the same time (→ 1111…); then flip 4, all 1s become 0s, all at the same time; then flip 5, the last step, the pair flip — the first 2 digits with the second 2 digits, making 1100 and 0011 at the same time. Amber is the pair just added.</span></div>
+      <div class="flip-title">THE PAIR FLIPS — FROM THE BEGINNING, ALL AT THE SAME TIME<span>Pair 1 alone flips first, then pair 1 + pair 2 together, then pairs 1+2+3 — moving forward, adding one pair at a time, every stage saved, up to 1000 digits. In every flip, the whole line changes together in the same instant: flip 1, all 1s become 0s at the same time as all 0s become 1s (0101… → 1010…); then flip 2, all 1s become 0s at the same time as all 0s become 0s; then flip 3, all 0s become 1s, all at the same time (→ 1111…); then flip 4, all 1s become 0s, all at the same time; then flip 5, the pair flip — the first 2 digits with the second 2 digits, making 1100 and 0011 at the same time; then turn all the pairs out, flipping between 1001 → 0110 → 1111 → 0000 → 0110 → 1110 → 1101 → 1010 — each one all at the same time, one after another, each saved as its own file in order. Amber is the pair just added.</span></div>
       <span class="flip-btns">
         <button class="lib-btn" id="replayFlips" type="button">▶ Replay from pair 1</button>
         <button class="lib-btn ghost" id="pauseFlips" type="button">⏸ Pause</button>
@@ -463,8 +463,17 @@ Flip 1: all 1s become 0s at the same time as all 0s become 1s → 1010…
 Then flip 2: all 1s become 0s at the same time as all 0s become 0s → 0000…
 Then flip 3: all 0s become 1s, all at the same time → 1111…
 Then flip 4: all 1s become 0s, all at the same time → 0000…
-Then flip 5, the last step — the pair flip: the first 2 digits with the second 2 digits, making 1100 and 0011 at the same time → 1100… and 0011… together
-The whole line changes together, in the same instant — never one after another. Each flip is its own saved file.</div>
+Then flip 5 — the pair flip: the first 2 digits with the second 2 digits, making 1100 and 0011 at the same time → 1100… and 0011… together
+Then turn all the pairs out, one after another, each all at the same time:
+Turn out 1: 1001 — saved as its own file
+Turn out 2: 0110 — saved as its own file
+Turn out 3: 1111 — saved as its own file
+Turn out 4: 0000 — saved as its own file
+Turn out 5: 0110 — saved as its own file
+Turn out 6: 1110 — saved as its own file
+Turn out 7: 1101 — saved as its own file
+Turn out 8: 1010 — saved as its own file
+In each flip the whole line changes together, in the same instant. The flips run one after another, and each flip is saved as its own file, in order.</div>
       </div>
     </div>
     <p class="note" id="comboNote"></p>
@@ -476,9 +485,9 @@ The whole line changes together, in the same instant — never one after another
       <h2>🗂 File &amp; Folder Storage</h2>
       <span class="lib-count" id="libCount">0 files</span>
     </div>
-    <p class="lib-sub">Everything the <b>gold RUN</b> saves is held right here on the site: the <b>huge 1000-digit file</b> and the main files first, then <b>📁 Folder 1</b> — <b>File 1 = pair 1</b>, <b>File 2 = pair 1+2</b>, <b>File 3 = pair 1+2+3</b>, and so on, each pair and the pairs after it along with them, starting at the beginning, every file saved separate with <b>all the flips, each one all at the same time</b> (five steps: flip 1 all 1s become 0s at the same time as all 0s become 1s, 0101… → 1010…; flip 2 all 1s become 0s at the same time as all 0s become 0s; flip 3 all 0s become 1s, all at the same time, → 1111…; flip 4 all 1s become 0s, all at the same time; flip 5, the last step, the pair flip — the first 2 digits with the second 2 digits, making 1100 and 0011 at the same time), all the way up to 1000 digits. Tap <b>View</b> to open and read a file, or <b>Download</b> to save it to your device.</p>
+    <p class="lib-sub">Everything the <b>gold RUN</b> saves is held right here on the site: the <b>huge 1000-digit file</b> and the main files first, then <b>📁 Folder 1</b> — <b>File 1 = pair 1</b>, <b>File 2 = pair 1+2</b>, <b>File 3 = pair 1+2+3</b>, and so on, each pair and the pairs after it along with them, starting at the beginning, every file saved separate with <b>all the flips, each one all at the same time</b> (thirteen steps: flip 1 all 1s become 0s at the same time as all 0s become 1s, 0101… → 1010…; flip 2 all 1s become 0s at the same time as all 0s become 0s; flip 3 all 0s become 1s, all at the same time, → 1111…; flip 4 all 1s become 0s, all at the same time; flip 5, the pair flip — the first 2 digits with the second 2 digits, making 1100 and 0011 at the same time; then turn all the pairs out 1001 → 0110 → 1111 → 0000 → 0110 → 1110 → 1101 → 1010, each all at the same time, one after another — <b>each flip in that cycle saved as its own file, in order</b>: 1001, then 0110, then 1111, then 0000, then 0110, then 1110, then 1101, then 1010), all the way up to 1000 digits. Tap <b>View</b> to open and read a file, or <b>Download</b> to save it to your device.</p>
     <input class="lib-filter" id="libFilter" type="text" autocomplete="off" spellcheck="false"
-           placeholder="Find a file — type File 250, pair-250, flip, patterns…" aria-label="Find a file in the storage" />
+           placeholder="Find a file — type 1001, 0110, File 250, pair-250, flip…" aria-label="Find a file in the storage" />
     <div class="lib-list" id="libList"><p class="lib-empty">No files yet — press Run.</p></div>
     <div class="reader" id="reader" hidden>
       <div class="reader-head">
@@ -541,16 +550,32 @@ The whole line changes together, in the same instant — never one after another
       }).join("");
       steps.push({ name:rules[i].name, rule:rules[i].rule, digits:cur, prev:prev, flipped:flipped });
     }
-    /* Flip 5, the last step — the pair flip: the first 2 digits with
+    /* Flip 5 — the pair flip: the first 2 digits with
        the second 2 digits, making 1100 and 0011 at the same time.
        Both lines are carried together, in the same instant. */
     var pairMain = repeatTo("1100", n);
     var pairAlso = repeatTo("0011", n);
     steps.push({ name:"Flip 5",
-                 rule:"the pair flip, the last step — the first 2 digits with the second 2 digits, making 1100 and 0011 at the same time",
+                 rule:"the pair flip — the first 2 digits with the second 2 digits, making 1100 and 0011 at the same time",
                  digits:pairMain, alsoDigits:pairAlso, prev:cur,
                  flipped:pairMain.split("").filter(function(ch, idx){ return ch !== cur[idx]; }).length });
     cur = pairMain;
+    /* Turn all the pairs out: flip between 1001, 0110, 1111, 0000,
+       0110, 1110, 1101 and 1010 — each one all at the same time
+       (the whole line becomes that pattern together, in the same
+       instant), one after another, in this exact order. Each flip
+       in the cycle is saved as its own file, in order. */
+    var turnOuts = ["1001", "0110", "1111", "0000", "0110", "1110", "1101", "1010"];
+    for (i = 0; i < turnOuts.length; i++){
+      var pattern = turnOuts[i];
+      var turned = repeatTo(pattern, n);
+      steps.push({ name:"Flip " + (6 + i) + " — turn out " + (i + 1) + " of 8: " + pattern,
+                   rule:"turn all the pairs out " + pattern + " — every pair flips to " + pattern +
+                        " at the same time, one after another in the cycle, saved as its own file in order",
+                   digits:turned, prev:cur, turnOut:pattern, turnOutNo:i + 1,
+                   flipped:turned.split("").filter(function(ch, idx){ return ch !== cur[idx]; }).length });
+      cur = turned;
+    }
     var half = Math.floor(n/2);
     var patterns = [
       { name:"All zeros", digits:repeatTo("0", n) },
@@ -617,9 +642,18 @@ The whole line changes together, in the same instant — never one after another
                  desc:"The whole answer in one file — start, the flips all at the same time, patterns, combinations",
                  content:combined.join("\n") + "\n" });
     for (i = 0; i < r.steps.length; i++){
-      files.push({ name:"binary-" + stamp + "-flip-" + (i+1) + ".txt",
-                   desc:r.steps[i].name + " — " + r.steps[i].rule + ", all " + r.n + " digits",
-                   content:r.steps[i].alsoDigits
+      files.push({ name:r.steps[i].turnOut
+                     ? "binary-" + stamp + "-turn-out-" + r.steps[i].turnOutNo + "-" + r.steps[i].turnOut + ".txt"
+                     : "binary-" + stamp + "-flip-" + (i+1) + ".txt",
+                   desc:r.steps[i].turnOut
+                     ? "Turn out " + r.steps[i].turnOutNo + " of 8 — " + r.steps[i].turnOut +
+                       ": all pairs flip to " + r.steps[i].turnOut + " at the same time, saved as its own file in order (1001, 0110, 1111, 0000, 0110, 1110, 1101, 1010), all " + r.n + " digits"
+                     : r.steps[i].name + " — " + r.steps[i].rule + ", all " + r.n + " digits",
+                   content:r.steps[i].turnOut
+                     ? "Turn out " + r.steps[i].turnOutNo + " of 8 — " + r.steps[i].turnOut + "\n" +
+                       "All pairs flip to " + r.steps[i].turnOut + " at the same time, one after another in the cycle: 1001, 0110, 1111, 0000, 0110, 1110, 1101, 1010. Each flip saved as its own file, in order.\n" +
+                       "(" + r.steps[i].digits + ")\n"
+                     : r.steps[i].alsoDigits
                      ? "(" + r.steps[i].digits + ")\nand at the same time:\n(" + r.steps[i].alsoDigits + ")\n"
                      : "(" + r.steps[i].digits + ")\n" });
     }
@@ -673,7 +707,7 @@ The whole line changes together, in the same instant — never one after another
       body.push(k === 1
         ? "Pair 1 by itself (" + upto + " digits), with all the flips it went through."
         : "Pairs 1 to " + k + " flipping together (" + upto + " digits), with all the flips they went through — every pair behind pair " + k + " is in here too.");
-      body.push("The five steps, the same for every pair file, each one all at the same time — the whole line changes together in the same instant: flip 1 all 1s become 0s at the same time as all 0s become 1s (0101 -> 1010); then flip 2 all 1s become 0s at the same time as all 0s become 0s; then flip 3 all 0s become 1s, all at the same time (-> 1111); then flip 4 all 1s become 0s, all at the same time; then flip 5, the last step, the pair flip — the first 2 digits with the second 2 digits, making 1100 and 0011 at the same time.");
+      body.push("The thirteen steps, the same for every pair file, each one all at the same time — the whole line changes together in the same instant: flip 1 all 1s become 0s at the same time as all 0s become 1s (0101 -> 1010); then flip 2 all 1s become 0s at the same time as all 0s become 0s; then flip 3 all 0s become 1s, all at the same time (-> 1111); then flip 4 all 1s become 0s, all at the same time; then flip 5, the pair flip — the first 2 digits with the second 2 digits, making 1100 and 0011 at the same time; then turn all the pairs out 1001 -> 0110 -> 1111 -> 0000 -> 0110 -> 1110 -> 1101 -> 1010, each all at the same time, one after another, each flip in the cycle saved as its own file in order.");
       body.push("");
       body.push(k === 1 ? "Pair 1 — start and every flip:" : "Pairs 1 to " + k + " flipping together — start and every flip:");
       body.push("Start: (" + r.start.slice(0, upto) + ")");
@@ -817,8 +851,8 @@ The whole line changes together, in the same instant — never one after another
      watch all 0s and 1s change together; later pairs fast-forward,
      but every flip still swaps the whole line in one instant. */
   function flipDelay(k, total){
-    if (total <= 6) return 600;
-    var first = [600, 500, 420, 340, 270, 210, 160, 120, 90, 70];
+    if (total <= 6) return 460;
+    var first = [460, 400, 340, 285, 235, 190, 150, 115, 88, 68];
     if (k <= first.length) return first[k - 1];
     if (k <= 20) return 45;
     if (k <= 40) return 24;
@@ -826,7 +860,7 @@ The whole line changes together, in the same instant — never one after another
     if (k <= 160) return 7;
     return 3;
   }
-  function pairDone(){ return pairK >= pairTotal && pairSub >= (lastResult ? lastResult.steps.length : 5); }
+  function pairDone(){ return pairK >= pairTotal && pairSub >= (lastResult ? lastResult.steps.length : 13); }
   function pairFileFor(k){
     var pairFiles = lastSaved.filter(function(f){ return f.name.indexOf("-pair-") !== -1; });
     if (!pairFiles.length) return null;
@@ -909,7 +943,7 @@ The whole line changes together, in the same instant — never one after another
     if (pairDone()){ pairPlaying = false; updatePairButtons(); return; }
     pairPlaying = true; updatePairButtons();
     pairTimer = setTimeout(function(){
-      if (pairSub < (lastResult ? lastResult.steps.length : 5)) pairSub++;
+      if (pairSub < (lastResult ? lastResult.steps.length : 13)) pairSub++;
       else { pairK++; pairSub = 0; }
       showPairStage(pairK, pairSub);
       schedulePair();
@@ -984,7 +1018,7 @@ The whole line changes together, in the same instant — never one after another
   document.getElementById("finishFlips").addEventListener("click", function(){
     clearPairTimer(); pairPlaying = false;
     pairK = pairTotal;
-    pairSub = lastResult ? lastResult.steps.length : 5;
+    pairSub = lastResult ? lastResult.steps.length : 13;
     showPairStage(pairK, pairSub);
   });
 
