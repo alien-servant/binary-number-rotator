@@ -1,0 +1,36 @@
+name: binaryx-keep-running
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  advance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Advance BinaryX combination
+        run: |
+          python3 - <<'PY'
+          import json, datetime
+          try:
+              st = json.load(open('state.json'))
+              n = int(st.get('bits', '0'*2024), 2)
+              count = int(st.get('count', 0))
+          except Exception:
+              n, count = 0, 0
+          n += 1000
+          count += 1000
+          bits = format(n, '02024b')[-2024:]
+          st = {'bits': bits, 'count': count, 'total': '2^2024', 'updated_utc': datetime.datetime.utcnow().isoformat() + 'Z'}
+          open('state.json', 'w').write(json.dumps(st))
+          print('advanced to count', count)
+          PY
+      - name: Commit state
+        run: |
+          git config user.name "binaryx-bot"
+          git config user.email "binaryx-bot@users.noreply.github.com"
+          git add state.json
+          git commit -m "BinaryX advance: keep combinations running" || echo "nothing to commit"
+          git push
