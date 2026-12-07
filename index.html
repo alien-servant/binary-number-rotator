@@ -202,8 +202,16 @@
   .digits{font-family:var(--mono);font-weight:800;font-size:clamp(12px,1.9vw,16px);line-height:1.75;
     letter-spacing:.14em;word-break:break-all;color:#fff7f2;
     text-shadow:0 0 4px #fff,0 0 11px rgba(255,216,170,.9),0 0 22px rgba(255,96,54,.9),0 0 40px rgba(255,36,19,.85)}
-  .digits .d{display:inline-block;animation:flipin .5s ease both}
-  @keyframes flipin{0%{transform:rotateX(90deg);opacity:.1}100%{transform:rotateX(0);opacity:1}}
+  .digits .d{display:inline-block;animation:flipover .55s ease both;text-shadow:none}
+  .digits .d.changed{color:var(--amber)}
+  @keyframes flipover{0%{transform:rotateX(0);opacity:1}
+                      45%{transform:rotateX(88deg) scale(1.25);opacity:.12}
+                      55%{transform:rotateX(-88deg) scale(1.25);opacity:.12}
+                      100%{transform:rotateX(0);opacity:1}}
+  .flip-head{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;margin-top:14px}
+  .flip-head .flip-title{font-weight:900;font-size:17px;letter-spacing:.02em;
+    text-shadow:0 0 8px rgba(255,255,255,.7),0 0 24px rgba(255,120,50,.85)}
+  .flip-head .flip-title span{display:block;font-weight:700;font-size:13px;color:#ffd9b8;margin-top:2px}
 
   .combo-list{margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
   @media(max-width:720px){.combo-list{grid-template-columns:1fr}}
@@ -335,6 +343,11 @@
   <section class="card results" aria-label="Instant answer">
     <span class="screw tl"></span><span class="screw tr"></span><span class="screw bl"></span><span class="screw br"></span>
     <h2 id="resultsTitle">Instant answer — 1000 digits</h2>
+    <div class="flip-head">
+      <div class="flip-title">THE FLIPS<span>Every digit flips one after another, first to last — amber marks where a digit changed, white flipped and landed the same.</span></div>
+      <button class="lib-btn" id="replayFlips" type="button">▶ Replay the flips</button>
+    </div>
+    <div id="digitBlocks"></div>
     <div class="stats">
       <div class="stat"><div class="k">Digits</div><div class="v" id="statDigits">1000</div></div>
       <div class="stat"><div class="k">Pairs</div><div class="v" id="statPairs">500</div></div>
@@ -342,7 +355,6 @@
       <div class="stat"><div class="k">Answer time</div><div class="v" id="statTime">instant</div></div>
       <div class="stat wide"><div class="k">Every combination that exists — 2<sup id="statPow">1000</sup>, counted instantly</div><div class="v total" id="statTotal">—</div></div>
     </div>
-    <div id="digitBlocks"></div>
     <div class="combo-list">
       <div class="combo-box">
         <h3 id="firstTitle">First combinations</h3>
@@ -427,8 +439,12 @@ Each step is its own saved file.</div>
       { name:"Step 4", rule:"every 0 becomes 0", from:"0", to:"0" }
     ];
     for (i = 0; i < 4; i++){
-      cur = cur.split("").map(function(ch){ return ch === rules[i].from ? rules[i].to : ch; }).join("");
-      steps.push({ name:rules[i].name, rule:rules[i].rule, digits:cur });
+      var prev = cur, flipped = 0;
+      cur = cur.split("").map(function(ch){
+        if (ch === rules[i].from){ if (rules[i].to !== ch) flipped++; return rules[i].to; }
+        return ch;
+      }).join("");
+      steps.push({ name:rules[i].name, rule:rules[i].rule, digits:cur, prev:prev, flipped:flipped });
     }
     var half = Math.floor(n/2);
     var patterns = [
@@ -575,21 +591,50 @@ Each step is its own saved file.</div>
   });
 
   /* ---------- Render the instant answer ---------- */
-  function digitBlock(name, rule, digits, animated){
-    var body;
-    if (animated){
-      body = digits.split("").map(function(ch, i){
-        return '<span class="d" style="animation-delay:' + ((i % 100) * 6) + 'ms">' + ch + '</span>';
-      }).join("");
-    } else {
-      body = esc(digits);
+  var lastResult = null;
+  function digitBlock(name, rule, digits, prev, stepIndex, flipped){
+    /* Every digit flips, one after another from the first to the last,
+       in small chunks so 1000 digits stay fast on a phone. A chunk that
+       contains a changed digit lands amber; chunks that flip and land
+       the same stay white. The wave takes about a second per step. */
+    var chunkSize = 5, chunks = Math.ceil(digits.length / chunkSize);
+    var perChunk = Math.min(60, 900 / Math.max(chunks, 1));
+    var body = "";
+    for (var c = 0; c < chunks; c++){
+      var piece = digits.slice(c * chunkSize, (c + 1) * chunkSize);
+      var changed = false;
+      if (prev){
+        for (var j = 0; j < piece.length; j++){
+          if (prev.charAt(c * chunkSize + j) !== piece.charAt(j)){ changed = true; break; }
+        }
+      }
+      body += '<span class="d' + (changed ? " changed" : "") + '" style="animation-delay:' +
+        Math.round(stepIndex * 500 + c * perChunk) + 'ms">' + piece + '</span>';
     }
+    var count = prev
+      ? flipped + " changed · " + (digits.length - flipped) + " flipped and landed the same · " + digits.length + " digits"
+      : digits.length + " digits on screen";
     return '<div class="digit-block"><div class="digit-head">' +
       '<span class="name">' + esc(name) + '</span>' +
       '<span class="rule">' + esc(rule) + '</span>' +
-      '<span class="count">' + digits.length + ' digits on screen</span></div>' +
+      '<span class="count">' + count + '</span></div>' +
       '<div class="digits">(' + body + ')</div></div>';
   }
+  function renderBlocks(r){
+    var blocks = digitBlock("Start", "alternating 0101… — every digit", r.start, null, 0, 0);
+    r.steps.forEach(function(s, i){
+      blocks += digitBlock(s.name, s.rule, s.digits, s.prev, i + 1, s.flipped);
+    });
+    document.getElementById("digitBlocks").innerHTML = blocks;
+    bulbCard.classList.add("flash");
+    document.querySelectorAll(".digit-block").forEach(function(b, i){
+      setTimeout(function(){ b.classList.add("sweep"); }, i * 110);
+    });
+    setTimeout(function(){ bulbCard.classList.remove("flash"); }, 650);
+  }
+  document.getElementById("replayFlips").addEventListener("click", function(){
+    if (lastResult) renderBlocks(lastResult);
+  });
 
   function run(downloadNow){
     var raw = input.value.replace(/[^0-9]/g, "");
@@ -617,9 +662,8 @@ Each step is its own saved file.</div>
     document.getElementById("statTotal").textContent = r.total.toString();
     bulbStatus.innerHTML = "Done — <b>" + n + " digits</b> flipped, counted, patterned and saved in <b>" + ms + " ms</b>.";
 
-    var blocks = digitBlock("Start", "alternating 0101… — every digit", r.start, true);
-    r.steps.forEach(function(s){ blocks += digitBlock(s.name, s.rule, s.digits, false); });
-    document.getElementById("digitBlocks").innerHTML = blocks;
+    lastResult = r;
+    renderBlocks(r);
 
     document.getElementById("firstTitle").textContent =
       n <= 18 ? "Every combination — first ones" : "First combinations";
@@ -635,14 +679,6 @@ Each step is its own saved file.</div>
     document.getElementById("comboNote").innerHTML = n <= 18
       ? "All <b>" + r.total.toString() + " combinations</b> are listed in full in the combinations file in the library."
       : "The exact total above is every combination that exists at <b>" + n + " digits</b>, worked out instantly like a calculator — listing them one by one would take longer than forever and no file could hold them, so the library file carries the total with the first and last combinations. Every pattern and every flip step is saved in full.";
-
-    /* Animation kept: bulb flash + light sweep, answer already on screen */
-    bulbCard.classList.add("flash");
-    var blocksEls = document.querySelectorAll(".digit-block");
-    blocksEls.forEach(function(b, i){
-      setTimeout(function(){ b.classList.add("sweep"); }, i * 110);
-    });
-    setTimeout(function(){ bulbCard.classList.remove("flash"); }, 650);
 
     markPreset(n);
     if (downloadNow) downloadFile(saved[0]);
