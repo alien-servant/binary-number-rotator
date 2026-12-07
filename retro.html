@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>Retro Binary Terminal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    min-height: 100dvh;
+    background: radial-gradient(120% 90% at 50% 0%, #2a2620 0%, #16130f 55%, #0b0a08 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px 14px calc(18px + env(safe-area-inset-bottom));
+    font-family: "VT323", ui-monospace, "Courier New", monospace;
+  }
+
+  .machine { width: min(720px, 100%); }
+
+  /* ---- chunky beige case ---- */
+  .case {
+    background: linear-gradient(180deg, #e3dac2 0%, #cfc3a4 55%, #b7a982 100%);
+    border-radius: 26px 26px 18px 18px;
+    padding: clamp(14px, 3.5vw, 30px);
+    box-shadow:
+      inset 0 2px 0 rgba(255,255,255,.65),
+      inset 0 -6px 14px rgba(90,75,40,.35),
+      0 24px 50px rgba(0,0,0,.65);
+  }
+
+  /* ---- CRT screen ---- */
+  .screen-bezel {
+    background: #23201b;
+    border-radius: 20px;
+    padding: clamp(10px, 2.5vw, 18px);
+    box-shadow: inset 0 3px 10px rgba(0,0,0,.9), 0 1px 0 rgba(255,255,255,.35);
+  }
+  .screen {
+    position: relative;
+    height: clamp(300px, 52dvh, 460px);
+    border-radius: 14px / 18px;
+    background:
+      radial-gradient(115% 100% at 50% 42%, #0a2e16 0%, #05200e 58%, #021207 100%);
+    overflow: hidden;
+    box-shadow: inset 0 0 60px rgba(0,0,0,.85), inset 0 0 18px rgba(0,0,0,.7);
+  }
+  /* scanlines + glass sheen */
+  .screen::before {
+    content: "";
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(0deg, rgba(0,0,0,.28) 0 2px, transparent 2px 4px);
+    pointer-events: none;
+    z-index: 2;
+  }
+  .screen::after {
+    content: "";
+    position: absolute; inset: 0;
+    background: radial-gradient(90% 60% at 50% 0%, rgba(190,255,205,.10), transparent 60%);
+    pointer-events: none;
+    z-index: 3;
+  }
+  .screen-inner {
+    position: absolute; inset: 0;
+    overflow-y: auto;
+    scrollbar-width: none;
+    padding: clamp(16px, 4vw, 30px);
+    color: #3dff6e;
+    text-shadow: 0 0 6px rgba(61,255,110,.75), 0 0 22px rgba(61,255,110,.35);
+    font-size: clamp(28px, 6.2vw, 40px);
+    line-height: 1.18;
+    letter-spacing: 1px;
+    word-break: break-all;
+    z-index: 1;
+  }
+  .screen-inner::-webkit-scrollbar { display: none; }
+  .line { white-space: pre-wrap; }
+  .line.result { color: #b6ffc6; }
+  .line.dim { opacity: .72; }
+  .cursor {
+    display: inline-block;
+    width: .58em; height: .92em;
+    margin-left: 3px;
+    vertical-align: -0.12em;
+    background: #3dff6e;
+    box-shadow: 0 0 10px rgba(61,255,110,.9);
+    animation: blink 1.06s steps(1) infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .cursor { animation: none; } }
+
+  .power-row {
+    display: flex; align-items: center; gap: 8px;
+    padding: 12px 4px 0;
+    color: #6d6046;
+    font-size: 19px; letter-spacing: 3px;
+  }
+  .led {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: #ff3b30;
+    box-shadow: 0 0 8px rgba(255,59,48,.95), inset 0 -1px 2px rgba(0,0,0,.4);
+  }
+
+  /* ---- the only buttons: 0  1  +  RUN ---- */
+  .keys {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1.5fr;
+    gap: clamp(10px, 2.5vw, 16px);
+    margin-top: clamp(16px, 3.5vw, 24px);
+  }
+  button {
+    font-family: inherit;
+    min-height: 78px;
+    border: 0;
+    border-radius: 12px;
+    font-size: clamp(36px, 8vw, 48px);
+    letter-spacing: 2px;
+    color: #2b2517;
+    background: linear-gradient(180deg, #f4ecd6 0%, #ddd0ac 70%, #c9b98d 100%);
+    box-shadow:
+      inset 0 2px 0 rgba(255,255,255,.8),
+      inset 0 -4px 0 rgba(105,88,48,.45),
+      0 6px 0 #8a7a52,
+      0 10px 16px rgba(0,0,0,.45);
+    cursor: pointer;
+    touch-action: manipulation;
+    user-select: none;
+  }
+  button:active, button.pressed {
+    transform: translateY(5px);
+    box-shadow:
+      inset 0 2px 0 rgba(255,255,255,.7),
+      inset 0 -2px 0 rgba(105,88,48,.45),
+      0 1px 0 #8a7a52,
+      0 4px 8px rgba(0,0,0,.45);
+  }
+  button:focus-visible { outline: 3px solid #3dff6e; outline-offset: 3px; }
+  #run {
+    color: #0a240f;
+    background: linear-gradient(180deg, #7dff9c 0%, #34e05e 70%, #1db544 100%);
+    box-shadow:
+      inset 0 2px 0 rgba(255,255,255,.75),
+      inset 0 -4px 0 rgba(8,80,30,.5),
+      0 6px 0 #0f6e2b,
+      0 10px 18px rgba(0,0,0,.45),
+      0 0 22px rgba(61,255,110,.35);
+  }
+  #run:active, #run.pressed {
+    box-shadow:
+      inset 0 2px 0 rgba(255,255,255,.7),
+      inset 0 -2px 0 rgba(8,80,30,.5),
+      0 1px 0 #0f6e2b,
+      0 4px 8px rgba(0,0,0,.45);
+  }
+</style>
+</head>
+<body>
+  <main class="machine">
+    <div class="case">
+      <div class="screen-bezel">
+        <div class="screen">
+          <div class="screen-inner" id="screen" aria-live="polite" aria-label="Terminal screen"></div>
+        </div>
+      </div>
+      <div class="power-row"><span class="led" aria-hidden="true"></span><span>POWER</span></div>
+
+      <div class="keys">
+        <button type="button" id="k0" aria-label="Zero">0</button>
+        <button type="button" id="k1" aria-label="One">1</button>
+        <button type="button" id="kplus" aria-label="Plus">+</button>
+        <button type="button" id="run">RUN</button>
+      </div>
+    </div>
+  </main>
+
+<script>
+  var screenEl = document.getElementById('screen');
+  var lines = ['READY.'];
+  var expr = '';        // e.g. "101+11"
+  var lastResult = '';  // binary string of last RUN
+  var justRan = false;
+  var MAXLEN = 96;
+
+  var audio = null;
+  function beep(freq, ms) {
+    try {
+      if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
+      if (audio.state === 'suspended') audio.resume();
+      var o = audio.createOscillator(), g = audio.createGain();
+      o.type = 'square'; o.frequency.value = freq;
+      g.gain.setValueAtTime(0.035, audio.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + ms / 1000);
+      o.connect(g); g.connect(audio.destination);
+      o.start(); o.stop(audio.currentTime + ms / 1000);
+    } catch (e) { /* silent */ }
+  }
+
+  function render() {
+    var html = '';
+    for (var i = 0; i < lines.length; i++) {
+      var cls = 'line';
+      if (lines[i].charAt(0) === '=') cls += ' result';
+      else if (lines[i] === 'READY.') cls += ' dim';
+      html += '<div class="' + cls + '">' + lines[i] + '</div>';
+    }
+    html += '<div class="line">&gt; ' + expr.replace(/\+/g, ' + ') +
+            '<span class="cursor" aria-hidden="true"></span></div>';
+    screenEl.innerHTML = html;
+    screenEl.scrollTop = screenEl.scrollHeight;
+  }
+
+  function pressDigit(d) {
+    if (justRan) { expr = ''; justRan = false; }
+    if (expr.replace(/\+/g, '').length >= MAXLEN) return;
+    expr += d;
+    beep(d === '1' ? 880 : 660, 45);
+    render();
+  }
+
+  function pressPlus() {
+    if (justRan && lastResult) { expr = lastResult + '+'; justRan = false; }
+    else if (expr && expr.charAt(expr.length - 1) !== '+') { expr += '+'; }
+    else return;
+    beep(740, 45);
+    render();
+  }
+
+  function pressRun() {
+    if (!expr || expr.charAt(expr.length - 1) === '+') { beep(220, 90); return; }
+    var parts = expr.split('+');
+    var sum = 0n;
+    for (var i = 0; i < parts.length; i++) sum += BigInt('0b' + parts[i]);
+    lastResult = sum.toString(2);
+    lines.push('> ' + expr.replace(/\+/g, ' + '));
+    lines.push('= ' + lastResult + '  (' + sum.toString(10) + ')');
+    if (lines.length > 40) lines = lines.slice(lines.length - 40);
+    expr = '';
+    justRan = true;
+    beep(1180, 110);
+    render();
+  }
+
+  function bind(id, fn) {
+    document.getElementById(id).addEventListener('click', fn);
+  }
+  bind('k0', function () { pressDigit('0'); });
+  bind('k1', function () { pressDigit('1'); });
+  bind('kplus', pressPlus);
+  bind('run', pressRun);
+
+  document.addEventListener('keydown', function (e) {
+    var map = { '0': 'k0', '1': 'k1', '+': 'kplus', 'Enter': 'run', '=': 'run' };
+    var id = map[e.key];
+    if (!id) return;
+    e.preventDefault();
+    var btn = document.getElementById(id);
+    btn.classList.add('pressed');
+    setTimeout(function () { btn.classList.remove('pressed'); }, 120);
+    btn.click();
+  });
+
+  render();
+</script>
+</body>
+</html>
