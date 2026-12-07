@@ -3,120 +3,203 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="color-scheme" content="light dark" />
+<meta name="color-scheme" content="dark" />
 <link rel="icon" href="data:," />
 <title>BinaryX Courage Computer</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#d8c9a8;
-    --wall:#c9b18c; --wall2:#b89a6e; --desk:#7a5230; --desk2:#5d3d22;
-    --beige:#e6dcc3; --beige2:#cfc09c; --beige3:#a8946f;
-    --ink:#241a10; --muted:#5c4a33; --panel:#f3ead2; --line:#b3a078;
-    --red:#b3261e; --red2:#7d140f; --gold:#e8a812; --gold2:#b97e06;
-    --green:#1d7a35; --screen:#ffffff;
-  }
-  @media (prefers-color-scheme: dark){
-    :root{
-      --bg:#211812; --wall:#33241a; --wall2:#241812; --desk:#4a3018; --desk2:#33200f;
-      --beige:#d9cba6; --beige2:#bfae85; --beige3:#8f7d58;
-      --ink:#f0e4c8; --muted:#c9b48d; --panel:#2c2015; --line:#5c4a33;
-    }
+    --bg:#060a08; --wall:#12211a; --wall2:#08120d; --desk:#2a1a0e; --desk2:#170d05;
+    --case:#8f8a72; --case2:#5d5942; --case3:#37341f;
+    --ink:#e9f2df; --muted:#a9bfa0; --panel:#0e1a13; --line:#2c4634;
+    --red:#e03428; --red2:#7d140f; --gold:#e8a812; --gold2:#8a5f04;
+    --green:#2eff7a; --green2:#0d7a38; --screen:#ffffff;
   }
   *{box-sizing:border-box}
   html,body{margin:0;padding:0}
   body{
-    background:var(--bg); color:var(--ink);
+    background:radial-gradient(120% 70% at 50% 0%,#16281d 0%,var(--bg) 62%);
+    color:var(--ink);
     font-family:ui-rounded,system-ui,-apple-system,"Segoe UI",sans-serif;
     -webkit-text-size-adjust:100%;
   }
   button,input,select,textarea{font:inherit}
   button{min-height:48px;cursor:pointer}
-  .wrap{max-width:880px;margin:0 auto;padding:0 12px 40px}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 10px 44px}
 
-  /* ---------- the room + computer ---------- */
+  /* ---------- dark spooky room, close up ---------- */
   .room{
-    margin:0 -12px;padding:22px 14px 0;
+    position:relative;margin:0 -10px;padding:58px 10px 0;overflow:hidden;
     background:
-      repeating-linear-gradient(90deg, rgba(0,0,0,.05) 0 2px, transparent 2px 64px),
+      radial-gradient(90% 60% at 50% 38%, rgba(46,255,122,.13), transparent 62%),
+      repeating-linear-gradient(90deg, rgba(0,0,0,.34) 0 3px, transparent 3px 58px),
+      repeating-linear-gradient(0deg, rgba(255,255,255,.025) 0 2px, transparent 2px 46px),
       linear-gradient(var(--wall),var(--wall2));
-    border-bottom:6px solid var(--desk2);
+    border-bottom:8px solid var(--desk2);
+  }
+  .room::before{ /* slime drips along the top of the wall */
+    content:"";position:absolute;top:0;left:0;right:0;height:26px;pointer-events:none;
+    background:
+      radial-gradient(14px 26px at 6% 0, rgba(46,255,122,.5) 60%, transparent 61%),
+      radial-gradient(10px 19px at 23% 0, rgba(46,255,122,.4) 60%, transparent 61%),
+      radial-gradient(16px 30px at 57% 0, rgba(46,255,122,.45) 60%, transparent 61%),
+      radial-gradient(10px 18px at 82% 0, rgba(46,255,122,.4) 60%, transparent 61%),
+      radial-gradient(13px 24px at 96% 0, rgba(46,255,122,.5) 60%, transparent 61%);
+  }
+  .room::after{ /* vignette so the corners fall into darkness */
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(115% 90% at 50% 42%, transparent 55%, rgba(0,0,0,.72) 100%);
+  }
+  .window{
+    position:absolute;top:14px;left:16px;width:96px;height:118px;z-index:0;
+    transform:rotate(-3deg);border:7px solid #241708;border-radius:44px 44px 4px 4px;
+    background:radial-gradient(26px 26px at 68% 30%, #f4f7d8 58%, rgba(244,247,216,.25) 62%, transparent 72%),
+               linear-gradient(#0a1a2e,#123048);
+    box-shadow:0 0 34px rgba(150,200,255,.28), inset 0 0 0 3px rgba(0,0,0,.55);
+  }
+  .window::before,.window::after{content:"";position:absolute;background:#241708}
+  .window::before{left:50%;top:0;bottom:0;width:6px;margin-left:-3px}
+  .window::after{top:52%;left:0;right:0;height:6px}
+  .bulb{position:absolute;top:0;left:50%;z-index:1;width:2px;height:34px;background:#000}
+  .bulb i{
+    position:absolute;top:32px;left:50%;width:22px;height:22px;margin-left:-11px;border-radius:50%;
+    background:radial-gradient(circle at 40% 38%,#fffbe0,#ffd75e 55%,#b97e06);
+    box-shadow:0 0 42px 16px rgba(255,205,80,.4);
+    animation:flicker 7s linear infinite;
+  }
+  @keyframes flicker{0%,100%{opacity:1}88%{opacity:1}89%{opacity:.35}90%{opacity:1}93%{opacity:.55}94%{opacity:1}}
+  .eyes{position:absolute;z-index:0;display:flex;gap:9px;animation:blink 6s linear infinite}
+  .eyes i{width:7px;height:7px;border-radius:50%;background:#ffe98a;box-shadow:0 0 10px #ffe98a}
+  .eyes.a{top:36px;right:34px}
+  .eyes.b{top:120px;right:14px;animation-delay:2.6s;opacity:.75}
+  @keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
+  @media (prefers-reduced-motion: reduce){.bulb i,.eyes{animation:none}}
+
+  .stage{
+    position:relative;z-index:2;display:grid;grid-template-columns:1.52fr 1fr;
+    gap:14px;align-items:start;max-width:1080px;margin:0 auto;
   }
   .monitor{
-    max-width:640px;margin:0 auto;background:linear-gradient(160deg,var(--beige),var(--beige2));
-    border:3px solid var(--beige3);border-radius:26px 26px 18px 18px;
-    padding:18px 18px 12px;box-shadow:0 18px 34px rgba(0,0,0,.35), inset 0 2px 0 rgba(255,255,255,.6);
+    background:linear-gradient(160deg,var(--case),var(--case2));
+    border:3px solid var(--case3);border-radius:24px 24px 16px 16px;
+    padding:12px 12px 8px;color:#1d1a0e;
+    box-shadow:0 22px 44px rgba(0,0,0,.75), 0 0 54px rgba(46,255,122,.16), inset 0 2px 0 rgba(255,255,255,.35);
   }
-  .screen-bezel{background:#3a332a;border-radius:16px;padding:12px;box-shadow:inset 0 0 0 2px #241f18}
+  .screen-bezel{background:#101410;border-radius:14px;padding:9px;box-shadow:inset 0 0 0 2px #000}
   .screen{
-    position:relative;background:var(--screen);border-radius:8px;overflow:hidden;
-    box-shadow:inset 0 0 34px rgba(0,0,0,.28);
+    position:relative;background:var(--screen);border-radius:7px;overflow:hidden;
+    box-shadow:inset 0 0 34px rgba(0,0,0,.3), 0 0 26px rgba(255,255,255,.22);
   }
   .screen canvas{display:block;width:100%;height:auto;image-rendering:pixelated;touch-action:none;cursor:crosshair}
   .scanlines{position:absolute;inset:0;pointer-events:none;
     background:repeating-linear-gradient(0deg, rgba(0,0,0,.07) 0 1px, transparent 1px 4px);}
   .glare{position:absolute;inset:0;pointer-events:none;
-    background:linear-gradient(115deg, rgba(255,255,255,.20) 0%, rgba(255,255,255,0) 38%);}
+    background:linear-gradient(115deg, rgba(255,255,255,.16) 0%, rgba(255,255,255,0) 38%);}
   .termline{
-    font-family:"VT323",ui-monospace,monospace;font-size:21px;line-height:1.15;
-    background:#111;color:#57ff7a;padding:7px 10px;word-break:break-all;
+    font-family:"VT323",ui-monospace,monospace;font-size:20px;line-height:1.15;
+    background:#04120a;color:var(--green);padding:6px 9px;word-break:break-all;
+    text-shadow:0 0 7px rgba(46,255,122,.65);
   }
   .termline b{color:#fff;font-weight:400}
-  .chin{display:flex;align-items:center;gap:12px;padding:12px 4px 2px;color:#4a3d28}
-  .brand{font-family:"VT323",ui-monospace,monospace;font-size:26px;letter-spacing:2px}
-  .brand small{display:block;font-size:15px;letter-spacing:1px;color:#6d5b3c}
-  .power{margin-left:auto;display:flex;align-items:center;gap:8px;font-family:"VT323",monospace;font-size:17px}
-  .led{width:14px;height:14px;border-radius:50%;background:#37d95a;box-shadow:0 0 10px #37d95a;border:2px solid #2c6e3a}
-  .led.off{background:#7a7264;box-shadow:none}
-  .vents{display:flex;gap:5px;margin-left:6px}
-  .vents i{width:5px;height:22px;background:rgba(0,0,0,.18);border-radius:3px}
-  .neck{width:150px;height:26px;margin:0 auto;background:linear-gradient(var(--beige2),var(--beige3));
-    clip-path:polygon(12% 0,88% 0,100% 100%,0 100%)}
-  .foot{width:min(420px,80%);height:16px;margin:0 auto;background:var(--beige2);
-    border:2px solid var(--beige3);border-radius:8px}
-  .desk{height:34px;margin:14px -14px 0;background:linear-gradient(var(--desk),var(--desk2));
-    box-shadow:inset 0 3px 0 rgba(255,255,255,.18)}
 
-  /* ---------- readouts ---------- */
+  /* mini chart, top right corner of the main screen */
+  .minichart{
+    position:absolute;top:8px;right:8px;width:138px;z-index:3;pointer-events:none;
+    background:rgba(3,14,8,.9);border:2px solid var(--green2);border-radius:9px;
+    padding:6px 8px 5px;color:var(--green);
+    font-family:"VT323",ui-monospace,monospace;line-height:1.1;
+    box-shadow:0 0 16px rgba(46,255,122,.35);
+  }
+  .minichart .t{font-size:14px;letter-spacing:1px;color:#fff;display:flex;justify-content:space-between;gap:6px}
+  .minichart .t .dot{color:var(--red);text-shadow:0 0 8px var(--red)}
+  .minichart canvas{display:block;width:100%;height:34px;margin:3px 0 2px}
+  .minichart .v{font-size:15px;word-break:break-all}
+  .minichart .counts{white-space:nowrap;font-size:14px}
+  .minichart .v b{color:#fff;font-weight:400}
+
+  .chin{display:flex;align-items:center;gap:10px;padding:9px 3px 2px}
+  .brand{font-family:"VT323",ui-monospace,monospace;font-size:24px;letter-spacing:2px;line-height:1}
+  .brand small{display:block;font-size:14px;letter-spacing:1px;color:#3d3823;margin-top:2px}
+  .hazard{flex:1;height:12px;border-radius:3px;opacity:.85;
+    background:repeating-linear-gradient(45deg,#e8a812 0 12px,#141410 12px 24px)}
+  .power{display:flex;align-items:center;gap:7px;font-family:"VT323",monospace;font-size:16px}
+  .led{width:13px;height:13px;border-radius:50%;background:#ff4438;box-shadow:0 0 11px #ff4438;border:2px solid #6e130d}
+  .neck{width:140px;height:22px;margin:0 auto;background:linear-gradient(var(--case2),var(--case3));
+    clip-path:polygon(12% 0,88% 0,100% 100%,0 100%)}
+  .foot{width:min(380px,78%);height:14px;margin:0 auto;background:var(--case2);
+    border:2px solid var(--case3);border-radius:8px}
+  .desk{position:relative;z-index:2;height:30px;margin:12px -10px 0;
+    background:repeating-linear-gradient(90deg, rgba(0,0,0,.35) 0 3px, transparent 3px 92px),
+               linear-gradient(var(--desk),var(--desk2));
+    box-shadow:inset 0 3px 0 rgba(255,255,255,.1)}
+
+  /* second screen: the 0s and 1s running live */
+  .bits-screen{background:#031007;border-radius:7px;padding:8px 6px;overflow:hidden;
+    box-shadow:inset 0 0 30px rgba(0,0,0,.85), 0 0 22px rgba(46,255,122,.18)}
+  .bitsprint{
+    font-family:ui-monospace,Menlo,monospace;white-space:pre;overflow:hidden;text-align:center;
+    font-size:min(2.35vw,10.5px);line-height:1.32;letter-spacing:0;margin:0;
+    color:var(--green);text-shadow:0 0 6px rgba(46,255,122,.55);
+  }
+  .bits-foot{display:flex;justify-content:space-between;gap:8px;padding:7px 4px 1px;
+    font-family:"VT323",monospace;font-size:17px;color:var(--green)}
+  .bits-foot b{color:#fff;font-weight:400}
+
+  /* big up / down finger keys */
+  .fingerkeys{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+  .finger{
+    border:3px solid var(--case3);border-radius:16px;color:#fff8e6;
+    font-family:"VT323",ui-monospace,monospace;font-size:30px;letter-spacing:1px;
+    min-height:92px;padding:12px 8px;line-height:1.05;touch-action:none;user-select:none;-webkit-user-select:none;
+    background:linear-gradient(180deg,#4a4630,#2c2917);
+    box-shadow:0 7px 0 #14120a, 0 0 22px rgba(46,255,122,.14);
+  }
+  .finger small{display:block;font-size:17px;color:#cfd8a8;letter-spacing:1px;margin-top:3px}
+  .finger .arr{font-size:38px;line-height:.9}
+  .finger.down{background:linear-gradient(180deg,#d93a30,var(--red));border-color:var(--red2);
+    box-shadow:0 7px 0 var(--red2), 0 0 26px rgba(224,52,40,.4)}
+  .finger.down small{color:#ffd9d4}
+  .finger:active{transform:translateY(5px);box-shadow:0 2px 0 #14120a}
+  .finger.down:active{box-shadow:0 2px 0 var(--red2)}
+
+  /* ---------- readouts + controls ---------- */
   .readouts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0 0}
   .ro{background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:9px 10px;text-align:center}
-  .ro .n{font-family:"VT323",ui-monospace,monospace;font-size:30px;line-height:1}
+  .ro .n{font-family:"VT323",ui-monospace,monospace;font-size:30px;line-height:1;color:var(--green)}
   .ro .l{font-size:12px;font-weight:700;letter-spacing:.4px;color:var(--muted);text-transform:uppercase;margin-top:3px}
-  .combo{margin-top:8px;background:#111;color:#57ff7a;border-radius:12px;padding:10px 12px;
+  .combo{margin-top:8px;background:#04120a;border:2px solid var(--line);color:var(--green);border-radius:12px;padding:10px 12px;
     font-family:ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;word-break:break-all}
   .combo .lab{color:#fff;font-family:"VT323",monospace;font-size:19px;letter-spacing:1px}
 
-  /* ---------- controls ---------- */
-  .deck{margin-top:14px;background:linear-gradient(180deg,var(--beige),var(--beige2));
-    border:3px solid var(--beige3);border-radius:16px;padding:14px;color:#332818;
-    box-shadow:0 10px 22px rgba(0,0,0,.25)}
-  .bigrow{display:grid;grid-template-columns:1fr;gap:10px}
+  .deck{margin-top:14px;background:linear-gradient(180deg,#1a2b1f,#0e1a13);
+    border:3px solid var(--line);border-radius:16px;padding:14px;
+    box-shadow:0 12px 26px rgba(0,0,0,.55)}
   .runall{
-    border:3px solid var(--red2);border-radius:14px;color:#fff;font-weight:900;
+    width:100%;border:3px solid var(--red2);border-radius:14px;color:#fff;font-weight:900;
     font-size:21px;letter-spacing:.5px;padding:16px 12px;min-height:64px;
     background:linear-gradient(180deg,#d93a30,var(--red));
     box-shadow:0 6px 0 var(--red2);
   }
   .runall:active{transform:translateY(4px);box-shadow:0 2px 0 var(--red2)}
-  .runall.playing{background:linear-gradient(180deg,#2e9e4a,var(--green));border-color:#14532a;box-shadow:0 6px 0 #14532a}
+  .runall.playing{background:linear-gradient(180deg,#1fa34a,var(--green2));border-color:#063d1b;box-shadow:0 6px 0 #063d1b}
   .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
   .key{
-    flex:1 1 auto;min-width:76px;border:2px solid var(--beige3);border-radius:10px;
-    background:linear-gradient(180deg,#fff8e6,var(--beige));color:#332818;
-    font-weight:800;font-size:16px;padding:11px 10px;box-shadow:0 4px 0 var(--beige3);
+    flex:1 1 auto;min-width:76px;border:2px solid var(--line);border-radius:10px;
+    background:linear-gradient(180deg,#22382a,#14241a);color:var(--ink);
+    font-weight:800;font-size:16px;padding:11px 10px;box-shadow:0 4px 0 #060d09;
   }
-  .key:active{transform:translateY(3px);box-shadow:0 1px 0 var(--beige3)}
-  .key.gold{background:linear-gradient(180deg,#ffc93c,var(--gold));border-color:var(--gold2);box-shadow:0 4px 0 var(--gold2)}
-  .key[aria-pressed="true"]{background:#332818;color:#ffe9a8}
-  .speedlab{align-self:center;font-weight:800;font-size:14px;color:#5c4a33}
+  .key:active{transform:translateY(3px);box-shadow:0 1px 0 #060d09}
+  .key.gold{background:linear-gradient(180deg,#ffc93c,var(--gold));border-color:var(--gold2);color:#2c1e02;box-shadow:0 4px 0 var(--gold2)}
+  .key[aria-pressed="true"]{background:var(--green);color:#031007}
+  .speedlab{align-self:center;font-weight:800;font-size:14px;color:var(--muted)}
 
   section{margin-top:22px}
-  h2{font-family:"VT323",ui-monospace,monospace;font-size:30px;letter-spacing:1px;margin:0 0 8px;font-weight:400}
+  h2{font-family:"VT323",ui-monospace,monospace;font-size:30px;letter-spacing:1px;margin:0 0 8px;font-weight:400;color:var(--green)}
   p{line-height:1.55;margin:0 0 10px}
   .panel{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:14px}
   textarea,input[type="text"]{
-    width:100%;border:2px solid var(--line);border-radius:10px;background:var(--screen);color:#111;
+    width:100%;border:2px solid var(--line);border-radius:10px;background:#04120a;color:var(--green);
     font-family:ui-monospace,Menlo,monospace;font-size:15px;padding:11px;min-height:48px;
   }
   textarea{min-height:92px;resize:vertical;word-break:break-all}
@@ -125,21 +208,20 @@
   .keys0 .key{font-family:"VT323",monospace;font-size:30px;min-height:62px}
   label.filebtn{
     display:flex;align-items:center;justify-content:center;text-align:center;min-height:56px;
-    border:3px dashed var(--gold2);border-radius:12px;background:rgba(232,168,18,.14);
+    border:3px dashed var(--gold2);border-radius:12px;background:rgba(232,168,18,.12);
     font-weight:900;font-size:17px;padding:12px;cursor:pointer;
   }
   input[type="file"]{display:block;width:100%;min-height:56px;margin-top:8px;padding:12px;
-    border:2px solid var(--line);border-radius:10px;background:var(--screen);color:#111;font-size:15px}
+    border:2px solid var(--line);border-radius:10px;background:#04120a;color:var(--ink);font-size:15px}
 
   .math{font-family:ui-monospace,Menlo,monospace;font-size:13.5px;line-height:1.65;word-break:break-all}
-  .math .big{font-family:"VT323",monospace;font-size:30px}
+  .math .big{font-family:"VT323",monospace;font-size:30px;color:var(--green)}
   .specs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
   .spec{border:2px solid var(--line);border-radius:10px;padding:9px 11px;font-size:14.5px;line-height:1.45}
-  .spec b{display:block;font-family:"VT323",monospace;font-size:23px;font-weight:400}
+  .spec b{display:block;font-family:"VT323",monospace;font-size:23px;font-weight:400;color:var(--green)}
 
-  /* packet bus */
   .bus{display:flex;align-items:center;gap:8px;font-family:"VT323",monospace;font-size:19px;text-align:center}
-  .bus .node{flex:0 0 auto;border:2px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--screen);color:#111}
+  .bus .node{flex:0 0 auto;border:2px solid var(--line);border-radius:10px;padding:8px 10px;background:#04120a;color:var(--green)}
   .bus .wire{flex:1;height:8px;border-radius:4px;position:relative;overflow:hidden;
     background:repeating-linear-gradient(90deg,var(--line) 0 10px,transparent 10px 18px)}
   .bus .wire i{position:absolute;top:1px;left:-14px;width:12px;height:6px;border-radius:3px;background:var(--gold)}
@@ -148,24 +230,27 @@
   .bus.live .wire i:nth-child(3){animation-delay:.36s}
   @keyframes packet{to{left:100%}}
   @media (prefers-reduced-motion: reduce){.bus.live .wire i{animation:none;left:45%}}
-  .packets{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;line-height:1.6;word-break:break-all;margin-top:10px}
+  .packets{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;line-height:1.6;word-break:break-all;margin-top:10px;color:var(--muted)}
 
-  .bitsprint{
-    font-family:ui-monospace,Menlo,monospace;white-space:pre;overflow:hidden;text-align:center;
-    font-size:min(2.55vw,13px);line-height:1.35;letter-spacing:.5px;
-    background:var(--screen);color:#111;border:2px solid var(--line);border-radius:12px;padding:12px 4px;
-  }
   .hist{font-family:ui-monospace,Menlo,monospace;font-size:12px;line-height:1.55;word-break:break-all;
     max-height:320px;overflow:auto}
   .hist div{padding:6px 0;border-bottom:1px solid var(--line)}
-  .hist .hn{color:var(--muted)}
+  .hist .hn{color:var(--green)}
+  @media (max-width:780px){
+    .stage{grid-template-columns:1fr}
+    .bitsprint{font-size:min(2.9vw,12px)}
+    .window{width:70px;height:88px;left:8px}
+    .eyes.b{display:none}
+  }
   @media (max-width:560px){
     .readouts{grid-template-columns:repeat(2,1fr)}
     .specs{grid-template-columns:1fr}
-    .monitor{padding:12px 10px 10px;border-radius:20px}
-    .screen-bezel{padding:8px}
-    .brand{font-size:22px}
-    .vents{display:none}
+    .monitor{padding:9px 8px 7px;border-radius:18px}
+    .screen-bezel{padding:6px}
+    .brand{font-size:20px}
+    .hazard{display:none}
+    .minichart{width:118px}
+    .room{padding-top:50px}
   }
 </style>
 </head>
@@ -173,21 +258,63 @@
 <div class="wrap">
 
   <div class="room">
-    <div class="monitor" aria-label="Fake old farmhouse computer running BinaryX">
-      <div class="screen-bezel">
-        <div class="termline" id="termline">BINARYX&gt; <b>READY</b> — 2024 LOCATIONS CONNECTED</div>
-        <div class="screen">
-          <canvas id="screen" width="1024" height="1000" aria-label="BinaryX screen: 46 by 44 pixels, 2024 locations. Tap or drag to flip pixels."></canvas>
-          <div class="scanlines"></div><div class="glare"></div>
+    <div class="window" aria-hidden="true"></div>
+    <div class="bulb" aria-hidden="true"><i></i></div>
+    <div class="eyes a" aria-hidden="true"><i></i><i></i></div>
+    <div class="eyes b" aria-hidden="true"><i></i><i></i></div>
+
+    <div class="stage">
+      <div>
+        <div class="monitor" aria-label="Main BinaryX computer screen printing each combination as an image">
+          <div class="screen-bezel">
+            <div class="termline" id="termline">BINARYX&gt; <b>LOADING SAVED COMBINATION…</b></div>
+            <div class="screen">
+              <canvas id="screen" width="1024" height="1000" aria-label="BinaryX image screen: 46 by 44 pixels, 2024 locations. Tap or drag to flip pixels."></canvas>
+              <div class="minichart" aria-label="Mini chart of the running combinations">
+                <div class="t"><span>MINI CHART</span><span class="dot" id="miniDot">●</span></div>
+                <canvas id="miniChart" width="240" height="68"></canvas>
+                <div class="v">COMBO <b id="miniCombo">#0</b><br><span class="counts">1s <b id="miniOnes">0</b> · 0s <b id="miniZeros">2024</b></span></div>
+              </div>
+              <div class="scanlines"></div><div class="glare"></div>
+            </div>
+          </div>
+          <div class="chin">
+            <div class="brand">BINARYX<small>IMAGE SCREEN · 0 = WHITE · 1 = BLACK</small></div>
+            <div class="hazard" aria-hidden="true"></div>
+            <div class="power"><span class="led"></span>POWER</div>
+          </div>
+        </div>
+        <div class="neck"></div><div class="foot"></div>
+
+        <div class="fingerkeys">
+          <button class="finger up" id="upBtn" type="button" aria-label="Up key: show the previous image">
+            <span class="arr">▲</span> UP<small>LAST IMAGE</small>
+          </button>
+          <button class="finger down" id="downBtn" type="button" aria-label="Down key: show the next image">
+            <span class="arr">▼</span> DOWN<small>NEXT IMAGE</small>
+          </button>
         </div>
       </div>
-      <div class="chin">
-        <div class="brand">BINARYX<small>COURAGE COMPUTER · 0 = WHITE · 1 = BLACK</small></div>
-        <div class="vents" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-        <div class="power"><span class="led" id="led"></span>POWER</div>
+
+      <div>
+        <div class="monitor" aria-label="Second screen running the 0s and 1s">
+          <div class="screen-bezel">
+            <div class="termline">0s AND 1s&gt; <b id="bitsStatus">RUNNING LIVE</b></div>
+            <div class="bits-screen">
+              <pre class="bitsprint" id="bitsPrint" aria-label="The 2024 zeros and ones currently running, 46 per row"></pre>
+            </div>
+            <div class="bits-foot"><span>46 × 44</span><span><b id="bitsCount">2024</b> LOCATIONS</span></div>
+          </div>
+          <div class="chin">
+            <div class="brand">BINARYX<small>0 / 1 SCREEN</small></div>
+            <div class="hazard" aria-hidden="true"></div>
+            <div class="power"><span class="led"></span>LIVE</div>
+          </div>
+        </div>
+        <div class="neck"></div><div class="foot"></div>
       </div>
     </div>
-    <div class="neck"></div><div class="foot"></div>
+
     <div class="desk"></div>
   </div>
 
@@ -200,9 +327,7 @@
   <div class="combo"><span class="lab">COMBINATION #</span><br><span id="comboNum">0</span></div>
 
   <div class="deck">
-    <div class="bigrow">
-      <button class="runall" id="playBtn" type="button">▶ RUN EVERY COMBINATION — FROM 0</button>
-    </div>
+    <button class="runall" id="playBtn" type="button">⏸ PAUSE THE RUN</button>
     <div class="row">
       <button class="key" id="backBtn" type="button">◀ BACK 1</button>
       <button class="key gold" id="stepBtn" type="button">STEP +1 ▶</button>
@@ -216,7 +341,7 @@
       <button class="key speed" type="button" data-fps="30">30/s</button>
       <button class="key speed" type="button" data-fps="60">60/s</button>
     </div>
-    <p class="hint" style="margin:10px 2px 0;color:#5c4a33">RUN starts at combination 0 (all white) and shows every combination on the screen one after another, in counting order, no skipping. Pause holds your place; RESUME picks up right where it stopped. Tap or drag on the screen itself to flip pixels by hand.</p>
+    <p class="hint" style="margin:10px 2px 0">It starts by itself and prints every combination of the 2024 locations in counting order, no skipping — the image on the big screen, its 0s and 1s on the second screen. The ▲ UP and ▼ DOWN keys swap the printed image by hand; hold one down to keep swapping.</p>
   </div>
 
   <section>
@@ -256,7 +381,7 @@
     <div class="panel">
       <label class="filebtn" for="file">📷 THROW IN A PHOTO OR VIDEO</label>
       <input type="file" id="file" accept="image/*,video/*" aria-label="Choose a photo or video file">
-      <p class="hint" style="margin-top:10px">It is converted into the same 2024 black-or-white locations: dark parts print 1 (black), light parts print 0 (white), so color and fine detail become exact BinaryX pixels. A video keeps printing frame after frame on the computer screen while it plays.</p>
+      <p class="hint" style="margin-top:10px">It is converted into the same 2024 black-or-white locations: dark parts print 1 (black), light parts print 0 (white). A video keeps printing frame after frame on the computer screen while it plays.</p>
       <div class="row"><button class="key" id="stopMediaBtn" type="button">STOP VIDEO</button></div>
     </div>
   </section>
@@ -266,9 +391,9 @@
     <div class="panel math">
       <span class="big">2<sup>2024</sup></span> — every one of the 2024 locations can be 0 or 1, so the count doubles with each location.<br><br>
       <span id="totalCombos">…</span><br><br>
-      That is a <b id="totalDigits">…</b>-digit number of different images this one screen can print. The runner above counts through them in order — combination 0, 1, 2, 3 … — and shows each one. At 60 per second it would still take far longer than the age of the universe to finish, so it runs as long as you let it and never skips one.
+      That is a <b id="totalDigits">…</b>-digit number of different images this one screen can print. The runner counts through them in order — combination 0, 1, 2, 3 … — and prints each one on the virtual computer. At 60 per second it would still take far longer than the age of the universe to finish, so it runs as long as you let it and never skips one.
       <div class="specs">
-        <div class="spec"><b>1024 × 1000</b>the screen canvas itself is exactly 1024 by 1000 real pixels (1,024,000), scaled down to fit your phone. Saving the screen gives you the full 1024×1000 PNG.</div>
+        <div class="spec"><b>1024 × 1000</b>the image canvas itself is exactly 1024 by 1000 real pixels (1,024,000), scaled to fit. Saving the screen gives you the full 1024×1000 PNG.</div>
         <div class="spec"><b>46 × 44 = 2024</b>BinaryX locations. Each 0 or 1 is wired to exactly one location and drawn as a block of real pixels.</div>
         <div class="spec"><b>2024 bits = 253 bytes</b>one full frame, sent to the screen as data packets over the bus below.</div>
         <div class="spec"><b>0 white · 1 black</b>exact pixels only, in order, location 1 at the top-left to location 2024 at the bottom-right.</div>
@@ -291,12 +416,6 @@
   </section>
 
   <section>
-    <h2>PRINTED ON THE SCREEN NOW</h2>
-    <div class="bitsprint" id="bitsPrint" aria-label="The 2024 zeros and ones currently on screen, 46 per row"></div>
-    <p class="hint" style="margin-top:8px">44 rows of 46 — the exact 0s and 1s wired to the pixels above, in the same order.</p>
-  </section>
-
-  <section>
     <h2>COMBINATIONS PRINTED SO FAR</h2>
     <div class="panel">
       <div class="hist" id="hist"></div>
@@ -316,32 +435,18 @@
   var W=46,H=44,N=W*H; // 2024 locations
   var bits=new Uint8Array(N);
   var canvas=document.getElementById('screen'),ctx=canvas.getContext('2d');
+  var mini=document.getElementById('miniChart'),miniCtx=mini.getContext('2d');
   var off=document.createElement('canvas');off.width=W;off.height=H;
   var offCtx=off.getContext('2d');
   var MAX=(1n<<2024n)-1n;
   var playing=false,pausedRun=false,fps=5,timer=null;
   var printed=[]; // {n,bits} this session, capped
   var PRINT_CAP=20000;
+  var onesHistory=[]; // black-1 count of the last images, for the mini chart
+  var lastHistRender=0;
 
   function $(id){return document.getElementById(id);}
-
-  /* ---- starting picture: a little house, drawn in exact 1s ---- */
-  function setPx(x,y){ if(x>=0&&x<W&&y>=0&&y<H) bits[y*W+x]=1; }
-  function line(x0,y0,x1,y1){var steps=Math.max(Math.abs(x1-x0),Math.abs(y1-y0),1);
-    for(var i=0;i<=steps;i++) setPx(Math.round(x0+(x1-x0)*i/steps),Math.round(y0+(y1-y0)*i/steps));}
-  function rect(x0,y0,x1,y1){line(x0,y0,x1,y0);line(x0,y1,x1,y1);line(x0,y0,x0,y1);line(x1,y0,x1,y1);}
-  function disc(cx,cy,r){for(var y=-r;y<=r;y++)for(var x=-r;x<=r;x++)if(x*x+y*y<=r*r)setPx(cx+x,cy+y);}
-  (function starter(){
-    rect(1,1,W-2,H-2);
-    disc(37,8,3);                       // sun
-    line(8,20,22,9);line(22,9,36,20);   // roof
-    line(10,18,34,18);
-    rect(12,20,32,36);                  // house body
-    rect(20,27,25,36);                  // door
-    rect(15,23,18,26);rect(27,23,30,26);// windows
-    line(4,38,41,38);line(4,40,41,40);  // ground
-    line(6,36,6,33);disc(6,31,2);       // tree
-  })();
+  function shortNum(v){var s=v.toString();return s.length>18?s.slice(0,18)+'…':s;}
 
   function bitsToBigInt(){
     var v=0n;
@@ -353,6 +458,26 @@
   }
   function bitsString(){
     var s='';for(var i=0;i<N;i++)s+=bits[i]?'1':'0';return s;
+  }
+
+  function drawMiniChart(ones,num){
+    onesHistory.push(ones);
+    if(onesHistory.length>48)onesHistory.shift();
+    var w=mini.width,h=mini.height;
+    miniCtx.clearRect(0,0,w,h);
+    miniCtx.strokeStyle='rgba(46,255,122,.35)';
+    miniCtx.beginPath();miniCtx.moveTo(0,h-3);miniCtx.lineTo(w,h-3);miniCtx.stroke();
+    var peak=8;
+    for(var i=0;i<onesHistory.length;i++)if(onesHistory[i]>peak)peak=onesHistory[i];
+    var bw=w/48;
+    for(var j=0;j<onesHistory.length;j++){
+      var bh=Math.max(3,(h-10)*onesHistory[j]/peak);
+      miniCtx.fillStyle=(j===onesHistory.length-1)?'#ff4438':'#2eff7a';
+      miniCtx.fillRect(j*bw+1,h-3-bh,Math.max(2,bw-2),bh);
+    }
+    $('miniCombo').textContent='#'+shortNum(num);
+    $('miniOnes').textContent=ones;
+    $('miniZeros').textContent=N-ones;
   }
 
   function draw(){
@@ -372,9 +497,10 @@
     $('zeros').textContent=N-ones;
     var num=bitsToBigInt();
     $('comboNum').textContent=num.toString();
-    // printed rows, 46 per row
+    drawMiniChart(ones,num);
+    // second screen: the exact 0s and 1s running, 46 per row
     var rows=[];
-    for(var y=0;y<H;y++){var r='';for(var x=0;x<W;x++)r+=bits[y*W+x]?'1':'0';rows.push(r);}
+    for(var yy=0;yy<H;yy++){var r='';for(var xx=0;xx<W;xx++)r+=bits[yy*W+xx]?'1':'0';rows.push(r);}
     $('bitsPrint').textContent=rows.join('\n');
     // packets: 253 bytes as hex
     var hex=[];
@@ -389,13 +515,14 @@
   function logPrinted(num){
     printed.push({n:num.toString(),bits:bitsString()});
     if(printed.length>PRINT_CAP)printed.splice(0,printed.length-PRINT_CAP);
-    renderHist();
+    var now=Date.now();
+    if(!playing||now-lastHistRender>1000){lastHistRender=now;renderHist();}
   }
   function renderHist(){
     var last=printed.slice(-40).reverse();
     $('hist').innerHTML=last.map(function(p){
       return '<div><span class="hn">#'+p.n+'</span><br>'+p.bits+'</div>';
-    }).join('')||'<div>Nothing printed yet. Hit RUN.</div>';
+    }).join('')||'<div>Nothing printed yet.</div>';
     $('histCount').textContent=printed.length+' combination'+(printed.length===1?'':'s')+
       ' printed this session'+(printed.length>=PRINT_CAP?' (list keeps the newest '+PRINT_CAP+')':'')+
       '. Newest on top; the download holds all of them in order.';
@@ -410,37 +537,38 @@
   }
 
   /* ---- run every combination, in order, no skipping ---- */
-  function stepBy(d){
+  function stepBy(d,manual){
     var v=bitsToBigInt()+BigInt(d);
     if(v>MAX)v=0n;
     if(v<0n)v=MAX;
     bigIntToBits(v);
-    show(true, playing?'RUNNING — EVERY COMBINATION IN ORDER':'STEPPED TO COMBINATION #'+v.toString().slice(0,24)+(v.toString().length>24?'…':''));
+    show(true, playing?'RUNNING — PRINTING EVERY COMBINATION IN ORDER':
+      (manual?(d>0?'▼ PRINTED NEXT IMAGE — COMBINATION #':'▲ PRINTED LAST IMAGE — COMBINATION #')+shortNum(v)
+             :'STEPPED TO COMBINATION #'+shortNum(v)));
   }
-  function setPlaying(on){
+  function setPlaying(on,msg){
     playing=on;
     var btn=$('playBtn');
-    btn.textContent=on?'⏸ PAUSE':(pausedRun?'▶ RESUME RUN':'▶ RUN EVERY COMBINATION — FROM 0');
+    btn.textContent=on?'⏸ PAUSE THE RUN':'▶ RUN EVERY COMBINATION';
     btn.classList.toggle('playing',on);
     $('bus').classList.toggle('live',on);
+    $('bitsStatus').textContent=on?'RUNNING LIVE':'HELD — THIS IMAGE';
+    $('miniDot').style.opacity=on?'1':'.25';
     if(timer){clearInterval(timer);timer=null;}
     if(on){
-      term('RUNNING — EVERY COMBINATION IN ORDER, NO SKIPPING');
+      term(msg||'RUNNING — PRINTING EVERY COMBINATION IN ORDER');
       timer=setInterval(function(){stepBy(1);},Math.max(16,Math.round(1000/fps)));
-    }
+    }else if(msg){term(msg);}
+    renderHist();
   }
   function stopRun(){ pausedRun=false; setPlaying(false); }
   $('playBtn').addEventListener('click',function(){
     stopMedia();
-    if(playing){ pausedRun=true; setPlaying(false); term('PAUSED — SCREEN HOLDS THIS COMBINATION'); return; }
-    if(!pausedRun){
-      // A fresh run always starts at the very beginning: combination 0.
-      bits.fill(0); show(true,'COMBINATION 0 — RUN STARTS HERE');
-    }
+    if(playing){ pausedRun=true; setPlaying(false,'PAUSED — SCREEN HOLDS THIS IMAGE'); return; }
     pausedRun=false; setPlaying(true);
   });
-  $('stepBtn').addEventListener('click',function(){if(!playing)stopRun();stepBy(1);});
-  $('backBtn').addEventListener('click',function(){if(!playing)stopRun();stepBy(-1);});
+  $('stepBtn').addEventListener('click',function(){if(playing){pausedRun=true;setPlaying(false);}stepBy(1);});
+  $('backBtn').addEventListener('click',function(){if(playing){pausedRun=true;setPlaying(false);}stepBy(-1);});
   $('keyPlus').addEventListener('click',function(){stepBy(1);});
   $('resetBtn').addEventListener('click',function(){
     stopRun();bits.fill(0);show(true,'RESET — COMBINATION 0, ALL WHITE');
@@ -452,6 +580,33 @@
       btn.setAttribute('aria-pressed','true');
       if(playing)setPlaying(true);
     });
+  });
+
+  /* ---- big up / down finger keys: swap the printed image ---- */
+  function fingerStep(d){
+    stopMedia();
+    if(playing){pausedRun=true;setPlaying(false);}
+    stepBy(d,true);
+  }
+  function holdable(id,d){
+    var el=$(id),delay=null,repeat=null;
+    function clear(){if(delay){clearTimeout(delay);delay=null;}if(repeat){clearInterval(repeat);repeat=null;}}
+    el.addEventListener('pointerdown',function(e){
+      e.preventDefault();clear();fingerStep(d);
+      delay=setTimeout(function(){repeat=setInterval(function(){fingerStep(d);},130);},460);
+    });
+    ['pointerup','pointerleave','pointercancel'].forEach(function(ev){el.addEventListener(ev,clear);});
+    el.addEventListener('keydown',function(e){
+      if(e.key==='Enter'||e.key===' '){e.preventDefault();fingerStep(d);}
+    });
+  }
+  holdable('upBtn',-1);
+  holdable('downBtn',1);
+  document.addEventListener('keydown',function(e){
+    var t=e.target;
+    if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'))return;
+    if(e.key==='ArrowDown'){e.preventDefault();fingerStep(1);}
+    else if(e.key==='ArrowUp'){e.preventDefault();fingerStep(-1);}
   });
 
   /* ---- type BinaryX code ---- */
@@ -484,7 +639,7 @@
     if(v>MAX){$('jumpMsg').textContent='Too big — the last combination is 2^2024 − 1 (all 1s).';return;}
     stopRun();stopMedia();bigIntToBits(v);
     $('jumpMsg').textContent='';
-    show(true,'JUMPED TO COMBINATION #'+raw.slice(0,24)+(raw.length>24?'…':''));
+    show(true,'JUMPED TO COMBINATION #'+shortNum(v));
   });
   $('randomBtn').addEventListener('click',function(){
     stopRun();stopMedia();
@@ -495,7 +650,7 @@
   $('all0Btn').addEventListener('click',function(){stopRun();bits.fill(0);show(true,'ALL 0 — COMBINATION 0');});
   $('all1Btn').addEventListener('click',function(){stopRun();bits.fill(1);show(true,'ALL 1 — THE LAST COMBINATION');});
 
-  /* ---- tap / drag on the screen to flip pixels ---- */
+  /* ---- tap / drag on the image screen to flip pixels ---- */
   var painting=null;
   function cellAt(e){
     var r=canvas.getBoundingClientRect();
@@ -528,7 +683,6 @@
   }
   $('stopMediaBtn').addEventListener('click',function(){stopMedia();term('VIDEO STOPPED — SCREEN HOLDS THIS FRAME');});
   function sampleSource(src,sw,sh){
-    // cover-fit into 46x44, threshold to exact 0/1
     var scale=Math.max(W/sw,H/sh);
     var dw=sw*scale,dh=sh*scale;
     offCtx.fillStyle='#fff';offCtx.fillRect(0,0,W,H);
@@ -587,7 +741,34 @@
   $('totalCombos').textContent='2^2024 = '+total;
   $('totalDigits').textContent=total.length;
 
-  show(true,'READY — 2024 LOCATIONS CONNECTED');
+  /* ---- start now: fetch the saved combination, resume, keep counting ----
+     state.json holds {"combination":"<decimal>"}; a workflow on the host
+     advances it while the page is closed, so opening the page picks the
+     count up where the saved number left it. */
+  function savedCombination(data){
+    if(data===null||data===undefined)return 0n;
+    var raw=(typeof data==='object')
+      ? (data.combination!==undefined?data.combination:
+         data.combo!==undefined?data.combo:
+         data.count!==undefined?data.count:data.n)
+      : data;
+    var digits=String(raw===undefined?'0':raw).replace(/[^0-9]/g,'');
+    if(!digits)return 0n;
+    var v=BigInt(digits);
+    return v>MAX?v%(MAX+1n):v;
+  }
+  draw();
+  renderHist();
+  fetch('data:application/json;base64,eyJjb21iaW5hdGlvbiI6IjAifQ==',{cache:'no-store'})
+    .then(function(r){ if(!r.ok)throw new Error('no state'); return r.json(); })
+    .then(function(data){ return savedCombination(data); })
+    .catch(function(){ return 0n; })
+    .then(function(v){
+      bigIntToBits(v);
+      show(true);
+      pausedRun=false;
+      setPlaying(true,'RESUMED AT COMBINATION #'+shortNum(v)+' — RUNNING, PRINTING EVERY ONE');
+    });
 })();
 </script>
 </body>
