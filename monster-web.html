@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#050807">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Monster Terminal">
+<title>Monster Terminal — Web</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:#050807;color:#c8ffe9;font-family:ui-monospace,Menlo,Consolas,monospace}
+body{max-width:720px;margin:0 auto;padding:8px}
+h1{font-size:18px;margin:6px 0;color:#7dffef}
+h2{font-size:15px;margin:10px 0 4px;color:#7dffef}
+.note{font-size:12px;color:#9fd8c9;background:#0a1512;border:1px solid #1d3a32;padding:6px 8px;border-radius:6px;white-space:pre-wrap}
+.warn{font-size:12px;color:#ffd27d;background:#1c1408;border:1px solid #5a4318;padding:6px 8px;border-radius:6px;white-space:pre-wrap}
+.panel{display:none}
+.panel.on{display:block}
+.log{background:#000;border:1px solid #1d3a32;border-radius:6px;padding:8px;height:190px;overflow-y:auto;white-space:pre-wrap;word-break:break-word;font-size:13px;line-height:1.45}
+.log.tall{height:240px}
+#binwin{background:#000;border:1px solid #1d3a32;border-radius:6px;padding:8px;font-size:12px;word-break:break-all;line-height:1.5;min-height:44px}
+#hud{font-size:12px;color:#9fd8c9;padding:4px 2px;white-space:pre-wrap}
+input,select{width:100%;font-size:16px;padding:10px;margin:4px 0;background:#0a1512;color:#eafff8;border:1px solid #1d3a32;border-radius:6px;font-family:inherit}
+button{font-size:15px;padding:12px 10px;margin:3px;background:#0d211c;color:#7dffef;border:1px solid #1d5a4a;border-radius:8px;font-family:inherit;min-height:48px}
+button:active{background:#1d5a4a;color:#fff}
+button.danger{color:#ffb0a0;border-color:#5a2a1d}
+button.go{background:#123b31;color:#eafff8}
+.row{display:flex;gap:6px}
+.row>input{flex:1}
+.row>button{flex:0 0 auto}
+.btns{display:flex;flex-wrap:wrap;gap:3px;margin:6px 0}
+.btns button{flex:1 1 30%}
+#cv{width:100%;background:#10181d;border:1px solid #1d3a32;border-radius:6px;touch-action:manipulation;display:block}
+.ov{display:none;position:fixed;left:0;right:0;bottom:0;z-index:20;background:#070d0b;border-top:2px solid #1d5a4a;border-radius:12px 12px 0 0;padding:12px;max-height:88vh;overflow-y:auto;max-width:720px;margin:0 auto}
+.ov.on{display:block}
+.swatch{width:42px;height:42px;border-radius:6px;border:1px solid #333;display:inline-block;margin:3px}
+.vrow{display:flex;gap:6px;align-items:center;padding:6px 4px;border-bottom:1px solid #122019;font-size:13px}
+.vrow .nm{flex:1;word-break:break-all}
+.vrow button{flex:0 0 auto;min-height:40px;padding:8px}
+label{font-size:12px;color:#9fd8c9}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#viewinfo{font-size:12px;color:#9fd8c9;padding:3px 2px}
+</style>
+</head>
+<body>
+<h1>MONSTER TERMINAL — WEB</h1>
+<p class="note">WEB VERSION — runs in this browser page. It is not the Android app.
+Nothing here runs when the page is closed. State (counter, cursor, color,
+low bits) is kept in this browser only. 1 = current color, 0 = dark,
+same as the app. The 0/1 strip below the canvas is plain text.</p>
+<div id="hud">combos: 0  idx 0</div>
+
+<!-- ============ TERMINAL 1 : BINARY ============ -->
+<section id="panel-main" class="panel on">
+  <canvas id="cv" width="600" height="240"></canvas>
+  <div id="viewinfo"></div>
+  <div class="btns">
+    <button id="panL">&#9664; LEFT</button>
+    <button id="panU">&#9650; UP</button>
+    <button id="panD">&#9660; DOWN</button>
+    <button id="panR">RIGHT &#9654;</button>
+    <button id="zoomOut">ZOOM -</button>
+    <button id="zoomIn">ZOOM +</button>
+    <button id="followBtn">FOLLOW: ON</button>
+    <button id="toCursor">GO TO CURSOR</button>
+  </div>
+  <div id="binwin"></div>
+  <div id="log1" class="log"></div>
+  <div class="row"><input id="cmd" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="type a command — try help"><button id="enterBtn" class="go">ENTER</button></div>
+  <div class="btns">
+    <button id="btnSwap">SWAP</button>
+    <button id="btnSword">SWORD (1)</button>
+    <button id="btnShield">SHIELD (0)</button>
+    <button id="btnRun">RUN</button>
+    <button id="btnSave">SAVE</button>
+    <button id="btnFiles">FILES</button>
+    <button id="btnColor">COLOR</button>
+    <button id="btnPkt">=3 PACKET</button>
+    <button id="btnHide">=hide</button>
+    <button id="btnGrab">=grab</button>
+    <button id="btnCall">=phonecall</button>
+    <button id="btnScan">SCAN</button>
+    <button id="btnClear" class="danger">CLEAR</button>
+  </div>
+</section>
+
+<!-- ============ TERMINAL 2 : =$ FUNCTIONS ============ -->
+<section id="panel-dollar" class="panel">
+  <h2>=$ FUNCTIONS TERMINAL</h2>
+  <div id="logD" class="log tall"></div>
+  <div class="row"><input id="dinput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="=$1 =$2 =$2"><button id="dEnter" class="go">RUN</button></div>
+  <div class="btns">
+    <button id="btnSwap2">SWAP</button>
+    <button id="dList">LIST (page 1)</button>
+    <button id="dClear">CLEAR LOG</button>
+  </div>
+  <p class="note">Tokens are =$1 and =$2 only, 1 to 20 tokens per line. A line runs
+immediately. Every line is saved to the FILES vault.
+BROWSER LIMIT: the app also sends the decoded binary to its grab IPs
+over UDP. This page cannot send UDP, so no send happens — the binary
+string is shown and saved instead.</p>
+</section>
+
+<!-- ============ TERMINAL 4 : FILES VAULT ============ -->
+<section id="panel-vault" class="panel">
+  <h2>FILES VAULT</h2>
+  <p class="note">BROWSER VAULT: compact snapshots (counter + first bits) stored
+in this browser only — not full 3.1 MB arrays. Reload restores the
+counter, cursor, color and low bits. Newest 100 combos kept, newest
+200 =$ records kept.</p>
+  <div id="resumeLine"></div>
+  <div class="btns">
+    <button id="vStart" class="go">START (resume)</button>
+    <button id="vStop">STOP</button>
+    <button id="vRefresh">REFRESH</button>
+    <button id="btnSwap3">SWAP</button>
+  </div>
+  <h2>Saved combos</h2>
+  <div id="comboList"></div>
+  <h2>Saved =$ records</h2>
+  <div id="dollarList"></div>
+  <h2>Received grab packages</h2>
+  <p class="note">BROWSER LIMIT: this page cannot listen for incoming UDP grab
+packets, so this list is always empty here. Nothing is faked.</p>
+  <div id="vaultDetail"></div>
+</section>
+
+<!-- ============ PACKET BOARD OVERLAY ============ -->
+<div id="ovPacket" class="ov">
+  <h2>PACKET BOARD</h2>
+  <p class="warn">BROWSER LIMIT: this page sends web requests (HTTP POST), NOT UDP
+packets. "Sent" means the request left the browser. Most addresses
+will refuse — the result shown for each attempt is the real result.
+Nothing here claims delivery.</p>
+  <label>IP address</label><input id="pktIp" type="text" inputmode="decimal" placeholder="e.g. 192.168.1.10">
+  <label>Port (1-65535)</label><input id="pktPort" type="text" inputmode="numeric" value="9000">
+  <label>Message</label><input id="pktMsg" type="text" value="packet+1">
+  <label>Rate: <span id="hzLabel">5 Hz</span></label>
+  <input id="pktHz" type="range" min="1" max="20" value="5" step="1">
+  <div id="pktStatus" class="log" style="height:110px"></div>
+  <div class="btns">
+    <button id="pktSend" class="go">SEND (x3)</button>
+    <button id="pkt369">SEND x369</button>
+    <button id="pktStop" class="danger">STOP</button>
+    <button id="pktClose">CLOSE</button>
+  </div>
+</div>
+
+<!-- ============ CALL PROMPT OVERLAY ============ -->
+<div id="ovCall" class="ov">
+  <h2>PHONE CALL</h2>
+  <p class="warn">BROWSER LIMIT: no voice calls here — no UDP audio and no
+microphone. ACTIVATE checks the fields, saves the number on this
+phone's browser, and sends ONE labeled web request. The Monster app
+will NOT hear this as a call.</p>
+  <label>IP address</label><input id="callIp" type="text" inputmode="decimal" placeholder="e.g. 192.168.1.10">
+  <label>Port (1-65535)</label><input id="callPort" type="text" inputmode="numeric" value="9000">
+  <label>Phone number (exactly 10 digits)</label><input id="callNum" type="text" inputmode="numeric" placeholder="10 digits">
+  <div id="callStatus" class="log" style="height:80px"></div>
+  <div class="btns">
+    <button id="callGo" class="go">ACTIVATE SPEAKER</button>
+    <button id="callEnd">END / CLOSE</button>
+  </div>
+</div>
+
+<!-- ============ GRAB OVERLAY ============ -->
+<div id="ovGrab" class="ov">
+  <h2>GRAB</h2>
+  <p class="warn">BROWSER LIMIT: no UDP send and no listening for incoming
+packets. SEND below makes web requests carrying the grab framing as
+the request body. The Monster app's grab listener will NOT receive
+them as grab packets. Results shown are the real web-request results.</p>
+  <label>IP slot 1</label><input class="grabIp" type="text" inputmode="decimal">
+  <label>IP slot 2</label><input class="grabIp" type="text" inputmode="decimal">
+  <label>IP slot 3</label><input class="grabIp" type="text" inputmode="decimal">
+  <label>IP slot 4</label><input class="grabIp" type="text" inputmode="decimal">
+  <label>IP slot 5</label><input class="grabIp" type="text" inputmode="decimal">
+  <label>Message</label><input id="grabMsg" type="text">
+  <div id="grabStatus" class="log" style="height:110px"></div>
+  <div class="btns">
+    <button id="grabSend" class="go">SEND (x4 per IP)</button>
+    <button id="grabStop" class="danger">STOP</button>
+    <button id="grabClose">CLOSE</button>
+  </div>
+</div>
+
+<!-- ============ HIDE FORM OVERLAY ============ -->
+<div id="ovHide" class="ov">
+  <h2>HIDE FORM — typed values only</h2>
+  <p class="note">Every value below is typed by you. NOTHING is read from this
+phone — no device name, no IMEI, no location. Saved in this browser
+on every keystroke.</p>
+  <div id="hideFields"></div>
+  <div class="btns"><button id="hideClose">CLOSE</button></div>
+</div>
+
+<!-- ============ COLOR PANEL OVERLAY ============ -->
+<div id="ovColor" class="ov">
+  <h2>COLOR</h2>
+  <div class="btns" id="sheetTabs"></div>
+  <div id="swatches"></div>
+  <label>Hex (#RRGGBB, RRGGBB, or 3-digit)</label>
+  <input id="hexField" type="text" placeholder="#7DFFEF">
+  <div class="btns">
+    <button id="hexApply" class="go">APPLY</button>
+    <button id="colorClose">CLOSE</button>
+  </div>
+  <p class="note">Current color is used for the next bits you write (SWORD /
+taps / SET). If the 256-color palette fills, the nearest color in
+the palette is used instead, like the app.</p>
+</div>
+
+<script>
+"use strict";
+/* ================= CORE ENGINE (PatternEngine, LSB-first) ================= */
+var W = 5000, TOTAL = 25000000, BYTES = 3125000;
+var bits = new Uint8Array(BYTES);
+var colorIdx = new Uint8Array(BYTES);
+var combos = 0, cursor = 0, running = false;
+var palette = [(0xFF000000 | 0x7DFFEF)];           /* palette[0], default #7DFFEF */
+var curColorIdx = 0;
+var brightness = 1.28;
+var swordMode = true;
+var nextSaveAt = 500, lastSaveMs = 0, lastTickOfferMs = 0;
+
+function getBit(i){ return (bits[i >> 3] >> (i & 7)) & 1; }
+function setBitAt(i, v){
+  var b = i >> 3, m = 1 << (i & 7);
+  if (v) { bits[b] |= m; colorIdx[i] = curColorIdx; }
+  else { bits[b] &= ~m; }
+}
+function writeBit(v){ setBitAt(cursor, v); cursor = (cursor + 1) % TOTAL; }
+function writeBitsStr(s){ for (var k = 0; k < s.length; k++) writeBit(s.charAt(k) === "1"); }
+function increment(){
+  var i = 0;
+  while (i < BYTES) { var nb = (bits[i] + 1) & 0xFF; bits[i] = nb; if (nb !== 0) break; i++; }
+  combos++;
+}
+function indexLow(){
+  for (var i = 0; i < BYTES; i++) {
+    if (bits[i] !== 0) { var b = bits[i], j = 0; while (((b >> j) & 1) === 0) j++; return i * 8 + j; }
+  }
+  return 0;
+}
+function firstBits(n){ var s = ""; for (var i = 0; i < n; i++) s += getBit(i) ? "1" : "0"; return s; }
+function searchCombo(j){
+  bits.fill(0);
+  var v = Math.floor(Math.abs(j));
+  for (var k = 0; k < 8; k++) { bits[k] = v & 0xFF; v = Math.floor(v / 256); }
+  combos = Math.floor(Math.abs(j));
+  cursor = indexLow();
+}
+function clearEngine(){ bits.fill(0); colorIdx.fill(0); combos = 0; cursor = 0; }
+function fillRow(row, v){
+  row = Math.max(0, Math.min(4999, row));
+  var start = row * 5000;
+  for (var i = 0; i < 5000; i++) setBitAt(start + i, v);
+}
+
+/* ================= PALETTE / COLOR ================= */
+function argbHex(c){
+  var r = (c >> 16) & 255, g = (c >> 8) & 255, b = c & 255;
+  function h(x){ var s = x.toString(16).toUpperCase(); return s.length < 2 ? "0" + s : s; }
+  return "#" + h(r) + h(g) + h(b);
+}
+function setCurrentColor(argb){
+  for (var i = 0; i < palette.length; i++) if (palette[i] === argb) { curColorIdx = i; return { idx: i, nearest: false }; }
+  if (palette.length < 256) { palette.push(argb); curColorIdx = palette.length - 1; return { idx: curColorIdx, nearest: false }; }
+  var best = 0, bd = Infinity;
+  for (var j = 0; j < 256; j++) {
+    var c = palette[j];
+    var dr = ((c >> 16) & 255) - ((argb >> 16) & 255);
+    var dg = ((c >> 8) & 255) - ((argb >> 8) & 255);
+    var db = (c & 255) - (argb & 255);
+    var d = dr * dr + dg * dg + db * db;
+    if (d < bd) { bd = d; best = j; }
+  }
+  curColorIdx = best;
+  return { idx: best, nearest: true };
+}
+function setCurrentColorIndex(idx){
+  idx = Math.max(0, Math.min(palette.length - 1, idx));
+  curColorIdx = idx; return idx;
+}
+/* Literal port of the app's hsvToArgb, quirks included (see reference doc). */
+function hsvToArgb(h, s, v){
+  var c = s * v;
+  var x = (1 - Math.abs(((h / 60) % 2) - 1)) * c;
+  var m = v - c, r1 = 0;
+  if (h < 60) { x = 0; r1 = x; }
+  else if (h < 120) { r1 = c; c = x; x = 0; }
+  else if (h < 180) { r1 = c; c = 0; }
+  else if (h < 240) { x = c; c = 0; r1 = x; }
+  else if (h < 300) { x = c; c = x; }
+  function q(y){ return Math.max(0, Math.min(255, Math.trunc((y + m) * 255))); }
+  return (0xFF000000) | (q(c) << 16) | (q(r1) << 8) | q(x);
+}
+function sheetHex(pos){
+  pos = Math.max(0, Math.min(999999, pos));
+  var hue = ((pos % 1000) / 1000) * 360, val = (Math.floor(pos / 1000)) / 1000;
+  return argbHex(hsvToArgb(hue, 1, val));
+}
+function parseHex(s){
+  s = (s || "").trim();
+  if (s.charAt(0) === "#") s = s.slice(1);
+  if (/^[0-9a-fA-F]{3}$/.test(s)) s = s.charAt(0) + s.charAt(0) + s.charAt(1) + s.charAt(1) + s.charAt(2) + s.charAt(2);
+  if (!/^[0-9a-fA-F]{6}$/.test(s)) return null;
+  return (0xFF000000) | parseInt(s, 16);
+}
+
+/* ================= COLOR DATA (from reference doc) ================= */
+var SHEETS = [
+  { name: "NEON", hex: ["#39FF14","#FF073A","#00FFFF","#FFFF00","#FF6600","#BF00FF","#FF0000","#00FFCC","#FF00FF","#00FF00","#FF1493","#7FFF00","#00BFFF","#FFD700","#FF4500","#ADFF2F","#FF69B4","#00FA9A","#F0E68C","#FF6347","#40E0D0","#EE82EE","#98FB98","#87CEEB"] },
+  { name: "FIRE", hex: ["#FF0000","#CC0000","#990000","#FF3300","#FF6600","#FF9900","#FFCC00","#FFFF00","#FFCC99","#FF9966","#CC3300","#990033","#FF0066","#CC0066","#990066","#FF3366","#FF6666","#CC6666","#FF9999","#FFCC99","#FFEB99","#FFE066","#FFB347","#FF7F50"] },
+  { name: "OCEAN", hex: ["#000080","#0000CD","#0000FF","#4169E1","#1E90FF","#00BFFF","#87CEEB","#00FFFF","#40E0D0","#20B2AA","#008080","#006666","#004C4C","#003333","#001F3F","#0074D9","#7FDBFF","#39CCCC","#3D9970","#2ECC40","#01FF70","#B10DC9","#F012BE","#85144B"] },
+  { name: "FOREST", hex: ["#228B22","#006400","#32CD32","#00FF00","#7CFC00","#ADFF2F","#7FFF00","#9ACD32","#6B8E23","#808000","#556B2F","#8FBC8F","#2E8B57","#3CB371","#20B2AA","#66CDAA","#8FBC8F","#98FB98","#00FA9A","#00FF7F","#2E8B57","#228B22","#006400","#013220"] },
+  { name: "ROYAL", hex: ["#4B0082","#800080","#8B008B","#9932CC","#9400D3","#8A2BE2","#9370DB","#7B68EE","#6A5ACD","#483D8B","#191970","#000080","#00008B","#4169E1","#6495ED","#B0C4DE","#D8BFD8","#DDA0DD","#EE82EE","#FF00FF","#DA70D6","#BA55D3","#9370DB","#663399"] },
+  { name: "MONSTER", hex: ["#7DFFEF","#39FF14","#FF073A","#00FFFF","#FFFF00","#FF6600","#BF00FF","#FF0000","#00FFCC","#FF00FF","#00FF00","#FF1493","#7FFF00","#00BFFF","#FFD700","#FF4500","#ADFF2F","#FF69B4","#00FA9A","#F0E68C","#FF6347","#40E0D0","#EE82EE","#98FB98"] }
+];
+var COLOR_NAMES = {
+  "neon green":"#39FF14","salmon":"#FA8072","neon pink":"#FF073A","crimson":"#DC143C",
+  "neon blue":"#00FFFF","indigo":"#4B0082","neon yellow":"#FFFF00","violet":"#EE82EE",
+  "neon orange":"#FF6600","turquoise":"#40E0D0","neon purple":"#BF00FF","sky blue":"#87CEEB",
+  "neon red":"#FF0000","hot pink":"#FF69B4","neon cyan":"#00FFCC","lime green":"#32CD32",
+  "cyan":"#00FFFF","forest green":"#228B22","red":"#FF0000","dark red":"#8B0000",
+  "green":"#00FF00","fire red":"#FF4500","blue":"#0000FF","ocean blue":"#0074D9",
+  "yellow":"#FFFF00","ice blue":"#7FDBFF","magenta":"#FF00FF","blood red":"#8B0000",
+  "white":"#FFFFFF","acid green":"#B0BF1A","black":"#000000","electric blue":"#00BFFF",
+  "orange":"#FFA500","monster green":"#7DFFEF","pink":"#FFC0CB","gold":"#FFD700",
+  "purple":"#800080","silver":"#C0C0C0","grey":"#808080","gray":"#808080",
+  "teal":"#008080","lime":"#00FF00","navy":"#000080","maroon":"#800000",
+  "olive":"#808000","coral":"#FF7F50"
+};
+function applyColor(arg){
+  var s = (arg || "").trim(), c = null;
+  if (s.charAt(0) === "#" || /^[0-9a-fA-F]{3}$/.test(s) || /^[0-9a-fA-F]{6}$/.test(s)) c = parseHex(s);
+  else { var n = COLOR_NAMES[s.toLowerCase()]; if (n) c = parseHex(n); }
+  if (c === null) return null;
+  var r = setCurrentColor(c);
+  return { color: palette[r.idx], nearest: r.nearest };
+}
+var PROGRAMS = [
+  ["hello","prints hello"],["count","counts combos"],["blink","blinks the canvas"],
+  ["wave","draws a wave"],["fill","fills the canvas"],["checker","draws a checkerboard"],
+  ["random","random bits"],["clear","clears the canvas"],["save","saves the combo"],
+  ["jump","jumps to a combo"],["color","sets the current color"]
+];
+
+/* ================= =$ LANGUAGE (DollarLang) ================= */
+var GROUP_NAMES = ["SET","CLEAR","FLIP","READ","COLOR","JUMP","FILL ROW","BRIGHTNESS","OPEN","CURSOR","SHEET","TONE"];
+function groupOf(fn){
+  if (fn < 1 || fn > 1000600) return -1;
+  if (fn <= 500) return Math.floor((fn - 1) / 50);
+  if (fn <= 1000500) return 10;
+  return 11;
+}
+function dollarParam(fn){
+  var g = groupOf(fn);
+  if (g === 0) return (fn - 1) * 500000;
+  if (g === 1) return (fn - 51) * 500000;
+  if (g === 2) return (fn - 101) * 500000;
+  if (g === 3) return (fn - 151) * 500000;
+  if (g === 4) return (fn - 201) * 5;
+  if (g === 5) return (fn - 251) * 1000000;
+  if (g === 6) return fn - 301;
+  if (g === 7) return ((fn - 351) * 2 + 100) / 100;
+  if (g === 8) return (fn - 401) % 9;
+  if (g === 9) return (fn - 451) * 500000;
+  if (g === 10) return fn - 501;
+  if (g === 11) return ((fn - 1000501) * 10) + 100;
+  return 0;
+}
+function dollarName(fn){
+  var g = groupOf(fn);
+  if (g === 7) return "BRIGHT " + dollarParam(fn).toFixed(2);
+  if (g === 10) return "SHEET " + dollarParam(fn) + " #" + sheetHex(dollarParam(fn)).slice(1);
+  if (g === 11) return "TONE " + dollarParam(fn) + "Hz";
+  if (g < 0) return "UNKNOWN";
+  return GROUP_NAMES[g] + " " + dollarParam(fn);
+}
+function dollarSequence(fn){
+  var b = fn.toString(2).slice(1);
+  var out = [];
+  for (var i = 0; i < b.length; i++) out.push(b.charAt(i) === "1" ? "=$1" : "=$2");
+  return out.join(" ");
+}
+function dollarBinary(fn){ return fn.toString(2).slice(1); }
+function decodeDollarLine(line){
+  var toks = line.trim().split(/\s+/), bitsStr = "";
+  for (var i = 0; i < toks.length; i++) {
+    var t = toks[i];
+    if (t.slice(0, 2) === "=$") t = t.slice(2);
+    var f = "";
+    for (var k = 0; k < t.length; k++) { if (t.charAt(k) === "1") f += "1"; else if (t.charAt(k) === "2") f += "0"; }
+    if (f === "") return { error: "bad token: " + toks[i] };
+    bitsStr += f;
+  }
+  if (bitsStr === "") return { error: "empty" };
+  return { fn: parseInt("1" + bitsStr, 2), bits: bitsStr };
+}
+/* ================= DOM / LOGGING ================= */
+function el(id){ return document.getElementById(id); }
+function trimLog(node){
+  var t = node.textContent;
+  if (t.length > 9000) node.textContent = t.slice(t.length - 6000);
+}
+function log1(s){ var n = el("log1"); n.textContent += s + "\n"; trimLog(n); n.scrollTop = n.scrollHeight; }
+function logD(s){ var n = el("logD"); n.textContent += s + "\n"; trimLog(n); n.scrollTop = n.scrollHeight; }
+function logPkt(s){ var n = el("pktStatus"); n.textContent += s + "\n"; n.scrollTop = n.scrollHeight; }
+function logGrab(s){ var n = el("grabStatus"); n.textContent += s + "\n"; n.scrollTop = n.scrollHeight; }
+
+/* ================= PERSISTENCE (localStorage) ================= */
+var LS = "mtweb.";
+var memStore = {};
+function lsGet(k){
+  try { var v = window.localStorage.getItem(LS + k); return v === null ? null : v; }
+  catch (e) { return (k in memStore) ? memStore[k] : null; }
+}
+function lsSet(k, v){
+  try { window.localStorage.setItem(LS + k, v); }
+  catch (e) { memStore[k] = v; }
+}
+function bytesToB64(u8){
+  var s = "";
+  for (var i = 0; i < u8.length; i += 8192) s += String.fromCharCode.apply(null, u8.subarray(i, Math.min(u8.length, i + 8192)));
+  return btoa(s);
+}
+function b64ToBytes(s){
+  var bin = atob(s), out = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+var SNAP_BYTES = 8192; /* 65,536 low bits persisted */
+function persistState(){
+  var hi = BYTES - 1;
+  while (hi > 0 && bits[hi] === 0) hi--;
+  var n = Math.min(SNAP_BYTES, hi + 1);
+  var snap = bytesToB64(bits.subarray(0, n));
+  lsSet("state", JSON.stringify({ combos: combos, cursor: cursor, curColorIdx: curColorIdx,
+    palette: palette, brightness: brightness, snap: snap }));
+  lsSet("vault_index", String(combos));
+}
+function restoreState(){
+  var raw = lsGet("state");
+  if (!raw) return false;
+  try {
+    var d = JSON.parse(raw);
+    var snap = b64ToBytes(d.snap || "");
+    bits.fill(0);
+    bits.set(snap.subarray(0, Math.min(snap.length, BYTES)));
+    combos = d.combos | 0; cursor = d.cursor | 0;
+    if (d.palette && d.palette.length) palette = d.palette;
+    curColorIdx = Math.max(0, Math.min(palette.length - 1, d.curColorIdx | 0));
+    if (d.brightness) brightness = Math.max(0.5, Math.min(2.0, d.brightness));
+    return true;
+  } catch (e) { return false; }
+}
+
+/* ================= VAULT (FILES terminal, localStorage) ================= */
+function vaultLoad(key, def){
+  var raw = lsGet(key);
+  if (!raw) return def;
+  try { return JSON.parse(raw); } catch (e) { return def; }
+}
+function vaultSaveCombo(){
+  var list = vaultLoad("combos", []);
+  var entry = { i: combos, t: Date.now(), bits: firstBits(256),
+    snap: bytesToB64(bits.subarray(0, SNAP_BYTES)) };
+  list.push(entry);
+  list.sort(function (a, b) { return b.t - a.t; });
+  list = list.slice(0, 100);
+  if (!lsSetTry("combos", list)) return false;
+  persistState();
+  return true;
+}
+function lsSetTry(k, v){
+  try { window.localStorage.setItem(LS + k, JSON.stringify(v)); return true; }
+  catch (e) { try { memStore[k] = JSON.stringify(v); return true; } catch (e2) { return false; } }
+}
+function vaultSaveDollar(fn, tokens, bitsStr){
+  var list = vaultLoad("dollars", []);
+  list.push({ fn: fn, t: Date.now(), tokens: tokens, bin: bitsStr, name: "F" + fn + " " + dollarName(fn) });
+  list.sort(function (a, b) { return b.t - a.t; });
+  list = list.slice(0, 200);
+  lsSetTry("dollars", list);
+}
+function vaultDeleteCombo(i){
+  var list = vaultLoad("combos", []).filter(function (e) { return e.i !== i; });
+  lsSetTry("combos", list); renderVault();
+}
+function vaultDeleteDollar(t){
+  var list = vaultLoad("dollars", []).filter(function (e) { return e.t !== t; });
+  lsSetTry("dollars", list); renderVault();
+}
+function downloadFile(name, text){
+  try {
+    var blob = new Blob([text], { type: "text/plain" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  } catch (e) { log1("download failed: " + e.message); }
+}
+function renderVault(){
+  var idx = lsGet("vault_index");
+  el("resumeLine").textContent = "resume at " + (idx === null ? "0" : idx);
+  var cl = el("comboList"); cl.innerHTML = "";
+  var combosList = vaultLoad("combos", []);
+  if (!combosList.length) cl.innerHTML = "<p class='note'>No saved combos yet. RUN the engine, then SAVE — or wait for an automatic sampled save.</p>";
+  combosList.forEach(function (e) {
+    var row = document.createElement("div"); row.className = "vrow";
+    var nm = document.createElement("span"); nm.className = "nm";
+    nm.textContent = "combo " + e.i + " — " + new Date(e.t).toLocaleString();
+    var open = document.createElement("button"); open.textContent = "OPEN";
+    open.addEventListener("click", function () { openCombo(e); });
+    var dl = document.createElement("button"); dl.textContent = "DOWNLOAD";
+    dl.addEventListener("click", function () {
+      downloadFile("combo_" + String(e.i).padStart(10, "0") + ".txt",
+        "combo " + e.i + "\nfirst 256 bits: " + e.bits + "\nsnapshot: first " + (SNAP_BYTES * 8) + " bits, base64:\n" + e.snap + "\n");
+    });
+    var del = document.createElement("button"); del.textContent = "DELETE"; del.className = "danger";
+    del.addEventListener("click", function () { vaultDeleteCombo(e.i); });
+    row.appendChild(nm); row.appendChild(open); row.appendChild(dl); row.appendChild(del);
+    cl.appendChild(row);
+  });
+  var dl2 = el("dollarList"); dl2.innerHTML = "";
+  var dlist = vaultLoad("dollars", []);
+  if (!dlist.length) dl2.innerHTML = "<p class='note'>No =$ records yet. Run a =$ line in the =$ terminal.</p>";
+  dlist.forEach(function (e) {
+    var row = document.createElement("div"); row.className = "vrow";
+    var nm = document.createElement("span"); nm.className = "nm";
+    nm.textContent = "F" + e.fn + " " + dollarName(e.fn) + " — " + new Date(e.t).toLocaleString();
+    var open = document.createElement("button"); open.textContent = "OPEN";
+    open.addEventListener("click", function () {
+      el("vaultDetail").innerHTML = "";
+      var pre = document.createElement("pre");
+      pre.textContent = "tokens: " + e.tokens + "\nbin: " + e.bin + "\n" + e.name;
+      pre.style.whiteSpace = "pre-wrap"; pre.style.wordBreak = "break-all";
+      el("vaultDetail").appendChild(pre);
+    });
+    var del = document.createElement("button"); del.textContent = "DELETE"; del.className = "danger";
+    del.addEventListener("click", function () { vaultDeleteDollar(e.t); });
+    row.appendChild(nm); row.appendChild(open); row.appendChild(del);
+    dl2.appendChild(row);
+  });
+}
+function openCombo(e){
+  try {
+    var snap = b64ToBytes(e.snap || "");
+    bits.fill(0);
+    bits.set(snap.subarray(0, Math.min(snap.length, BYTES)));
+    combos = e.i; cursor = indexLow(); nextSaveAt = combos + 500;
+    log1("loaded combo " + e.i + " (snapshot: first " + (SNAP_BYTES * 8) + " bits; rest zero)");
+    persistState(); refreshHud(); renderCanvas();
+  } catch (err) { log1("load failed: " + err.message); }
+}
+function saveSnapshotOffer(){
+  var now = Date.now();
+  if (now - lastSaveMs < 5000) return;
+  if (combos % 500 !== 0) return;
+  if (vaultSaveCombo()) { lastSaveMs = now; log1("saved combo " + combos); }
+}
+
+/* ================= TONE PLAYER ================= */
+var actx = null;
+function playTone(hz){
+  hz = Math.max(20, Math.min(20000, hz));
+  try {
+    if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === "suspended") actx.resume();
+    var t0 = actx.currentTime;
+    var osc = actx.createOscillator(), g = actx.createGain();
+    osc.type = "sine"; osc.frequency.value = hz;
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.linearRampToValueAtTime(0.36, t0 + 0.02);
+    g.gain.setValueAtTime(0.36, t0 + 0.48);
+    g.gain.linearRampToValueAtTime(0.0001, t0 + 0.5);
+    osc.connect(g); g.connect(actx.destination);
+    osc.start(t0); osc.stop(t0 + 0.52);
+  } catch (e) { logD("tone failed: " + e.message); }
+}
+/* ================= CANVAS VIEWPORT ================= */
+var cellPx = 6, viewOx = 0, viewOy = 0, followCursor = true;
+var cv = null, ctx2d = null, off = null, offCtx = null;
+function viewDims(){
+  var cols = Math.max(10, Math.floor(600 / cellPx)), rows = Math.max(8, Math.floor(240 / cellPx));
+  return { cols: cols, rows: rows };
+}
+function brightChannel(v){
+  return Math.max(0, Math.min(255, Math.trunc(v * brightness + 10)));
+}
+function renderCanvas(){
+  try {
+    if (!cv) { cv = el("cv"); ctx2d = cv.getContext("2d"); off = document.createElement("canvas"); offCtx = off.getContext("2d"); }
+    var d = viewDims(), cols = d.cols, rows = d.rows;
+    off.width = cols; off.height = rows;
+    var img = offCtx.createImageData(cols, rows), px = img.data;
+    var maxCol = Math.min(5000, viewOx + cols), maxRow = Math.min(5000, viewOy + rows);
+    for (var r = 0; r < rows; r++) {
+      for (var c = 0; c < cols; c++) {
+        var vx = viewOx + c, vy = viewOy + r, o = (r * cols + c) * 4;
+        var i = vy * 5000 + vx;
+        if (vx < maxCol && vy < maxRow && getBit(i)) {
+          var col = palette[colorIdx[i]] || palette[0];
+          px[o] = brightChannel((col >> 16) & 255); px[o + 1] = brightChannel((col >> 8) & 255);
+          px[o + 2] = brightChannel(col & 255); px[o + 3] = 255;
+        } else { px[o] = 16; px[o + 1] = 24; px[o + 2] = 29; px[o + 3] = 255; }
+      }
+    }
+    offCtx.putImageData(img, 0, 0);
+    ctx2d.imageSmoothingEnabled = false;
+    ctx2d.clearRect(0, 0, cv.width, cv.height);
+    ctx2d.drawImage(off, 0, 0, cols * cellPx, rows * cellPx);
+    el("viewinfo").textContent = "x " + viewOx + "-" + (maxCol - 1) + "  y " + viewOy + "-" + (maxRow - 1) +
+      "  cell " + cellPx + "px  brightness " + brightness.toFixed(2) + "  color " + argbHex(palette[curColorIdx]);
+  } catch (e) { /* canvas unavailable in this environment; state still works */ }
+}
+function ensureCursorVisible(){
+  if (!followCursor) return;
+  var d = viewDims(), cx = cursor % 5000, cy = Math.floor(cursor / 5000);
+  if (cx < viewOx || cx >= viewOx + d.cols || cy < viewOy || cy >= viewOy + d.rows) {
+    viewOx = Math.max(0, Math.min(5000 - d.cols, cx - Math.floor(d.cols / 2)));
+    viewOy = Math.max(0, Math.min(5000 - d.rows, cy - Math.floor(d.rows / 2)));
+  }
+}
+function refreshHud(){
+  el("hud").textContent = "combos: " + combos + "  idx " + cursor + "  color " + argbHex(palette[curColorIdx]);
+  el("binwin").textContent = firstBits(256);
+}
+function refreshAll(){ refreshHud(); renderCanvas(); }
+
+/* ================= =$ EXECUTION ================= */
+function runDollarFunction(fn){
+  var g = groupOf(fn), p = dollarParam(fn);
+  if (g < 0) { logD("unknown function F" + fn); return; }
+  if (g === 0) { setBitAt(p, true); logD("F" + fn + " " + GROUP_NAMES[0] + " " + p + " — set bit " + p); }
+  else if (g === 1) { setBitAt(p, false); logD("F" + fn + " CLEAR " + p + " — cleared bit " + p); }
+  else if (g === 2) { var b = getBit(p); setBitAt(p, !b); logD("F" + fn + " FLIP " + p + " — bit " + p + " now " + (b ? 0 : 1)); }
+  else if (g === 3) { logD("bit " + p + " = " + getBit(p)); }
+  else if (g === 4) { setCurrentColorIndex(p); logD("F" + fn + " COLOR " + p + " — color " + argbHex(palette[curColorIdx])); }
+  else if (g === 5) { searchCombo(p); logD("F" + fn + " JUMP " + p + " — jumped to " + p); }
+  else if (g === 6) { fillRow(p, true); logD("F" + fn + " FILL ROW " + p + " — row " + p + " set"); }
+  else if (g === 7) { brightness = Math.max(0.5, Math.min(2.0, p)); logD("F" + fn + " BRIGHT " + p.toFixed(2)); }
+  else if (g === 8) { var pr = PROGRAMS[p]; logD("F" + fn + " OPEN " + p + " — " + pr[0] + ": " + pr[1]); }
+  else if (g === 9) { cursor = Math.max(0, Math.min(TOTAL - 1, p)); logD("F" + fn + " CURSOR " + p); }
+  else if (g === 10) { var c = hsvToArgb(((p % 1000) / 1000) * 360, 1, (Math.floor(p / 1000)) / 1000); var r = setCurrentColor(c); logD("F" + fn + " SHEET " + p + " #" + sheetHex(p).slice(1) + (r.nearest ? " — nearest in palette" : "")); }
+  else if (g === 11) { playTone(p); logD("F" + fn + " TONE " + p + "Hz"); }
+  ensureCursorVisible(); refreshAll(); persistState();
+}
+function executeDollarLine(line){
+  var d = decodeDollarLine(line);
+  if (d.error) { logD(d.error); return; }
+  logD("bin: " + d.bits);
+  if (groupOf(d.fn) < 0) { logD("unknown function F" + d.fn); return; }
+  logD("F" + d.fn + " " + dollarName(d.fn));
+  runDollarFunction(d.fn);
+  vaultSaveDollar(d.fn, line.trim(), d.bits);
+}
+function listDollar(page){
+  page = Math.max(1, Math.min(20012, page | 0 || 1));
+  var start = (page - 1) * 50 + 1;
+  logD("page " + page + " of 20012");
+  for (var fn = start; fn < start + 50 && fn <= 1000600; fn++) {
+    logD("F" + fn + " " + dollarSequence(fn) + " F" + fn + " " + dollarName(fn));
+  }
+}
+function processDollarLine(line){
+  line = (line || "").trim();
+  if (!line) return;
+  if (line === "list" || /^list\s+\d+$/.test(line)) {
+    var p = 1, m = line.match(/^list\s+(\d+)$/);
+    if (m) p = parseInt(m[1], 10);
+    listDollar(p); return;
+  }
+  if (line === "help") {
+    logD("=$ tokens are =$1 and =$2, 1 to 20 per line.");
+    logD("A line runs immediately: it decodes to a binary string,");
+    logD("runs function F<number>, and is saved to the vault.");
+    logD("list [N] — list functions, 50 per page, 20012 pages.");
+    logD("clear — clear this log.");
+    return;
+  }
+  if (line === "clear") { el("logD").textContent = ""; return; }
+  executeDollarLine(line);
+}
+
+/* ================= TERMINAL 1 COMMANDS ================= */
+function printHelp(){
+  log1("commands:");
+  log1("<0/1> ......... write bits");
+  log1("shield ........ write 0");
+  log1("sword ......... write 1");
+  log1("run ........... start engine");
+  log1("stop .......... stop engine");
+  log1("clear ......... clear canvas");
+  log1("jump <n> ...... jump to combo n");
+  log1("save .......... save combo now");
+  log1("files ......... open files");
+  log1("echo <text> ... echo text");
+  log1("status ........ show status");
+  log1("time .......... show time");
+  log1("bin <bits> .... write bits");
+  log1("scan .......... refresh display");
+  log1("color <#hex> .. set color");
+  log1("colors ........ list color sheets");
+  log1("programs ...... list programs");
+  log1("=hide ......... hide form");
+  log1("=3 ............ packet board");
+  log1("=x369 ......... send 369 packets");
+  log1("=phonecall .... phone call");
+  log1("packet+1 ...... send 1 packet");
+  log1("=grab ......... grab panel");
+  log1("grab <msg> .... send grab message");
+  log1("=$ ............ dollar functions");
+  log1("vault ......... files vault");
+}
+function printStatus(){
+  log1("STATUS — sim, not real device data");
+  log1("device: Monster Web Terminal");
+  log1("model: browser");
+  log1("os: web");
+  log1("note: simulated values — nothing is read from this phone");
+}
+function doSearch(arg){
+  var j;
+  if (/^0b/i.test(arg)) {
+    var b = arg.replace(/[^01]/g, "").slice(-64);
+    if (!b) { log1("invalid number"); return; }
+    j = parseInt(b, 2);
+  } else {
+    j = parseInt(arg, 10);
+    if (isNaN(j)) { log1("invalid number"); return; }
+  }
+  searchCombo(j);
+  log1("jumped to " + combos + " (" + firstBits(64) + ")");
+  ensureCursorVisible(); refreshAll(); persistState();
+}
+function saveNow(){
+  try {
+    if (vaultSaveCombo()) log1("saved combo " + combos);
+    else log1("save failed");
+  } catch (e) { log1("save failed: " + e.message); }
+  renderVault();
+}
+function startEngine(){
+  if (running) return;
+  running = true; el("btnRun").textContent = "STOP";
+  log1("engine started");
+}
+function stopEngine(){
+  if (!running) return;
+  running = false; el("btnRun").textContent = "RUN";
+  log1("engine stopped");
+  persistState();
+}
+function showPanel(name){
+  var ids = { main: "panel-main", dollar: "panel-dollar", vault: "panel-vault" };
+  Object.keys(ids).forEach(function (k) { el(ids[k]).classList.toggle("on", k === name); });
+  if (name === "vault") renderVault();
+  if (name === "main") renderCanvas();
+}
+function cycleTerminals(){
+  if (el("panel-main").classList.contains("on")) showPanel("dollar");
+  else if (el("panel-dollar").classList.contains("on")) showPanel("vault");
+  else showPanel("main");
+}
+function showOverlay(id){
+  ["ovPacket", "ovCall", "ovGrab", "ovHide", "ovColor"].forEach(function (o) { el(o).classList.remove("on"); });
+  if (id) el(id).classList.add("on");
+}
+function processLine(raw){
+  var line = (raw || "").trim();
+  if (!line) return;
+  if (line.slice(0, 2) === "=$") { processDollarLine(line); return; }
+  if (/^[01]+$/.test(line)) { writeBitsStr(line); ensureCursorVisible(); refreshAll(); persistState(); return; }
+  var sp = line.search(/\s/);
+  var cmd = (sp < 0 ? line : line.slice(0, sp)).toLowerCase();
+  var arg = sp < 0 ? "" : line.slice(sp + 1);
+  if (cmd === "help") printHelp();
+  else if (cmd === "shield") { swordMode = false; writeBit(false); ensureCursorVisible(); refreshAll(); persistState(); }
+  else if (cmd === "sword") { swordMode = true; writeBit(true); ensureCursorVisible(); refreshAll(); persistState(); }
+  else if (cmd === "run") startEngine();
+  else if (cmd === "stop") stopEngine();
+  else if (cmd === "clear") { clearEngine(); nextSaveAt = 500; log1("cleared"); refreshAll(); persistState(); }
+  else if (cmd === "jump") doSearch(arg);
+  else if (cmd === "save") saveNow();
+  else if (cmd === "files" || cmd === "vault") showPanel("vault");
+  else if (cmd === "echo") log1(arg);
+  else if (cmd === "status") printStatus();
+  else if (cmd === "time") { var d = new Date(); log1("time: " + ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2) + ":" + ("0" + d.getSeconds()).slice(-2)); }
+  else if (cmd === "bin") { var b = arg.replace(/\s+/g, ""); writeBitsStr(b); ensureCursorVisible(); refreshAll(); persistState(); }
+  else if (cmd === "scan") { refreshAll(); log1("display refreshed"); }
+  else if (cmd === "color") {
+    var r = applyColor(arg);
+    if (r) log1("color set (" + argbHex(r.color) + (r.nearest ? " — nearest in palette" : "") + ")");
+    else log1("bad color: " + arg);
+    refreshAll(); persistState();
+  }
+  else if (cmd === "colors") {
+    SHEETS.forEach(function (sh) { log1(sh.name + ": " + sh.hex.join(" ")); });
+  }
+  else if (cmd === "programs") {
+    PROGRAMS.forEach(function (p, i) { log1((i + 1) + ". " + p[0] + " — " + p[1]); });
+  }
+  else if (cmd === "=hide") openHide();
+  else if (cmd === "=3") openPacketBoard();
+  else if (cmd === "=x369") sendPacketBoard(true);
+  else if (cmd === "=phonecall") openCall();
+  else if (cmd === "packet+1") sendPacket1();
+  else if (cmd === "=grab") openGrab();
+  else if (cmd === "grab") {
+    if (!arg) log1("grab: empty");
+    else sendGrabMessage(arg);
+  }
+  else if (cmd === "=$") processDollarLine(arg);
+  else log1("unknown: " + cmd + " — type help");
+}
+/* ================= VALIDATION (same rules as the app) ================= */
+function validIPv4(s){
+  s = (s || "").trim();
+  var parts = s.split(".");
+  if (parts.length !== 4) return false;
+  for (var i = 0; i < 4; i++) {
+    if (!/^\d{1,3}$/.test(parts[i])) return false;
+    var v = parseInt(parts[i], 10);
+    if (v < 0 || v > 255) return false;
+  }
+  return true;
+}
+function parsePort(s){
+  var v = parseInt((s || "").trim(), 10);
+  if (isNaN(v) || v < 1 || v > 65535) return -1;
+  return v;
+}
+function sleep(ms){ return new Promise(function (res) { setTimeout(res, ms); }); }
+
+/* ================= PACKET BOARD (HTTP POST, real results) ================= */
+var sessionSent = 0, packetSending = false, packetCancel = false;
+function packetHz(){
+  var p = parseInt(el("pktHz").value, 10) || 5;
+  return Math.max(1, Math.min(20, p));
+}
+function openPacketBoard(){
+  sessionSent = 0;
+  el("pktHz").value = "5"; el("hzLabel").textContent = "5 Hz";
+  showOverlay("ovPacket");
+  logPkt("packet board open — session cap reset (200 / 369).");
+}
+function postPacket(ip, port, bodyText){
+  var url = "http://" + ip + ":" + port + "/";
+  var ctrl = null, timer = null;
+  try { ctrl = new AbortController(); timer = setTimeout(function () { ctrl.abort(); }, 5000); } catch (e) { ctrl = null; }
+  var opts = { method: "POST", body: bodyText };
+  if (ctrl) opts.signal = ctrl.signal;
+  return fetch(url, opts).then(function (r) {
+    if (timer) clearTimeout(timer);
+    return { ok: true, status: r.status };
+  }).catch(function (e) {
+    if (timer) clearTimeout(timer);
+    return { ok: false, error: (e && e.name ? e.name + ": " : "") + (e && e.message ? e.message : String(e)) };
+  });
+}
+function sendPacketBoard(extended){
+  if (packetSending) { logPkt("already sending"); return; }
+  var ip = el("pktIp").value, port = parsePort(el("pktPort").value), msg = el("pktMsg").value;
+  if (!validIPv4(ip)) { logPkt("bad ip"); log1("bad ip"); return; }
+  if (port < 0) { logPkt("bad port"); log1("bad port"); return; }
+  var cap = extended ? 369 : 200;
+  var allowed = cap - sessionSent;
+  if (allowed <= 0) { logPkt("session cap " + cap + " reached"); return; }
+  var total = Math.min(extended ? 369 : 3, allowed);
+  var gapMs = Math.floor(1000 / packetHz());
+  packetSending = true; packetCancel = false;
+  logPkt("sending " + total + " packet(s) to " + ip + ":" + port + " at " + packetHz() + " Hz (web request, not UDP)");
+  var i = 0, done = 0;
+  function step(){
+    if (packetCancel) { packetSending = false; logPkt("stopped"); persistPacketFields(); return; }
+    if (i >= total) { packetSending = false; logPkt("done: " + done + " sent"); persistPacketFields(); return; }
+    postPacket(ip, port, msg).then(function (r) {
+      sessionSent++; done++;
+      logPkt("sent " + done + "/" + total + (r.ok ? " — HTTP " + r.status : " — FAILED: " + r.error));
+      i++;
+      sleep(gapMs).then(step);
+    });
+  }
+  step();
+}
+function sendPacket1(){
+  var ip = lsGet("call_ip") || el("pktIp").value;
+  if (!ip || !validIPv4(ip)) { log1("no call ip"); return; }
+  var port = parsePort(el("pktPort").value);
+  if (port < 0) port = 9000;
+  postPacket(ip, port, "packet+1").then(function (r) {
+    log1(r.ok ? "packet+1 sent — HTTP " + r.status : "packet+1 failed: " + r.error);
+  });
+}
+function persistPacketFields(){
+  lsSet("pkt_ip", el("pktIp").value); lsSet("pkt_port", el("pktPort").value);
+  lsSet("pkt_msg", el("pktMsg").value); lsSet("pkt_hz", el("pktHz").value);
+}
+function restorePacketFields(){
+  var ip = lsGet("pkt_ip"), pt = lsGet("pkt_port"), mg = lsGet("pkt_msg"), hz = lsGet("pkt_hz");
+  if (ip !== null) el("pktIp").value = ip;
+  if (pt !== null) el("pktPort").value = pt;
+  if (mg !== null) el("pktMsg").value = mg;
+  if (hz !== null) { el("pktHz").value = hz; el("hzLabel").textContent = hz + " Hz"; }
+}
+
+/* ================= CALL PANEL ================= */
+function openCall(){
+  var n = lsGet("call_number");
+  if (n !== null) el("callNum").value = n;
+  var ip = lsGet("call_ip");
+  if (ip !== null) el("callIp").value = ip;
+  showOverlay("ovCall");
+}
+function callGo(){
+  var ip = el("callIp").value, port = parsePort(el("callPort").value);
+  var num = (el("callNum").value || "").replace(/\D/g, "");
+  if (!validIPv4(ip)) { el("callStatus").textContent += "bad ip\n"; return; }
+  if (port < 0) { el("callStatus").textContent += "bad port\n"; return; }
+  if (num.length !== 10) { el("callStatus").textContent += "need 10 digit number\n"; return; }
+  lsSet("call_number", num); lsSet("call_ip", ip);
+  el("callStatus").textContent += "number saved. Sending one labeled web request (not a UDP knock)…\n";
+  postPacket(ip, port, "CALL " + num).then(function (r) {
+    el("callStatus").textContent += r.ok ? "request returned HTTP " + r.status + " — the Monster app will NOT hear this as a call.\n"
+      : "request failed: " + r.error + " — nothing was delivered.\n";
+  });
+}
+
+/* ================= GRAB PANEL ================= */
+var grabSending = false, grabCancel = false;
+function openGrab(){
+  var slots = document.querySelectorAll(".grabIp");
+  for (var i = 0; i < slots.length; i++) { var v = lsGet("grab_ip" + i); if (v !== null) slots[i].value = v; }
+  showOverlay("ovGrab");
+}
+function grabPacketBytes(text){
+  var payload = new TextEncoder().encode(text);
+  var out = new Uint8Array(10 + payload.length);
+  out[0] = 0x47; out[1] = 0x52; out[2] = 0x41; out[3] = 0x42; out[4] = 0x21;
+  out[5] = 0;
+  out[6] = (payload.length >> 24) & 255; out[7] = (payload.length >> 16) & 255;
+  out[8] = (payload.length >> 8) & 255; out[9] = payload.length & 255;
+  out.set(payload, 10);
+  return out;
+}
+function postGrabBytes(ip, bytesArr){
+  var url = "http://" + ip + ":9100/";
+  var ctrl = null, timer = null;
+  try { ctrl = new AbortController(); timer = setTimeout(function () { ctrl.abort(); }, 5000); } catch (e) {}
+  var opts = { method: "POST", body: bytesArr };
+  if (ctrl) opts.signal = ctrl.signal;
+  return fetch(url, opts).then(function (r) {
+    if (timer) clearTimeout(timer);
+    return { ok: true, status: r.status };
+  }).catch(function (e) {
+    if (timer) clearTimeout(timer);
+    return { ok: false, error: (e && e.name ? e.name + ": " : "") + (e && e.message ? e.message : String(e)) };
+  });
+}
+function sendGrabMessage(text){
+  if (grabSending) { logGrab("already sending"); log1("grab already sending"); return; }
+  var slots = document.querySelectorAll(".grabIp"), ips = [];
+  for (var i = 0; i < slots.length; i++) {
+    var v = (slots[i].value || "").trim();
+    lsSet("grab_ip" + i, v);
+    if (v) ips.push(v);
+  }
+  if (!text) { log1("grab: empty"); return; }
+  if (!ips.length) { logGrab("grab: no ips"); log1("grab: no ips"); return; }
+  grabSending = true; grabCancel = false;
+  var pkt = grabPacketBytes(text);
+  logGrab("grab: sending to " + ips.length + " IP(s), x4 each, web requests (not UDP)");
+  var ii = 0;
+  function nextIp(){
+    if (grabCancel || ii >= ips.length) { grabSending = false; logGrab("grab sent"); return; }
+    var ip = ips[ii++];
+    var c = 0;
+    function one(){
+      if (grabCancel) { grabSending = false; logGrab("grab stopped"); return; }
+      if (c >= 4) { sleep(200).then(nextIp); return; }
+      c++;
+      postGrabBytes(ip, pkt).then(function (r) {
+        logGrab(ip + " copy " + c + "/4 " + (r.ok ? "— HTTP " + r.status : "— FAILED: " + r.error));
+        one();
+      });
+    }
+    one();
+  }
+  nextIp();
+}
+
+/* ================= HIDE FORM ================= */
+var HIDE_LABELS = ["Device Name","Model","Manufacturer","Android Version","Build Number","Carrier","Phone Number","IMEI","Serial","WiFi MAC","Bluetooth MAC","IP Address","Location","Owner","Notes"];
+function buildHideForm(){
+  var wrap = el("hideFields"); wrap.innerHTML = "";
+  HIDE_LABELS.forEach(function (lab, i) {
+    var l = document.createElement("label"); l.textContent = lab;
+    var inp = document.createElement("input"); inp.type = "text"; inp.id = "hide_" + i;
+    inp.addEventListener("input", saveHideForm);
+    wrap.appendChild(l); wrap.appendChild(inp);
+  });
+}
+function saveHideForm(){
+  var vals = [];
+  for (var i = 0; i < 15; i++) { var v = el("hide_" + i).value.replace(/[\r\n]/g, ""); vals.push(v); }
+  lsSet("hide", JSON.stringify(vals));
+}
+function openHide(){
+  var vals = [];
+  try { vals = JSON.parse(lsGet("hide") || "[]"); } catch (e) { vals = []; }
+  for (var i = 0; i < 15; i++) el("hide_" + i).value = vals[i] || "";
+  showOverlay("ovHide");
+}
+
+/* ================= COLOR PANEL ================= */
+var curSheet = 0;
+function renderSheetTabs(){
+  var t = el("sheetTabs"); t.innerHTML = "";
+  SHEETS.forEach(function (sh, i) {
+    var b = document.createElement("button"); b.textContent = sh.name;
+    b.addEventListener("click", function () { curSheet = i; renderSwatches(); });
+    t.appendChild(b);
+  });
+}
+function renderSwatches(){
+  var w = el("swatches"); w.innerHTML = "";
+  SHEETS[curSheet].hex.forEach(function (hx) {
+    var s = document.createElement("span"); s.className = "swatch"; s.style.background = hx;
+    s.addEventListener("click", function () {
+      var r = applyColor(hx);
+      if (r) log1("color set (" + argbHex(r.color) + (r.nearest ? " — nearest in palette" : "") + ")");
+      refreshAll(); persistState();
+    });
+    w.appendChild(s);
+  });
+}
+
+/* ================= ENGINE LOOP / UI TICK ================= */
+var lastFpsT = Date.now(), fpsCombos = 0, fpsRate = 0;
+setInterval(function (){
+  if (!running) return;
+  var t0 = Date.now(), budget = 10;
+  var n = 0;
+  while (Date.now() - t0 < budget) { for (var k = 0; k < 8192; k++) increment(); n += 8192; }
+  var now = Date.now();
+  if (now - lastTickOfferMs > 83) {
+    lastTickOfferMs = now;
+    if (combos >= nextSaveAt) { nextSaveAt = combos + 500; saveSnapshotOffer(); }
+  }
+  fpsCombos += n;
+  if (now - lastFpsT >= 1000) { fpsRate = Math.round(fpsCombos * 1000 / (now - lastFpsT)); fpsCombos = 0; lastFpsT = now; }
+  if (now - (window.__lastPersist || 0) > 2000) { window.__lastPersist = now; persistState(); }
+}, 16);
+setInterval(function (){
+  refreshHud();
+  if (el("panel-main").classList.contains("on")) renderCanvas();
+  if (running) { /* 1-second tick line, like the app */ }
+}, 1000);
+window.addEventListener("pagehide", persistState);
+window.addEventListener("beforeunload", persistState);
+
+/* ================= WIRING ================= */
+function wire(){
+  el("enterBtn").addEventListener("click", function () { var v = el("cmd").value; el("cmd").value = ""; processLine(v); el("cmd").focus(); });
+  el("cmd").addEventListener("keydown", function (e) { if (e.key === "Enter") { var v = el("cmd").value; el("cmd").value = ""; processLine(v); } });
+  el("dEnter").addEventListener("click", function () { var v = el("dinput").value; el("dinput").value = ""; processDollarLine(v); el("dinput").focus(); });
+  el("dinput").addEventListener("keydown", function (e) { if (e.key === "Enter") { var v = el("dinput").value; el("dinput").value = ""; processDollarLine(v); } });
+  el("dList").addEventListener("click", function () { listDollar(1); });
+  el("dClear").addEventListener("click", function () { el("logD").textContent = ""; });
+  ["btnSwap", "btnSwap2", "btnSwap3"].forEach(function (id) { el(id).addEventListener("click", cycleTerminals); });
+  el("btnSword").addEventListener("click", function () { swordMode = true; writeBit(true); ensureCursorVisible(); refreshAll(); persistState(); });
+  el("btnShield").addEventListener("click", function () { swordMode = false; writeBit(false); ensureCursorVisible(); refreshAll(); persistState(); });
+  el("btnRun").addEventListener("click", function () { if (running) stopEngine(); else startEngine(); });
+  el("btnSave").addEventListener("click", saveNow);
+  el("btnFiles").addEventListener("click", function () { showPanel("vault"); });
+  el("btnColor").addEventListener("click", function () { renderSheetTabs(); renderSwatches(); showOverlay("ovColor"); });
+  el("btnPkt").addEventListener("click", openPacketBoard);
+  el("btnHide").addEventListener("click", openHide);
+  el("btnGrab").addEventListener("click", openGrab);
+  el("btnCall").addEventListener("click", openCall);
+  el("btnScan").addEventListener("click", function () { refreshAll(); log1("display refreshed"); });
+  el("btnClear").addEventListener("click", function () { clearEngine(); nextSaveAt = 500; log1("cleared"); refreshAll(); persistState(); });
+  el("panL").addEventListener("click", function () { var d = viewDims(); viewOx = Math.max(0, viewOx - 1); renderCanvas(); });
+  el("panR").addEventListener("click", function () { var d = viewDims(); viewOx = Math.min(5000 - d.cols, viewOx + 1); renderCanvas(); });
+  el("panU").addEventListener("click", function () { viewOy = Math.max(0, viewOy - 1); renderCanvas(); });
+  el("panD").addEventListener("click", function () { var d = viewDims(); viewOy = Math.min(5000 - d.rows, viewOy + 1); renderCanvas(); });
+  el("zoomIn").addEventListener("click", function () { cellPx = cellPx >= 12 ? 12 : cellPx * 2; renderCanvas(); });
+  el("zoomOut").addEventListener("click", function () { cellPx = cellPx <= 3 ? 3 : cellPx / 2; renderCanvas(); });
+  el("followBtn").addEventListener("click", function () { followCursor = !followCursor; el("followBtn").textContent = "FOLLOW: " + (followCursor ? "ON" : "OFF"); });
+  el("toCursor").addEventListener("click", function () { ensureCursorVisible(); viewOx = Math.max(0, Math.min(5000 - viewDims().cols, (cursor % 5000) - Math.floor(viewDims().cols / 2))); viewOy = Math.max(0, Math.min(5000 - viewDims().rows, Math.floor(cursor / 5000) - Math.floor(viewDims().rows / 2))); renderCanvas(); });
+  el("cv").addEventListener("click", function (e) {
+    try {
+      var r = cv.getBoundingClientRect();
+      var cx = Math.floor((e.clientX - r.left) / r.width * viewDims().cols);
+      var cy = Math.floor((e.clientY - r.top) / r.height * viewDims().rows);
+      var idx = (viewOy + cy) * 5000 + (viewOx + cx);
+      if (idx >= 0 && idx < TOTAL) { setBitAt(idx, swordMode); cursor = idx; ensureCursorVisible(); refreshAll(); persistState(); }
+    } catch (err) {}
+  });
+  el("vStart").addEventListener("click", function () {
+    var idx = parseInt(lsGet("vault_index") || "0", 10) || 0;
+    searchCombo(idx); nextSaveAt = combos + 500;
+    log1("resumed at " + combos);
+    showPanel("main"); startEngine(); refreshAll();
+  });
+  el("vStop").addEventListener("click", function () { stopEngine(); persistState(); renderVault(); });
+  el("vRefresh").addEventListener("click", renderVault);
+  el("pktHz").addEventListener("input", function () { el("hzLabel").textContent = el("pktHz").value + " Hz"; });
+  el("pktSend").addEventListener("click", function () { sendPacketBoard(false); });
+  el("pkt369").addEventListener("click", function () { sendPacketBoard(true); });
+  el("pktStop").addEventListener("click", function () { packetCancel = true; });
+  el("pktClose").addEventListener("click", function () { packetCancel = true; persistPacketFields(); showOverlay(null); });
+  el("callGo").addEventListener("click", callGo);
+  el("callEnd").addEventListener("click", function () { showOverlay(null); });
+  el("grabSend").addEventListener("click", function () { sendGrabMessage(el("grabMsg").value); });
+  el("grabStop").addEventListener("click", function () { grabCancel = true; });
+  el("grabClose").addEventListener("click", function () { grabCancel = true; showOverlay(null); });
+  el("hideClose").addEventListener("click", function () { saveHideForm(); showOverlay(null); });
+  el("hexApply").addEventListener("click", function () {
+    var r = applyColor(el("hexField").value);
+    if (r) log1("color set (" + argbHex(r.color) + (r.nearest ? " — nearest in palette" : "") + ")");
+    else log1("bad color: " + el("hexField").value);
+    refreshAll(); persistState();
+  });
+  el("colorClose").addEventListener("click", function () { showOverlay(null); });
+}
+
+/* ================= BOOT ================= */
+buildHideForm();
+restoreState();
+restorePacketFields();
+wire();
+renderVault();
+refreshAll();
+(function boot(){
+  var lines = ["MONSTER TERMINAL WEB v1.0", "canvas 5000x5000", "functions 1000600", "ready", "type help"];
+  var i = 0;
+  function next(){
+    if (i < lines.length) { log1(lines[i]); i++; setTimeout(next, 300); }
+  }
+  next();
+  logD("=$ terminal ready. Tokens are =$1 and =$2. Type help for how it works.");
+})();
+
+/* Test hooks (harmless in production; used for verification). */
+window.__mt = {
+  processLine: processLine, processDollarLine: processDollarLine,
+  decodeDollarLine: decodeDollarLine, dollarName: dollarName, dollarParam: dollarParam,
+  groupOf: groupOf, dollarSequence: dollarSequence, listDollar: listDollar,
+  getBit: getBit, setBitAt: setBitAt, increment: increment, searchCombo: searchCombo,
+  saveNow: saveNow, vaultLoad: vaultLoad, validIPv4: validIPv4, parsePort: parsePort,
+  applyColor: applyColor, startEngine: startEngine, stopEngine: stopEngine,
+  get combos(){ return combos; }, get cursor(){ return cursor; },
+  get running(){ return running; }, persistState: persistState, restoreState: restoreState
+};
+</script>
+</body>
+</html>
