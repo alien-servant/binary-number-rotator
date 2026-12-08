@@ -3,6 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Monster Terminal">
+<meta name="theme-color" content="#111111">
+<link rel="manifest" href="monster-manifest.json">
+<link rel="apple-touch-icon" href="monster-icon-192.png">
+<link rel="icon" type="image/png" href="monster-icon-192.png">
 <title>Monster Terminal</title>
 <style>
   * { box-sizing: border-box; }
@@ -47,6 +55,7 @@
   }
   document.getElementById("go").addEventListener("click", unlock);
   document.getElementById("pw").addEventListener("keydown", function(e) { if (e.key === "Enter") unlock(); });
+  if ("serviceWorker" in navigator) { navigator.serviceWorker.register("monster-sw.js"); }
 </script>
 </body>
 </html>
