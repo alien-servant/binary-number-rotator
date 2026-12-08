@@ -3,518 +3,283 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
-<meta name="color-scheme" content="dark" />
+<meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
 <title>BinaryX Phone Screen</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f2f2f2; --panel: #ffffff; --ink: #111111; --muted: #555555;
+    --line: #b0b0b0; --btn: #ffffff; --field: #ffffff;
+    --active-bg: #111111; --active-ink: #ffffff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #111111; --panel: #1c1c1c; --ink: #f0f0f0; --muted: #aaaaaa;
+      --line: #555555; --btn: #222222; --field: #000000;
+      --active-bg: #f0f0f0; --active-ink: #111111;
+    }
+  }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  [hidden] { display: none !important; }
   html, body { height: 100%; }
   body {
-    margin: 0; overflow: hidden; color: #ffd9d4;
-    background:
-      repeating-linear-gradient(115deg, rgba(255,32,32,.05) 0 2px, transparent 2px 26px),
-      radial-gradient(120% 90% at 50% 0%, #2a0303 0%, #0d0101 55%, #000 100%);
-    font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    margin: 0; overflow: hidden; background: var(--bg); color: var(--ink);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   }
-  button, input { font: inherit; }
-  button { cursor: pointer; color: inherit; }
+  button, input { font: inherit; color: inherit; }
+  button {
+    cursor: pointer; background: var(--btn); border: 1px solid var(--line);
+    border-radius: 6px;
+  }
+  button:active { background: var(--active-bg); color: var(--active-ink); }
+  button:disabled { opacity: .5; cursor: default; }
+  button:focus-visible, input:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
 
-  /* octagon cut corners, used across the whole phone */
   .app {
-    position: relative;
-    height: 100dvh; width: 100%; max-width: 640px; margin: 0 auto;
-    display: grid; grid-template-rows: minmax(0, 1fr) calc(112px + env(safe-area-inset-bottom));
+    position: relative; height: 100%; height: 100dvh;
+    width: 100%; max-width: 640px; margin: 0 auto;
+    display: grid; grid-template-rows: minmax(0, 1fr) calc(64px + env(safe-area-inset-bottom));
     grid-template-columns: minmax(0, 1fr);
   }
   .app > * { min-width: 0; }
-
-  /* ---------- phone shell: red alien cyberpunk octagon frame ---------- */
-  .screen-shell {
-    margin: 4px 4px 0; padding: 4px; min-height: 0;
-    clip-path: polygon(34px 0, calc(100% - 34px) 0, 100% 34px, 100% calc(100% - 34px),
-                       calc(100% - 34px) 100%, 34px 100%, 0 calc(100% - 34px), 0 34px);
-    background:
-      repeating-linear-gradient(90deg, rgba(255,70,70,.55) 0 10px, rgba(90,4,4,.9) 10px 20px) top / 100% 4px no-repeat,
-      repeating-linear-gradient(90deg, rgba(255,70,70,.55) 0 10px, rgba(90,4,4,.9) 10px 20px) bottom / 100% 4px no-repeat,
-      linear-gradient(155deg, #ff2a2a 0%, #7d0a0a 22%, #1c0202 48%, #5c0606 76%, #ff3838 100%);
-    filter: drop-shadow(0 0 18px rgba(255,20,20,.35));
-  }
-  /* The screen itself: empty and black. No BinaryX, no code, nothing
-     on it until it is touched. 6,000 x 6,000 virtual pixels inside. */
+  .screen-shell { margin: 6px 6px 0; min-height: 0; }
   .screen {
     position: relative; overflow: hidden; background: #000; height: 100%;
-    clip-path: polygon(31px 0, calc(100% - 31px) 0, 100% 31px, 100% calc(100% - 31px),
-                       calc(100% - 31px) 100%, 31px 100%, 0 calc(100% - 31px), 0 31px);
+    border: 1px solid var(--line); border-radius: 8px;
     touch-action: none; user-select: none; -webkit-user-select: none;
   }
   .screen canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-  #arms { z-index: 1; pointer-events: none; }
-  /* dented depth: edges sink into the phone */
-  .screen::before {
-    content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
-    background:
-      radial-gradient(38% 26% at 0% 0%, rgba(0,0,0,.92), rgba(0,0,0,0) 70%),
-      radial-gradient(38% 26% at 100% 0%, rgba(0,0,0,.92), rgba(0,0,0,0) 70%),
-      radial-gradient(38% 26% at 0% 100%, rgba(0,0,0,.92), rgba(0,0,0,0) 70%),
-      radial-gradient(38% 26% at 100% 100%, rgba(0,0,0,.92), rgba(0,0,0,0) 70%),
-      linear-gradient(180deg, rgba(0,0,0,.88), rgba(0,0,0,0) 9%, rgba(0,0,0,0) 91%, rgba(0,0,0,.88)),
-      linear-gradient(90deg, rgba(0,0,0,.88), rgba(0,0,0,0) 7%, rgba(0,0,0,0) 93%, rgba(0,0,0,.88));
-    box-shadow:
-      inset 0 26px 34px rgba(0,0,0,.95), inset 0 -26px 34px rgba(0,0,0,.95),
-      inset 26px 0 34px rgba(0,0,0,.95), inset -26px 0 34px rgba(0,0,0,.95);
-  }
-  .screen::after {
-    content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none;
-    box-shadow:
-      inset 0 10px 18px -10px rgba(255,60,60,.30),
-      inset 0 -12px 20px -12px rgba(255,30,30,.34);
-    opacity: .45; transition: opacity .4s ease;
-  }
-  .app.awake .screen::after { opacity: 1; }
+  #printLayer { z-index: 1; pointer-events: none; }
 
-  /* ---------- phone chin below the screen (keeps the screen size) ---------- */
   .chin {
-    position: relative; margin: 0 4px 4px; cursor: pointer;
-    clip-path: polygon(28px 0, calc(100% - 28px) 0, 100% 28px, 100% calc(100% - 28px),
-                       calc(100% - 28px) 100%, 28px 100%, 0 calc(100% - 28px), 0 28px);
-    background:
-      repeating-linear-gradient(115deg, rgba(255,40,40,.16) 0 3px, transparent 3px 22px),
-      linear-gradient(180deg, #300404, #0c0101 55%, #1e0303);
-    box-shadow: inset 0 1px 0 rgba(255,90,90,.5);
+    position: relative; margin: 6px; cursor: pointer;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
   }
-  .chin::before, .chin::after {
-    content: ""; position: absolute; left: 50%; top: 50%;
-    transform: translate(-50%, -50%);
-    clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%);
+  .chinBtn {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    min-width: 84px; min-height: 44px; padding: 0 12px;
+    font-weight: 700; font-size: 13px;
   }
-  .chin::before {
-    width: 52px; height: 52px;
-    background: linear-gradient(160deg, #ff4040, #6d0808 60%, #ff2a2a);
-    filter: drop-shadow(0 0 10px rgba(255,30,30,.65));
+  .chinBtn.left { left: 10px; }
+  .chinBtn.right { right: 10px; }
+  .chinBtn.center {
+    left: 50%; transform: translate(-50%, -50%); min-width: 124px;
+    background: var(--active-bg); color: var(--active-ink); letter-spacing: .08em;
   }
-  .chin::after { width: 42px; height: 42px; background: #070000; }
+  .chinBtn.active { background: var(--active-bg); color: var(--active-ink); }
 
-  /* ---------- tiny code window across the very top (after touch) ---------- */
   .topbar {
     position: absolute; top: 0; left: 0; right: 0; z-index: 13;
     display: flex; gap: 6px; align-items: stretch;
-    padding: calc(7px + env(safe-area-inset-top)) 34px 7px;
-    background: linear-gradient(180deg, rgba(46,3,3,.96), rgba(5,0,0,.92));
-    border-bottom: 1px solid rgba(255,64,64,.65);
-    box-shadow: 0 6px 22px rgba(255,0,0,.22);
-    transform: translateY(-115%); opacity: 0; visibility: hidden;
-    transition: transform .42s cubic-bezier(.22,.9,.28,1), opacity .3s ease, visibility .42s;
+    padding: calc(6px + env(safe-area-inset-top)) 8px 6px;
+    background: var(--panel); border-bottom: 1px solid var(--line);
+    transform: translateY(-115%); opacity: 0; visibility: hidden; pointer-events: none;
+    transition: transform .15s ease, opacity .15s ease, visibility .15s;
   }
-  .app.awake .topbar { transform: none; opacity: 1; visibility: visible; }
+  .app.awake .topbar { transform: none; opacity: 1; visibility: visible; pointer-events: auto; }
   .topcode {
-    flex: 1 1 auto; min-width: 0; overflow: hidden; padding: 4px 10px 5px;
-    background: #050000;
-    clip-path: polygon(9px 0, calc(100% - 9px) 0, 100% 9px, 100% calc(100% - 9px),
-                       calc(100% - 9px) 100%, 9px 100%, 0 calc(100% - 9px), 0 9px);
-    box-shadow: inset 0 0 0 1px rgba(255,64,64,.5), inset 0 2px 10px rgba(0,0,0,.95);
+    flex: 1 1 auto; min-width: 0; overflow: hidden; padding: 4px 8px 5px;
+    background: var(--field); border: 1px solid var(--line); border-radius: 6px;
   }
-  #topMeta {
-    font-size: 8.5px; letter-spacing: .14em; color: #ff8a7a;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  }
-  #topCode {
-    font-size: 11px; line-height: 1.25; letter-spacing: .08em; color: #ffe9e4;
-    white-space: nowrap; overflow: hidden; text-shadow: 0 0 8px rgba(255,40,40,.8);
-  }
-  .topbar button, .vault button, .fxall button, .deckrow2 button {
-    clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px),
-                       calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px);
-    font-family: Orbitron, "IBM Plex Mono", monospace; font-weight: 700;
-    background: linear-gradient(180deg, #3d0505, #120101);
-    box-shadow: inset 0 0 0 1px rgba(255,80,80,.65), inset 0 1px 0 rgba(255,180,170,.35);
-    color: #ffd9d4;
-  }
-  .topbar button { flex: none; min-height: 38px; padding: 0 13px; font-size: 10.5px; letter-spacing: .14em; border: 0; }
-  #engineToggle {
-    background: linear-gradient(180deg, #c41414, #570404);
-    box-shadow: inset 0 0 0 1px rgba(255,150,140,.8), 0 0 14px rgba(255,20,20,.45);
-  }
-  #engineToggle.start {
-    color: #1a0000;
-    background: linear-gradient(180deg, #ffb3a3, #ff3838 55%, #a80d0d);
-  }
-  .topbar button:active, .vault button:active, .deckrow2 button:active { filter: brightness(1.5); }
+  #topMeta { font-size: 9px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #topCode { font-size: 11px; line-height: 1.3; letter-spacing: .06em; white-space: nowrap; overflow: hidden; }
+  .topbar button { flex: none; min-height: 38px; padding: 0 12px; font-size: 11px; font-weight: 700; }
+  #engineToggle { background: var(--active-bg); color: var(--active-ink); }
+  #engineToggle.start { background: var(--btn); color: var(--ink); }
 
-  /* ---------- files vault ---------- */
   .vault {
     position: absolute; inset: 0; z-index: 12; overflow-y: auto;
     overscroll-behavior: contain; touch-action: pan-y;
-    padding: calc(64px + env(safe-area-inset-top)) 14px 245px;
-    background: linear-gradient(180deg, rgba(24,1,1,.98), rgba(0,0,0,.99));
+    padding: calc(60px + env(safe-area-inset-top)) 14px 440px;
+    background: var(--panel);
   }
-  .vault[hidden] { display: none; }
   .vault-head { display: flex; gap: 10px; align-items: flex-start; justify-content: space-between; }
-  .vault h2 {
-    margin: 0; font-family: Orbitron, monospace; font-size: 16px;
-    letter-spacing: .3em; color: #ffe9e4; text-shadow: 0 0 12px rgba(255,30,30,.8);
-  }
-  #vaultStats { margin: 4px 0 0; font-size: 11px; line-height: 1.5; color: #ff9d8f; }
-  .vault button { min-height: 40px; padding: 0 15px; flex: none; border: 0; font-size: 10px; letter-spacing: .16em; }
+  .vault h2 { margin: 0; font-size: 16px; letter-spacing: .2em; }
+  #vaultStats { margin: 4px 0 0; font-size: 11px; line-height: 1.5; color: var(--muted); }
+  .vault button { min-height: 40px; padding: 0 14px; flex: none; font-size: 11px; font-weight: 700; }
   .vault-open { display: flex; gap: 7px; margin: 14px 0 10px; }
   .vault-open input {
-    flex: 1 1 auto; min-width: 0; min-height: 40px; padding: 0 12px;
-    background: #050000; border: 1px solid rgba(255,64,64,.55);
-    color: #ffe9e4; font-size: 14px; outline: 0;
-    clip-path: polygon(9px 0, calc(100% - 9px) 0, 100% 9px, 100% calc(100% - 9px),
-                       calc(100% - 9px) 100%, 9px 100%, 0 calc(100% - 9px), 0 9px);
+    flex: 1 1 auto; min-width: 0; min-height: 40px; padding: 0 10px;
+    background: var(--field); border: 1px solid var(--line); border-radius: 6px;
+    font-size: 14px; outline: 0;
   }
   .file-detail {
-    border: 1px solid rgba(255,64,64,.55); padding: 10px 12px; margin-bottom: 12px;
-    background: #0a0000; font-size: 11.5px; line-height: 1.65; color: #ffd9d4; word-break: break-all;
+    border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; margin-bottom: 12px;
+    font-size: 11.5px; line-height: 1.65; word-break: break-all;
   }
-  .file-detail .bits { color: #fff; letter-spacing: .06em; }
+  .file-detail .bits { letter-spacing: .06em; }
   .file-detail button { margin-top: 8px; }
-  .vault h3 { margin: 12px 0 6px; font-size: 10.5px; letter-spacing: .24em; color: #ff8a7a; }
+  .vault h3 { margin: 12px 0 6px; font-size: 11px; letter-spacing: .18em; color: var(--muted); }
   .filerow {
     display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 10px; align-items: center;
-    padding: 7px 0; border-bottom: 1px solid rgba(255,64,64,.18);
+    padding: 7px 0; border-bottom: 1px solid var(--line);
   }
-  .filerow .fname { font-size: 12px; color: #ffe9e4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .filerow .fswap { font-size: 10.5px; color: #c97a6e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .vault-note { margin: 14px 0 0; font-size: 11px; line-height: 1.55; color: #c97a6e; }
+  .filerow .fname { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .filerow .fswap { font-size: 10.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .vault-note { margin: 14px 0 0; font-size: 11px; line-height: 1.55; color: var(--muted); }
 
-  /* ---------- FX panel: overlay drawer above the keyboard ---------- */
   .fxpanel {
     display: none; position: absolute; z-index: 11;
-    left: 10px; right: 10px; top: calc(58px + env(safe-area-inset-top)); bottom: 230px;
+    left: 8px; right: 8px; top: calc(56px + env(safe-area-inset-top));
+    bottom: min(440px, 52vh);
     overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y;
-    background: linear-gradient(180deg, rgba(34,2,2,.98), rgba(4,0,0,.99));
-    padding: 14px 14px 18px;
-    clip-path: polygon(22px 0, calc(100% - 22px) 0, 100% 22px, 100% calc(100% - 22px),
-                       calc(100% - 22px) 100%, 22px 100%, 0 calc(100% - 22px), 0 22px);
-    box-shadow: inset 0 0 0 1px rgba(255,64,64,.6);
+    background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
+    padding: 12px 14px 16px;
   }
   .fxpanel.open { display: block; }
-  .fxpanel h2 {
-    margin: 2px 0 4px; font-family: Orbitron, monospace; font-size: 13px;
-    letter-spacing: .22em; color: #ffe9e4; text-shadow: 0 0 10px rgba(255,30,30,.8);
-  }
-  .fxpanel .how { margin: 0 0 10px; font-size: 11.5px; line-height: 1.55; color: #ff9d8f; }
-  .fxpanel .how b { color: #fff; }
-  .fxpanel h3 { margin: 14px 0 6px; font-size: 10.5px; letter-spacing: .24em; color: #ff8a7a; }
+  .fxpanel h2 { margin: 2px 0 4px; font-size: 13px; letter-spacing: .16em; }
+  .fxpanel .how { margin: 0 0 10px; font-size: 11.5px; line-height: 1.55; color: var(--muted); }
+  .fxpanel .how b { color: var(--ink); }
+  .fxpanel h3 { margin: 14px 0 6px; font-size: 11px; letter-spacing: .18em; color: var(--muted); }
   .fxrow {
-    display: grid; grid-template-columns: 74px minmax(0,1fr) 52px; gap: 10px; align-items: center;
-    padding: 3px 0; border-bottom: 1px solid rgba(255,64,64,.14);
+    display: grid; grid-template-columns: 64px minmax(0,1fr) 48px; gap: 10px; align-items: center;
+    padding: 3px 0; border-bottom: 1px solid var(--line);
   }
-  .fxrow .code { font-size: 11px; color: #c97a6e; letter-spacing: .06em; }
-  .fxrow .name { font-size: 12.5px; color: #ffd9d4; min-width: 0; }
-  .fxrow .tog {
-    min-height: 40px; font-size: 15px; font-weight: 700; border: 0;
-    font-family: Orbitron, monospace; color: #a85a4e; background: #0d0000;
-    clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px),
-                       calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px);
-    box-shadow: inset 0 0 0 1px rgba(255,64,64,.45);
-  }
-  .fxrow .tog[aria-pressed="true"] {
-    color: #1a0000;
-    background: linear-gradient(180deg, #ffb3a3, #ff3838 55%, #a80d0d);
-    box-shadow: 0 0 14px rgba(255,30,30,.55);
-  }
+  .fxrow .code { font-size: 11px; color: var(--muted); }
+  .fxrow .name { font-size: 12.5px; min-width: 0; }
+  .fxrow .tog { min-height: 38px; font-size: 15px; font-weight: 700; color: var(--muted); }
+  .fxrow .tog[aria-pressed="true"] { background: var(--active-bg); color: var(--active-ink); }
   .fxall { display: flex; gap: 8px; margin: 4px 0 2px; }
-  .fxall button { flex: 1; min-height: 44px; border: 0; letter-spacing: .12em; font-size: 11px; }
+  .fxall button { flex: 1; min-height: 42px; font-size: 11px; font-weight: 700; }
 
-  /* ---------- octagon red alien keyboard, pulled up by touch ---------- */
   .keyboard {
-    position: absolute; z-index: 20; left: 4px; right: 4px; bottom: 4px;
-    padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
-    display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr);
-    clip-path: polygon(34px 0, calc(100% - 34px) 0, 100% 34px, 100% calc(100% - 26px),
-                       calc(100% - 26px) 100%, 26px 100%, 0 calc(100% - 26px), 0 34px);
-    background:
-      repeating-linear-gradient(115deg, rgba(255,40,40,.10) 0 3px, transparent 3px 24px),
-      linear-gradient(180deg, #420505 0%, #160101 38%, #050000 100%);
-    box-shadow: inset 0 1px 0 rgba(255,120,110,.75), inset 0 0 42px rgba(255,0,0,.20);
-    transform: translateY(108%); opacity: 0; visibility: hidden;
-    transition: transform .45s cubic-bezier(.22,.9,.28,1), opacity .3s ease, visibility .45s;
+    position: absolute; z-index: 20; left: 6px; right: 6px;
+    bottom: calc(70px + env(safe-area-inset-bottom));
+    padding: 8px 10px 10px;
+    display: grid; gap: 7px; grid-template-columns: minmax(0, 1fr);
+    background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
+    transform: translateY(108%); opacity: 0; visibility: hidden; pointer-events: none;
+    transition: transform .15s ease, opacity .15s ease, visibility .15s;
   }
-  .app.awake .keyboard { transform: none; opacity: 1; visibility: visible; }
-  .kb-handle {
-    justify-self: center; width: 74px; height: 9px;
-    clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 100%, 0 100%);
-    background: linear-gradient(90deg, transparent, #ff3838, transparent);
-    filter: drop-shadow(0 0 6px rgba(255,30,30,.9));
-  }
+  .app.awake .keyboard { transform: none; opacity: 1; visibility: visible; pointer-events: auto; }
+  .kb-handle { justify-self: center; width: 56px; height: 5px; border-radius: 3px; background: var(--line); }
   #termOut {
-    min-height: 15px; font-size: 10.5px; line-height: 1.45; letter-spacing: .04em;
-    color: #ff9d8f; white-space: pre-wrap; word-break: break-all; text-align: center;
+    min-height: 15px; font-size: 10.5px; line-height: 1.45;
+    color: var(--muted); white-space: pre-wrap; word-break: break-all; text-align: center;
   }
   .termline {
-    display: flex; align-items: center; gap: 8px; min-width: 0; padding: 0 16px;
-    background: linear-gradient(180deg, #050000, #1c0202);
-    clip-path: polygon(13px 0, calc(100% - 13px) 0, 100% 13px, 100% calc(100% - 13px),
-                       calc(100% - 13px) 100%, 13px 100%, 0 calc(100% - 13px), 0 13px);
-    box-shadow: inset 0 0 0 1px rgba(255,80,80,.7), inset 0 3px 14px rgba(0,0,0,.95);
+    display: flex; align-items: center; gap: 8px; min-width: 0; padding: 0 12px;
+    background: var(--field); border: 1px solid var(--line); border-radius: 6px;
   }
-  .prompt { flex: none; color: #ff5040; font-size: 15px; font-weight: 700; text-shadow: 0 0 8px rgba(255,30,30,.9); }
+  .prompt { flex: none; font-size: 15px; font-weight: 700; }
   #code, #eqInput {
     flex: 1 1 0; width: 0; min-width: 0; border: 0; outline: 0; background: transparent;
-    color: #fff; caret-color: #ff5040;
-    font-size: 17px; letter-spacing: .14em; min-height: 50px; padding: 0;
-    text-shadow: 0 0 9px rgba(255,40,40,.85);
+    font-size: 17px; letter-spacing: .14em; min-height: 48px; padding: 0;
   }
-  #code::placeholder, #eqInput::placeholder { color: #8a4438; letter-spacing: .14em; font-size: 17px; }
-
-  .keys { display: grid; grid-template-columns: 1fr 1fr .52fr; gap: 8px; }
-  .keys button {
-    min-height: 78px; border: 0; padding: 6px 0 4px;
-    clip-path: polygon(20px 0, calc(100% - 20px) 0, 100% 20px, 100% calc(100% - 20px),
-                       calc(100% - 20px) 100%, 20px 100%, 0 calc(100% - 20px), 0 20px);
-    background: linear-gradient(180deg, #4d0606, #180101 58%, #2b0303);
-    box-shadow: inset 0 0 0 1px rgba(255,90,90,.75), inset 0 1px 0 rgba(255,190,180,.5),
-                inset 0 -14px 22px rgba(0,0,0,.75);
-    color: #ffe9e4;
-  }
-  .keys button:active {
-    background: linear-gradient(180deg, #ffb3a3, #ff3838 55%, #a80d0d);
-    color: #1a0000;
-  }
-  .keys .digit {
-    display: block; font-family: Orbitron, monospace; font-weight: 800;
-    font-size: 38px; line-height: 1; text-shadow: 0 0 14px rgba(255,30,30,.95);
-  }
-  .keys .sub {
-    display: block; margin-top: 3px; font-family: Orbitron, monospace;
-    font-size: 9px; letter-spacing: .34em; color: #ff8a7a;
-  }
-  .keys button:active .sub { color: #570404; }
-  #keyDel .digit { font-size: 26px; padding-top: 7px; }
-
+  #code::placeholder, #eqInput::placeholder { color: var(--muted); }
+  .keys { display: grid; grid-template-columns: 1fr 1fr .52fr; gap: 7px; }
+  .keys button { min-height: 66px; padding: 4px 0; }
+  .keys .digit { display: block; font-weight: 700; font-size: 34px; line-height: 1; }
+  .keys .sub { display: block; margin-top: 3px; font-size: 9px; letter-spacing: .24em; color: var(--muted); }
+  .keys button:active .sub { color: inherit; }
+  #keyDel .digit { font-size: 24px; padding-top: 6px; }
   #run, .bigRun {
-    border: 0; min-height: 54px; padding: 0 16px;
-    font-family: Orbitron, monospace; font-weight: 800; font-size: 14px; letter-spacing: .26em;
-    color: #fff;
-    clip-path: polygon(18px 0, calc(100% - 18px) 0, 100% 18px, 100% calc(100% - 18px),
-                       calc(100% - 18px) 100%, 18px 100%, 0 calc(100% - 18px), 0 18px);
-    background: linear-gradient(180deg, #ff5a4a 0%, #d40f0f 45%, #7d0505 100%);
-    box-shadow: inset 0 1px 0 rgba(255,220,210,.9), inset 0 -12px 20px rgba(60,0,0,.65),
-                0 0 26px rgba(255,20,20,.5);
-    text-shadow: 0 1px 6px rgba(60,0,0,.9);
+    min-height: 50px; padding: 0 16px; font-weight: 700; font-size: 14px; letter-spacing: .18em;
+    background: var(--active-bg); color: var(--active-ink);
   }
-  #run:active, .bigRun:active { transform: translateY(1px); filter: brightness(1.25); }
-  .deckrow2 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; }
-  .deckrow2 button { min-height: 42px; border: 0; padding: 0 6px; font-size: 10px; letter-spacing: .16em; }
+  .deckrow2 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .deckrow2.three { grid-template-columns: repeat(3, 1fr); }
+  .deckrow2 button { min-height: 42px; padding: 0 6px; font-size: 10.5px; font-weight: 700; }
+  .front7 { display: grid; gap: 5px; grid-template-columns: minmax(0, 1fr); }
+  .front7-label { font-size: 9.5px; letter-spacing: .16em; color: var(--muted); text-align: center; }
+  .front7-row { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+  .frontbtn {
+    min-height: 50px; padding: 4px 2px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  }
+  .frontbtn .num { font-weight: 700; font-size: 22px; line-height: 1; }
+  .frontbtn .tag { font-size: 8px; letter-spacing: .14em; color: var(--muted); }
+  .frontbtn:active .tag { color: inherit; }
   #status, #eqStatus {
-    min-height: 14px; font-size: 10px; letter-spacing: .06em; color: #c97a6e;
+    min-height: 14px; font-size: 10px; color: var(--muted);
     text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
-  .shake { animation: shake .32s ease; }
+  .shake { animation: shake .2s ease; }
   @keyframes shake { 25% { transform: translateX(-4px); } 55% { transform: translateX(4px); } 80% { transform: translateX(-2px); } }
 
-  /* ---------- chin hardware buttons: switch terminals ---------- */
-  .chinBtn {
-    position: absolute; top: 50%; transform: translateY(-50%); z-index: 2;
-    min-width: 76px; min-height: 46px; padding: 0 12px; border: 0;
-    clip-path: polygon(13px 0, calc(100% - 13px) 0, 100% 13px, 100% calc(100% - 13px),
-                       calc(100% - 13px) 100%, 13px 100%, 0 calc(100% - 13px), 0 13px);
-    background: linear-gradient(180deg, #4d0606, #180101 58%, #2b0303);
-    box-shadow: inset 0 0 0 1px rgba(255,90,90,.75), inset 0 1px 0 rgba(255,190,180,.5);
-    font-family: Orbitron, monospace; font-weight: 800; font-size: 12px;
-    letter-spacing: .14em; color: #ffb3a3;
-  }
-  .chinBtn.left { left: 16px; }
-  .chinBtn.right { right: 16px; }
-  .chinBtn.active {
-    color: #1a0000;
-    background: linear-gradient(180deg, #ffb3a3, #ff3838 55%, #a80d0d);
-    box-shadow: 0 0 16px rgba(255,30,30,.6);
-  }
-  .chinBtn:active { filter: brightness(1.4); }
-
-  /* ---------- keyboard panels: Terminal 1 and the =system ---------- */
-  .kbpanel { display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr); }
-  .kbpanel[hidden] { display: none; }
-  .deckrow2.three { grid-template-columns: repeat(3, 1fr); }
-  #eqLogWrap {
-    background: #050000; padding: 7px 12px 8px;
-    clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px),
-                       calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px);
-    box-shadow: inset 0 0 0 1px rgba(255,80,80,.55);
-  }
-  #eqLogWrap[hidden] { display: none; }
-  .eqLogHead {
-    font-family: Orbitron, monospace; font-size: 9px; letter-spacing: .26em;
-    color: #ff8a7a; margin-bottom: 4px;
-  }
-  #eqLog {
-    max-height: 76px; overflow-y: auto; overscroll-behavior: contain;
-    font-size: 10.5px; line-height: 1.6; color: #ffd9d4; word-break: break-all;
-  }
-  .eqhint {
-    font-size: 10.5px; line-height: 1.5; color: #ff9d8f; text-align: center;
-  }
-  .eqhint b { color: #fff; }
+  .kbpanel { display: grid; gap: 7px; grid-template-columns: minmax(0, 1fr); }
+  #eqLogWrap { background: var(--field); border: 1px solid var(--line); border-radius: 6px; padding: 7px 10px 8px; }
+  .eqLogHead { font-size: 9px; letter-spacing: .2em; color: var(--muted); margin-bottom: 4px; }
+  #eqLog { max-height: 72px; overflow-y: auto; overscroll-behavior: contain; font-size: 10.5px; line-height: 1.6; word-break: break-all; }
+  .eqhint { font-size: 10.5px; line-height: 1.5; color: var(--muted); text-align: center; }
+  .eqhint b { color: var(--ink); }
   #eqInput { font-size: 15px; letter-spacing: .03em; }
   #eqInput::placeholder { font-size: 13px; letter-spacing: .02em; }
   .eqkeys { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; }
   .eqnums { display: grid; grid-template-columns: repeat(11, 1fr); gap: 5px; }
-  .eqkeys button, .eqnums button {
-    min-height: 46px; border: 0; padding: 0 2px;
-    clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px),
-                       calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px);
-    background: linear-gradient(180deg, #4d0606, #180101 58%, #2b0303);
-    box-shadow: inset 0 0 0 1px rgba(255,90,90,.7), inset 0 1px 0 rgba(255,190,180,.45);
-    font-family: Orbitron, monospace; font-weight: 700; font-size: 15px; color: #ffe9e4;
-  }
-  .eqnums button { min-height: 42px; font-size: 13px; }
-  .eqkeys button:active, .eqnums button:active {
-    background: linear-gradient(180deg, #ffb3a3, #ff3838 55%, #a80d0d); color: #1a0000;
-  }
+  .eqkeys button, .eqnums button { min-height: 44px; padding: 0 2px; font-weight: 700; font-size: 15px; }
+  .eqnums button { min-height: 40px; font-size: 13px; }
 
-  /* ---------- metallic red screen: post-apocalyptic pixel buttons ---------- */
   .redscreen {
     position: absolute; inset: 0; z-index: 4;
-    display: flex; flex-direction: column; gap: 12px;
-    padding: 20px 16px calc(18px + env(safe-area-inset-bottom));
-    background:
-      repeating-linear-gradient(0deg, rgba(255,255,255,.05) 0 1px, transparent 1px 5px),
-      repeating-linear-gradient(90deg, rgba(0,0,0,.20) 0 1px, transparent 1px 5px),
-      repeating-linear-gradient(115deg, rgba(255,130,95,.10) 0 3px, transparent 3px 26px),
-      repeating-linear-gradient(97deg, transparent 0 34px, rgba(255,205,185,.05) 34px 35px, transparent 35px 71px),
-      radial-gradient(125% 82% at 50% 0%, #e02e1e 0%, #8a1008 42%, #3d0505 74%, #1c0202 100%);
+    display: flex; flex-direction: column; gap: 10px;
+    padding: 14px 12px calc(14px + env(safe-area-inset-bottom));
+    background: var(--bg);
   }
-  .redscreen[hidden] { display: none; }
-  .app.awake .redscreen { padding-top: calc(68px + env(safe-area-inset-top)); }
-  .redscreen::before, .redscreen::after {
-    content: ""; position: absolute; left: 0; right: 0; height: 10px; opacity: .75;
-    background: repeating-linear-gradient(45deg, #d8a94e 0 14px, #14060a 14px 28px);
-    pointer-events: none;
-  }
-  .redscreen::before { top: 0; }
-  .redscreen::after { bottom: 0; }
-  .redbuttons {
-    flex: 1 1 auto; min-height: 0;
-    display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
-  }
+  .app.awake .redscreen { padding-top: calc(62px + env(safe-area-inset-top)); }
+  .redbuttons { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .redbtn {
-    position: relative; border: 0; padding: 8px 6px; overflow: hidden;
+    padding: 8px 6px; overflow: hidden;
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-    clip-path: polygon(22px 0, calc(100% - 22px) 0, 100% 22px, 100% calc(100% - 22px),
-                       calc(100% - 22px) 100%, 22px 100%, 0 calc(100% - 22px), 0 22px);
-    background:
-      radial-gradient(circle 5px at 18px 18px, #ffe9c9 0 2px, #8a6424 3px, rgba(0,0,0,.55) 5px, transparent 6px),
-      radial-gradient(circle 5px at calc(100% - 18px) 18px, #ffe9c9 0 2px, #8a6424 3px, rgba(0,0,0,.55) 5px, transparent 6px),
-      radial-gradient(circle 5px at 18px calc(100% - 18px), #ffe9c9 0 2px, #8a6424 3px, rgba(0,0,0,.55) 5px, transparent 6px),
-      radial-gradient(circle 5px at calc(100% - 18px) calc(100% - 18px), #ffe9c9 0 2px, #8a6424 3px, rgba(0,0,0,.55) 5px, transparent 6px),
-      repeating-linear-gradient(0deg, rgba(255,255,255,.045) 0 1px, transparent 1px 4px),
-      repeating-linear-gradient(90deg, rgba(0,0,0,.22) 0 1px, transparent 1px 4px),
-      repeating-linear-gradient(103deg, transparent 0 22px, rgba(255,205,185,.07) 22px 23px, transparent 23px 49px),
-      linear-gradient(160deg, #a32418 0%, #5c0d08 42%, #260404 78%, #47100a 100%);
-    box-shadow: inset 0 0 0 2px rgba(255,120,95,.5), inset 0 2px 0 rgba(255,215,195,.45),
-                inset 0 -18px 26px rgba(0,0,0,.8), inset 0 14px 22px rgba(255,90,60,.22);
-    color: #ffe9e4;
   }
   .redbtn:last-child:nth-child(odd) { grid-column: span 2; }
-  .redbtn::before {
-    content: ""; position: absolute; top: 13px; left: 50%; transform: translateX(-50%);
-    width: 9px; height: 9px; border-radius: 50%;
-    background: radial-gradient(circle at 35% 35%, #6d4a20, #2b1a05 70%);
-    box-shadow: inset 0 0 0 1px rgba(0,0,0,.7);
-  }
-  .redbtn .num {
-    font-family: Orbitron, monospace; font-weight: 800;
-    font-size: clamp(34px, 10vw, 56px); line-height: 1; color: #ffb3a3;
-    text-shadow: 0 2px 0 rgba(40,4,4,.9), 0 0 18px rgba(255,60,40,.75);
-  }
-  .redbtn .tag {
-    font-family: Orbitron, monospace; font-size: 9.5px; letter-spacing: .3em; color: #ff9d8f;
-  }
-  .redbtn:active { transform: translateY(2px); filter: brightness(1.45); }
-  .redbtn.active {
-    box-shadow: inset 0 0 0 3px rgba(255,190,80,.95), inset 0 2px 0 rgba(255,230,200,.6),
-                inset 0 -18px 26px rgba(0,0,0,.7), inset 0 14px 26px rgba(255,150,60,.4);
-    filter: brightness(1.22);
-  }
-  .redbtn.active::before {
-    background: radial-gradient(circle at 35% 35%, #fff3c4, #ffb02e 65%, #8a4d00);
-    box-shadow: 0 0 12px rgba(255,176,46,.95);
-  }
-  .redbtn:disabled { opacity: .55; }
-  .redscreen.ipopen .redbtn .num { font-size: clamp(23px, 7vw, 38px); }
+  .redbtn .num { font-weight: 700; font-size: clamp(32px, 10vw, 52px); line-height: 1; }
+  .redbtn .tag { font-size: 9.5px; letter-spacing: .22em; color: var(--muted); }
+  .redbtn.active { background: var(--active-bg); color: var(--active-ink); }
+  .redbtn.active .tag { color: inherit; }
+  .redscreen.ipopen .redbtn .num { font-size: clamp(22px, 7vw, 36px); }
   .redscreen.ipopen .redbtn .tag { display: none; }
 
-  /* ---------- ip search bar + =x6 send panel ---------- */
-  .ippanel {
-    flex: none; padding: 12px 14px 13px;
-    clip-path: polygon(18px 0, calc(100% - 18px) 0, 100% 18px, 100% calc(100% - 18px),
-                       calc(100% - 18px) 100%, 18px 100%, 0 calc(100% - 18px), 0 18px);
-    background:
-      repeating-linear-gradient(115deg, rgba(255,40,40,.08) 0 3px, transparent 3px 24px),
-      linear-gradient(180deg, #2b0303, #0c0101 60%, #1e0303);
-    box-shadow: inset 0 0 0 1px rgba(255,90,90,.65), inset 0 1px 0 rgba(255,190,180,.4);
-  }
-  .ippanel[hidden] { display: none; }
-  .ipLabel {
-    font-family: Orbitron, monospace; font-weight: 800; font-size: 12px;
-    letter-spacing: .26em; color: #ffb3a3; text-shadow: 0 0 10px rgba(255,40,40,.8);
-  }
+  .ippanel { flex: none; padding: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+  .ipLabel { font-weight: 700; font-size: 12px; letter-spacing: .2em; }
   .ipRow { display: flex; gap: 8px; margin-top: 9px; }
   #ipInput {
-    flex: 1 1 auto; min-width: 0; min-height: 52px; padding: 0 18px;
-    border-radius: 999px; border: 1px solid rgba(255,90,90,.7);
-    background: #050000; color: #fff; outline: 0;
-    font-size: 17px; letter-spacing: .05em; caret-color: #ff5040;
-    box-shadow: inset 0 3px 12px rgba(0,0,0,.95);
+    flex: 1 1 auto; min-width: 0; min-height: 50px; padding: 0 14px;
+    border-radius: 6px; border: 1px solid var(--line);
+    background: var(--field); outline: 0; font-size: 17px;
   }
-  #ipInput:focus { border-color: #ffb02e; box-shadow: 0 0 14px rgba(255,176,46,.45), inset 0 3px 12px rgba(0,0,0,.95); }
-  #ipInput::placeholder { color: #8a4438; }
-  #ipInput:disabled { opacity: .55; }
+  #ipInput::placeholder { color: var(--muted); }
   #ipEnter {
-    flex: none; min-height: 52px; padding: 0 20px; border: 0; border-radius: 999px;
-    font-family: Orbitron, monospace; font-weight: 800; font-size: 13px; letter-spacing: .18em;
-    color: #fff; text-shadow: 0 1px 6px rgba(60,0,0,.9);
-    background: linear-gradient(180deg, #ff5a4a 0%, #d40f0f 45%, #7d0505 100%);
-    box-shadow: inset 0 1px 0 rgba(255,220,210,.9), 0 0 20px rgba(255,20,20,.45);
+    flex: none; min-height: 50px; padding: 0 18px;
+    font-weight: 700; font-size: 13px; letter-spacing: .14em;
+    background: var(--active-bg); color: var(--active-ink);
   }
-  #ipEnter:active { filter: brightness(1.3); }
-  #ipEnter:disabled { opacity: .5; }
-  .ipNote { margin: 9px 2px 0; font-size: 10.5px; line-height: 1.55; color: #ff9d8f; }
-  #sendStatus { margin-top: 8px; min-height: 15px; font-size: 11.5px; line-height: 1.5; color: #ffe9e4; }
-  #sendLog {
-    margin-top: 4px; max-height: 116px; overflow-y: auto; overscroll-behavior: contain;
-    font-size: 10.5px; line-height: 1.55; color: #ffb3a3; word-break: break-all;
+  #myDeviceBtn {
+    width: 100%; margin-top: 8px; min-height: 48px; padding: 0 14px;
+    font-weight: 700; font-size: 12px; letter-spacing: .1em;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
-  #sendLog div { border-top: 1px solid rgba(255,80,80,.18); padding: 3px 0; }
-  #sendStop {
-    margin-top: 9px; width: 100%; min-height: 44px; border: 0;
-    clip-path: polygon(13px 0, calc(100% - 13px) 0, 100% 13px, 100% calc(100% - 13px),
-                       calc(100% - 13px) 100%, 13px 100%, 0 calc(100% - 13px), 0 13px);
-    background: linear-gradient(180deg, #ffb3a3, #ff3838 55%, #a80d0d);
-    font-family: Orbitron, monospace; font-weight: 800; font-size: 12px;
-    letter-spacing: .22em; color: #1a0000;
-  }
-  #sendStop[hidden] { display: none; }
+  .ipNote { margin: 9px 2px 0; font-size: 10.5px; line-height: 1.55; color: var(--muted); }
+  #sendStatus { margin-top: 8px; min-height: 15px; font-size: 11.5px; line-height: 1.5; }
+  #sendLog { margin-top: 4px; max-height: 110px; overflow-y: auto; overscroll-behavior: contain; font-size: 10.5px; line-height: 1.55; word-break: break-all; }
+  #sendLog div { border-top: 1px solid var(--line); padding: 3px 0; }
+  #sendStop { margin-top: 9px; width: 100%; min-height: 44px; font-weight: 700; font-size: 12px; letter-spacing: .18em; }
+
   @media (max-width: 430px) {
-    .topbar { padding-left: 30px; padding-right: 30px; }
-    .topbar button { padding: 0 9px; font-size: 9.5px; }
-    #run, .bigRun { font-size: 12px; letter-spacing: .18em; }
-    .keys button { min-height: 70px; }
-    .keys .digit { font-size: 33px; }
-    .chinBtn { min-width: 66px; padding: 0 8px; font-size: 11px; }
-    .chinBtn.left { left: 9px; } .chinBtn.right { right: 9px; }
-    .deckrow2 button { font-size: 9px; letter-spacing: .1em; padding: 0 3px; }
+    .topbar button { padding: 0 9px; font-size: 10px; }
+    #run, .bigRun { font-size: 12px; letter-spacing: .12em; }
+    .keys button { min-height: 60px; }
+    .keys .digit { font-size: 30px; }
+    .chinBtn { min-width: 72px; padding: 0 8px; font-size: 12px; }
+    .chinBtn.center { min-width: 108px; padding: 0 6px; }
+    .deckrow2 button { font-size: 9.5px; padding: 0 3px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .keyboard, .topbar, .screen::after { transition: none; }
+    .keyboard, .topbar { transition: none; }
+    .shake { animation: none; }
   }
 </style>
 </head>
 <body>
-<main class="app" id="app">
+<main class="app awake" id="app">
   <div class="screen-shell">
   <section class="screen" id="screen"
-    aria-label="Black 6000 by 6000 pixel screen, empty. Touch the screen to pull up the keyboard. Every printed 1 is a 3D sword and every printed 0 is a 3D shield.">
+    aria-label="6000 by 6000 pixel screen with the terminal and keyboard up. Touch the screen to pull up the keyboard. A printed 1 is a white pixel and a printed 0 is a black pixel.">
     <canvas id="pixels"></canvas>
-    <canvas id="arms" aria-hidden="true"></canvas>
+    <canvas id="printLayer" aria-hidden="true"></canvas>
 
-    <div class="topbar" id="topbar" aria-hidden="true">
+    <div class="topbar" id="topbar" aria-hidden="false">
       <div class="topcode" aria-label="BinaryX 0 1 code running">
         <div id="topMeta"></div>
         <div id="topCode"></div>
@@ -548,7 +313,7 @@
     <div class="fxpanel" id="fxpanel" aria-label="Graphics techniques built into the virtual pixels"></div>
 
     <div class="redscreen" id="redScreen" hidden
-      aria-label="Metallic red screen with post-apocalyptic buttons made of pixels. Push a button to run =x7 and enter an ip. Touch the red between buttons to pull up the keyboard.">
+      aria-label="Buttons screen. Push a button to run =x7 and enter an ip. Touch between the buttons to pull up the keyboard.">
       <div class="ippanel" id="ipPanel" hidden>
         <div class="ipLabel" id="ipLabel">IP — BUTTON 1</div>
         <div class="ipRow">
@@ -557,9 +322,11 @@
                  aria-label="IP address">
           <button id="ipEnter" type="button">ENTER</button>
         </div>
-        <p class="ipNote">ENTER runs =x6: real clank tones and 1 real POST request per
-          second to this ip for 10 seconds, 10 packs total. 8.4 GHz travels as data
-          inside each pack — a browser cannot transmit 8.4 GHz radio. If no web
+        <button id="myDeviceBtn" type="button"
+          aria-label="My device. Type your device ip once and tap to save it on this phone. After that, one tap fills it into the ip bar.">MY DEVICE</button>
+        <p class="ipNote" id="ipNote">MY DEVICE saves the ip you type on this phone only; after that, one tap fills it in here. ENTER runs =x6: real tones and 1 real POST request per
+          second to this ip for 10 seconds, 10 packs total. 8.5 GHz travels as data
+          inside each pack — a browser cannot transmit 8.5 GHz radio. If no web
           server answers at the ip, each pack fails and says so.</p>
         <div id="sendStatus" role="status"></div>
         <div id="sendLog" aria-label="=x6 pack results"></div>
@@ -572,16 +339,18 @@
 
   <div class="chin" id="chin">
     <button class="chinBtn left active" id="chinTerm1" type="button" aria-pressed="true"
-      aria-label="Switch to Terminal 1, shield and sword">0·1</button>
+      aria-label="Switch to Terminal 1, 0 and 1">0·1</button>
+    <button class="chinBtn center" id="pulsesBtn" type="button"
+      aria-label="8.4 pulses. Opens the ip bar. Enter sends 10 real network pulses, one per second for 10 seconds. 8.4 gigahertz travels as data inside each pulse; a browser cannot transmit 8.4 gigahertz radio.">8.4 PULSES</button>
     <button class="chinBtn right" id="chinEq" type="button" aria-pressed="false"
       aria-label="Switch to the second terminal, the =system">= SYS</button>
   </div>
 
-  <div class="keyboard" id="keyboard" aria-hidden="true" aria-label="Phone keyboard">
+  <div class="keyboard" id="keyboard" aria-hidden="false" aria-label="Phone keyboard">
     <div class="kb-handle" aria-hidden="true"></div>
 
     <div class="kbpanel" id="term1Panel" aria-label="Terminal 1, BinaryX keyboard, only 0 and 1">
-      <div id="termOut"></div>
+      <div id="termOut">1 = white pixel · 0 = black pixel</div>
       <div id="eqLogWrap" hidden>
         <div class="eqLogHead">=SYSTEM PRINTS · TERMINAL 1</div>
         <div id="eqLog"></div>
@@ -593,11 +362,11 @@
                placeholder="0101010101" aria-label="BinaryX code, only 0 and 1">
       </label>
       <div class="keys" role="group" aria-label="BinaryX keys">
-        <button id="key0" type="button" aria-label="Write 0, a shield">
-          <span class="digit">0</span><span class="sub">SHIELD</span>
+        <button id="key0" type="button" aria-label="Write 0, a black pixel">
+          <span class="digit">0</span><span class="sub">BLACK</span>
         </button>
-        <button id="key1" type="button" aria-label="Write 1, a sword">
-          <span class="digit">1</span><span class="sub">SWORD</span>
+        <button id="key1" type="button" aria-label="Write 1, a white pixel">
+          <span class="digit">1</span><span class="sub">WHITE</span>
         </button>
         <button id="keyDel" type="button" aria-label="Delete last digit">
           <span class="digit">&#9003;</span><span class="sub">DEL</span>
@@ -611,7 +380,7 @@
         <button id="eqSwitch" type="button" aria-label="Switch to the second terminal, the =system">= SYS</button>
         <button id="hideBtn" type="button" aria-label="Hide keyboard">&#9660; HIDE</button>
       </div>
-      <div id="status"></div>
+      <div id="status">Write only 0 and 1, then RUN PROGRAM</div>
     </div>
 
     <div class="kbpanel" id="term2Panel" hidden aria-label="Second terminal, the =system">
@@ -655,6 +424,19 @@
       </div>
       <div id="eqStatus"></div>
     </div>
+
+    <div class="front7" aria-label="The 7 buttons">
+      <div class="front7-label">7 BUTTONS · =x7 · TAP ONE FOR THE IP</div>
+      <div class="front7-row" role="group" aria-label="Buttons 1 to 7">
+        <button class="frontbtn" type="button" data-frontbtn="1" aria-label="Button 1, runs =x7, asks for the ip"><span class="num">1</span><span class="tag">+1</span></button>
+        <button class="frontbtn" type="button" data-frontbtn="2" aria-label="Button 2, runs =x7, asks for the ip"><span class="num">2</span><span class="tag">+1</span></button>
+        <button class="frontbtn" type="button" data-frontbtn="3" aria-label="Button 3, runs =x7, asks for the ip"><span class="num">3</span><span class="tag">+1</span></button>
+        <button class="frontbtn" type="button" data-frontbtn="4" aria-label="Button 4, runs =x7, asks for the ip"><span class="num">4</span><span class="tag">+1</span></button>
+        <button class="frontbtn" type="button" data-frontbtn="5" aria-label="Button 5, runs =x7, asks for the ip"><span class="num">5</span><span class="tag">+1</span></button>
+        <button class="frontbtn" type="button" data-frontbtn="6" aria-label="Button 6, runs =x7, asks for the ip"><span class="num">6</span><span class="tag">+1</span></button>
+        <button class="frontbtn" type="button" data-frontbtn="7" aria-label="Button 7, runs =x7, asks for the ip"><span class="num">7</span><span class="tag">+1</span></button>
+      </div>
+    </div>
   </div>
 </main>
 
@@ -668,9 +450,9 @@
 
   var screenEl = document.getElementById("screen");
   var pixCv = document.getElementById("pixels");
-  var armsCv = document.getElementById("arms");
+  var printCv = document.getElementById("printLayer");
   /* The grid the terminal last printed. Every cell is kept, 0s included,
-     because a printed 0 is a shield just as a printed 1 is a sword. */
+     because a printed 0 is a black cell just as a printed 1 is white. */
   var printGrid = null;
   var appEl = document.getElementById("app");
   var keyboardEl = document.getElementById("keyboard");
@@ -693,9 +475,12 @@
   var ipLabelEl = document.getElementById("ipLabel");
   var ipInputEl = document.getElementById("ipInput");
   var ipEnterEl = document.getElementById("ipEnter");
+  var myDeviceBtnEl = document.getElementById("myDeviceBtn");
   var sendStatusEl = document.getElementById("sendStatus");
   var sendLogEl = document.getElementById("sendLog");
   var sendStopEl = document.getElementById("sendStop");
+  var ipNoteEl = document.getElementById("ipNote");
+  var pulsesBtnEl = document.getElementById("pulsesBtn");
 
   function mkCanvas() { return document.createElement("canvas"); }
   var maskCv = mkCanvas(), tintCv = mkCanvas(), blurCv = mkCanvas(),
@@ -711,19 +496,22 @@
   function fmt(n) { return Math.round(n).toLocaleString("en-US"); }
   function clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
   function setStatus(s) { statusEl.textContent = s; eqStatusEl.textContent = s; }
-  /* The screen starts empty and black: no BinaryX anywhere on it.
-     Touching it like a normal touchscreen pulls the keyboard up;
-     hiding the keyboard leaves the screen clean again. */
+  /* The phone opens with the terminal and keyboard up, so there is
+     always something on the screen. HIDE puts the keyboard away and
+     touching the screen (or the chin) pulls it straight back up. */
   var awake = false;
-  var terminalMode = 1;   // 1 = shield/sword, 2 = the =system
-  function setAwake(on) {
+  var terminalMode = 1;   // 1 = 0/1 pixels, 2 = the =system
+  function setAwake(on, focusIt) {
     awake = !!on;
     appEl.classList.toggle("awake", awake);
     keyboardEl.setAttribute("aria-hidden", awake ? "false" : "true");
     topbarEl.setAttribute("aria-hidden", awake ? "false" : "true");
     if (awake) {
       refreshTop();
-      (terminalMode === 2 ? eqInputEl : codeEl).focus({ preventScroll: true });
+      if (focusIt !== false) {
+        try { (terminalMode === 2 ? eqInputEl : codeEl).focus({ preventScroll: true }); }
+        catch (err) { (terminalMode === 2 ? eqInputEl : codeEl).focus(); }
+      }
     } else {
       panelEl.classList.remove("open");
       var fxB = document.getElementById("fxbtn");
@@ -733,6 +521,23 @@
     }
   }
   function setTerm(s) { termOutEl.textContent = s; }
+  /* Any touch on the screen pulls the keyboard and terminal up at
+     once, on the way down — not only a perfectly still tap on the
+     way up. Buttons and panels that are already showing (the
+     buttons screen, the ip bar, FILES, FX) keep their own taps. */
+  function wakeFromTouch(e) {
+    if (awake) return;
+    var t = e && e.target;
+    if (t && t !== redScreenEl && t !== redButtonsEl && t.closest &&
+        t.closest("#redScreen, #vault, #fxpanel, .topbar, button, input")) return;
+    setAwake(true);
+    if (terminalMode === 2) {
+      setEqStatus("=system · type the command, then RUN =SYSTEM · prints go to Terminal 1");
+    } else {
+      setStatus("Write only 0 and 1, then RUN PROGRAM");
+      setTerm("1 = white pixel · 0 = black pixel");
+    }
+  }
   function hash2(x, y) { var h = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return h - Math.floor(h); }
 
   /* =====================================================================
@@ -831,12 +636,11 @@
   ];
   var fx = {};
   FX.forEach(function (f) { fx[f[0]] = false; });
-  // The pixels carry the graphics and colors: a modern color stack is
-  // wired into every pixel by default (path-traced light, ACEScg,
-  // OKLCH, PBR, normal mapping, hue-shifted ramp). All 82 techniques
-  // live in this same pixel pipeline, each switched by BinaryX 0/1:
-  // X54=1 on, X54=0 off, XM1=1, XALL=1, XALL=0 = raw 1=white 0=black.
-  ["M1","M2","M3","M7","M8","M11"].forEach(function (id) { fx[id] = true; });
+  // Calm by default: no FX stack is on, so the screen stays plain
+  // until a technique is switched on in FX or by BinaryX. All 82
+  // techniques still live in this same pixel pipeline, each switched
+  // by BinaryX 0/1: X54=1 on, X54=0 off, XM1=1, XALL=1,
+  // XALL=0 = raw 1=white 0=black.
 
   var ANIM = ["12","30","37","46","59","60","61","62","63","70"];
   function needsAnim() {
@@ -971,166 +775,11 @@
             enc(-0.0041960863*l2 - 0.7034186147*m2 + 1.7076147010*s2)];
   }
 
-  /* =====================================================================
-     SWORDS AND SHIELDS — the printed pixels themselves.
-     Every 1 the terminal prints stands on its pixel as a 3D sword and
-     every 0 as a 3D shield: beveled steel and gold, cast shadow, a
-     slow turn in the light, a glint sweeping the metal, and a drop-in
-     entrance as each pixel prints. Sprites are pre-rendered once at
-     high resolution, then each cell is transformed per frame, so the
-     animation stays smooth from a 5 x 5 print to thousands of cells.
-     ===================================================================== */
-  function rr(x, a, b, w, h, r) {
-    x.beginPath();
-    x.moveTo(a + r, b);
-    x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r);
-    x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r);
-    x.closePath();
-  }
-  function goldGrad(x, y0, y1) {
-    var g = x.createLinearGradient(0, y0, 0, y1);
-    g.addColorStop(0, "#fff3c4"); g.addColorStop(0.38, "#e7c47c");
-    g.addColorStop(0.72, "#b98c3e"); g.addColorStop(1, "#7c5518");
-    return g;
-  }
-  function makeSword() {
-    var c = mkCanvas(); c.width = c.height = 256;
-    var x = c.getContext("2d");
-    x.translate(128, 128);
-    x.shadowColor = "rgba(150,215,255,0.85)"; x.shadowBlur = 17;
-    // blade, two steel facets meeting at the central ridge
-    var gl = x.createLinearGradient(-18, 0, 0, 0);
-    gl.addColorStop(0, "#8fb4c9"); gl.addColorStop(0.55, "#eaf7ff"); gl.addColorStop(1, "#ffffff");
-    x.fillStyle = gl;
-    x.beginPath(); x.moveTo(0, -120); x.lineTo(-18, 30); x.lineTo(0, 40); x.closePath(); x.fill();
-    var gr = x.createLinearGradient(0, 0, 18, 0);
-    gr.addColorStop(0, "#d7ecf7"); gr.addColorStop(0.5, "#7e9db3"); gr.addColorStop(1, "#42586b");
-    x.fillStyle = gr;
-    x.beginPath(); x.moveTo(0, -120); x.lineTo(18, 30); x.lineTo(0, 40); x.closePath(); x.fill();
-    x.shadowBlur = 0;
-    x.strokeStyle = "rgba(8,18,28,0.65)"; x.lineWidth = 2;
-    x.beginPath(); x.moveTo(0, -120); x.lineTo(-18, 30); x.lineTo(18, 30); x.closePath(); x.stroke();
-    // fuller groove and edge light
-    x.strokeStyle = "rgba(70,105,130,0.75)"; x.lineWidth = 4; x.lineCap = "round";
-    x.beginPath(); x.moveTo(0, -94); x.lineTo(0, 26); x.stroke();
-    x.strokeStyle = "rgba(255,255,255,0.95)"; x.lineWidth = 2.4;
-    x.beginPath(); x.moveTo(0, -120); x.lineTo(-18, 30); x.stroke();
-    x.strokeStyle = "rgba(190,230,255,0.55)";
-    x.beginPath(); x.moveTo(0, -120); x.lineTo(18, 30); x.stroke();
-    // crossguard with rounded quillons
-    x.fillStyle = goldGrad(x, 32, 56);
-    rr(x, -60, 34, 120, 20, 10); x.fill();
-    x.strokeStyle = "rgba(60,38,4,0.8)"; x.lineWidth = 2; x.stroke();
-    [-60, 60].forEach(function (qx) {
-      var qg = x.createRadialGradient(qx - 4, 38, 2, qx, 44, 14);
-      qg.addColorStop(0, "#fff6d2"); qg.addColorStop(0.6, "#d8a94e"); qg.addColorStop(1, "#7c5518");
-      x.fillStyle = qg;
-      x.beginPath(); x.arc(qx, 44, 12, 0, 6.2832); x.fill(); x.stroke();
-    });
-    x.fillStyle = "rgba(255,255,255,0.55)"; rr(x, -56, 36, 112, 5, 3); x.fill();
-    // grip, leather wraps
-    var grip = x.createLinearGradient(-11, 0, 11, 0);
-    grip.addColorStop(0, "#120b07"); grip.addColorStop(0.5, "#4a2c18"); grip.addColorStop(1, "#0d0805");
-    x.fillStyle = grip; rr(x, -11, 54, 22, 50, 6); x.fill();
-    x.strokeStyle = "rgba(231,196,124,0.85)"; x.lineWidth = 3;
-    for (var i = 0; i < 5; i++) {
-      x.beginPath(); x.moveTo(-11, 62 + i * 10); x.lineTo(11, 54 + i * 10); x.stroke();
-    }
-    // pommel and its cyan gem
-    var pg = x.createRadialGradient(-5, 106, 2, 0, 114, 18);
-    pg.addColorStop(0, "#fff6d2"); pg.addColorStop(0.55, "#d8a94e"); pg.addColorStop(1, "#6e4c12");
-    x.fillStyle = pg;
-    x.beginPath(); x.arc(0, 114, 16, 0, 6.2832); x.fill();
-    x.strokeStyle = "rgba(60,38,4,0.85)"; x.lineWidth = 2; x.stroke();
-    var gem = x.createRadialGradient(-3, 110, 1, 0, 114, 9);
-    gem.addColorStop(0, "#e8fbff"); gem.addColorStop(0.5, "#37c8e8"); gem.addColorStop(1, "#0b5f7d");
-    x.fillStyle = gem;
-    x.beginPath(); x.arc(0, 114, 8, 0, 6.2832); x.fill();
-    // guard gem, a cut diamond
-    x.fillStyle = gem;
-    x.beginPath(); x.moveTo(0, 32); x.lineTo(9, 44); x.lineTo(0, 56); x.lineTo(-9, 44);
-    x.closePath(); x.fill();
-    x.strokeStyle = "rgba(255,255,255,0.8)"; x.lineWidth = 1.4; x.stroke();
-    return c;
-  }
-  function shieldPath(x, s) {
-    x.beginPath();
-    x.moveTo(-80 * s, -92 * s);
-    x.quadraticCurveTo(0, -108 * s, 80 * s, -92 * s);
-    x.quadraticCurveTo(84 * s, -6 * s, 58 * s, 52 * s);
-    x.quadraticCurveTo(34 * s, 96 * s, 0, 116 * s);
-    x.quadraticCurveTo(-34 * s, 96 * s, -58 * s, 52 * s);
-    x.quadraticCurveTo(-84 * s, -6 * s, -80 * s, -92 * s);
-    x.closePath();
-  }
-  function makeShield() {
-    var c = mkCanvas(); c.width = c.height = 256;
-    var x = c.getContext("2d");
-    x.translate(128, 124);
-    x.shadowColor = "rgba(220,70,60,0.55)"; x.shadowBlur = 17;
-    // gold rim, beveled
-    var rim = x.createLinearGradient(-84, -108, 84, 116);
-    rim.addColorStop(0, "#fff3c4"); rim.addColorStop(0.35, "#d8a94e");
-    rim.addColorStop(0.7, "#8a6424"); rim.addColorStop(1, "#e7c47c");
-    x.fillStyle = rim; shieldPath(x, 1); x.fill();
-    x.shadowBlur = 0;
-    x.strokeStyle = "rgba(46,28,2,0.9)"; x.lineWidth = 3; x.stroke();
-    // crimson field, lit from the upper left, falling to shadow at the point
-    var field = x.createLinearGradient(-70, -96, 70, 108);
-    field.addColorStop(0, "#c22a36"); field.addColorStop(0.45, "#7d1420");
-    field.addColorStop(1, "#2c050b");
-    x.fillStyle = field; shieldPath(x, 0.865); x.fill();
-    x.strokeStyle = "rgba(255,220,150,0.65)"; x.lineWidth = 2; x.stroke();
-    // heraldic cross in ivory and gold, clipped to the field
-    x.save(); shieldPath(x, 0.865); x.clip();
-    var cross = x.createLinearGradient(0, -96, 0, 108);
-    cross.addColorStop(0, "#fff6dc"); cross.addColorStop(0.6, "#e7c47c"); cross.addColorStop(1, "#9a742f");
-    x.fillStyle = cross;
-    x.fillRect(-15, -100, 30, 216);
-    x.fillRect(-76, -34, 152, 28);
-    x.fillStyle = "rgba(0,0,0,0.22)";
-    x.fillRect(6, -100, 9, 216); x.fillRect(-76, -14, 152, 8);
-    // diagonal light sweep baked into the metal
-    var sweep = x.createLinearGradient(-84, -108, 60, 60);
-    sweep.addColorStop(0, "rgba(255,255,255,0.34)"); sweep.addColorStop(0.45, "rgba(255,255,255,0.05)");
-    sweep.addColorStop(0.75, "rgba(0,0,0,0.20)"); sweep.addColorStop(1, "rgba(0,0,0,0.42)");
-    x.fillStyle = sweep; x.fillRect(-88, -112, 176, 232);
-    x.restore();
-    // rivets around the rim
-    var rivets = [[-62,-88],[-32,-96],[0,-99],[32,-96],[62,-88],[-76,-38],[76,-38],
-                  [-70,16],[70,16],[-48,64],[48,64],[-22,96],[22,96]];
-    rivets.forEach(function (p) {
-      var rg = x.createRadialGradient(p[0] - 2, p[1] - 2, 1, p[0], p[1], 7);
-      rg.addColorStop(0, "#fffbe8"); rg.addColorStop(0.6, "#d8a94e"); rg.addColorStop(1, "#6e4c12");
-      x.fillStyle = rg;
-      x.beginPath(); x.arc(p[0], p[1], 5.5, 0, 6.2832); x.fill();
-    });
-    // central boss, a domed steel disc with a crimson gem
-    var boss = x.createRadialGradient(-11, -30, 3, 0, -18, 36);
-    boss.addColorStop(0, "#ffffff"); boss.addColorStop(0.4, "#c9d6de");
-    boss.addColorStop(0.78, "#6d8291"); boss.addColorStop(1, "#2e3d49");
-    x.fillStyle = boss;
-    x.beginPath(); x.arc(0, -18, 31, 0, 6.2832); x.fill();
-    x.strokeStyle = "rgba(20,30,40,0.8)"; x.lineWidth = 2.5; x.stroke();
-    x.strokeStyle = "rgba(255,240,200,0.75)"; x.lineWidth = 2;
-    x.beginPath(); x.arc(0, -18, 24, 0, 6.2832); x.stroke();
-    var gem = x.createRadialGradient(-4, -24, 1, 0, -18, 13);
-    gem.addColorStop(0, "#ffe3e0"); gem.addColorStop(0.45, "#e83a44"); gem.addColorStop(1, "#6d0d18");
-    x.fillStyle = gem;
-    x.beginPath(); x.arc(0, -18, 12, 0, 6.2832); x.fill();
-    x.fillStyle = "rgba(255,255,255,0.9)";
-    x.beginPath(); x.arc(-4, -23, 3, 0, 6.2832); x.fill();
-    return c;
-  }
-  var swordSprite = makeSword(), shieldSprite = makeShield();
-
-  function easeOutBack(t) {
-    var c1 = 1.70158, c3 = c1 + 1;
-    return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
-  }
-  function drawArms(now) {
-    var ctx = armsCv.getContext("2d");
-    var W = armsCv.width, H = armsCv.height;
+  /* Printed pixels, plain: a 1 is a white cell, a 0 is a black cell
+     with a gray edge so both stay visible. Big cells show the digit. */
+  function drawPrint(now) {
+    var ctx = printCv.getContext("2d");
+    var W = printCv.width, H = printCv.height;
     ctx.clearRect(0, 0, W, H);
     if (!printGrid || !printGrid.revealed) return;
     var g = printGrid, cell = cam.scale * dpr;
@@ -1139,119 +788,27 @@
     var c1 = clamp(Math.ceil(left + cssW / cam.scale) - g.x0, 0, g.w - 1);
     var r0 = clamp(Math.floor(top) - g.y0, 0, g.h - 1);
     var r1 = clamp(Math.ceil(top + cssH / cam.scale) - g.y0, 0, g.h - 1);
-    var visible = (c1 - c0 + 1) * (r1 - r0 + 1);
-    var motion = reduced ? 0 : 1;
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    if (cell >= 28) ctx.font = "700 " + Math.round(cell * 0.5) + "px ui-monospace, Menlo, monospace";
     for (var row = r0; row <= r1; row++) {
       for (var col = c0; col <= c1; col++) {
         var idx = row * g.w + col;
         if (idx >= g.revealed) continue;
-        var isSword = g.bits[idx] === 1;
-        var cx = ((g.x0 + col + 0.5) - cam.cx) * cell + W / 2;
-        var cy = ((g.y0 + row + 0.5) - cam.cy) * cell + H / 2;
-        if (cx < -cell || cx > W + cell || cy < -cell || cy > H + cell) continue;
-        var phase = hash2(g.x0 + col, g.y0 + row) * 6.2832;
-        var age = now - g.births[idx];
-        var enter = reduced ? 1 : clamp(age / 0.5, 0, 1);
-        var pop = easeOutBack(enter);
-        var alpha = clamp(enter * 1.6, 0, 1);
-        var bob = Math.sin(now * 2.1 + phase) * cell * 0.035 * motion;
-        var tilt = Math.sin(now * 1.35 + phase) * 0.055 * motion;
-        // the slow turn: width breathes like a 3D object rotating in light
-        var turn = 0.84 + 0.16 * Math.cos(now * 1.5 + phase) * motion + (motion ? 0 : 0.16);
-        var depth = g.h > 1 ? 0.94 + 0.10 * (row / (g.h - 1)) : 1;
-        var size = cell * 1.04 * depth;
-
-        if (cell < 8) {  // far out: a bright blade stroke, a red shield point
-          ctx.globalAlpha = alpha;
-          if (isSword) {
-            ctx.fillStyle = "#eaf7ff";
-            ctx.fillRect(cx - Math.max(0.6, cell * 0.09), cy - cell * 0.42,
-                         Math.max(1.2, cell * 0.18), cell * 0.84);
-            ctx.fillStyle = "#e7c47c";
-            ctx.fillRect(cx - cell * 0.3, cy + cell * 0.18, cell * 0.6, Math.max(1, cell * 0.14));
-          } else {
-            ctx.fillStyle = "#c22a36";
-            ctx.beginPath();
-            ctx.moveTo(cx - cell * 0.34, cy - cell * 0.36);
-            ctx.lineTo(cx + cell * 0.34, cy - cell * 0.36);
-            ctx.lineTo(cx, cy + cell * 0.44);
-            ctx.closePath(); ctx.fill();
-            ctx.fillStyle = "#e7c47c";
-            ctx.fillRect(cx - cell * 0.34, cy - cell * 0.42, cell * 0.68, Math.max(1, cell * 0.13));
-          }
-          ctx.globalAlpha = 1;
-          continue;
+        var one = g.bits[idx] === 1;
+        var x = ((g.x0 + col) - cam.cx) * cell + W / 2;
+        var y = ((g.y0 + row) - cam.cy) * cell + H / 2;
+        if (x < -cell || x > W || y < -cell || y > H) continue;
+        ctx.globalAlpha = reduced ? 1 : clamp((now - g.births[idx]) / 0.15, 0, 1);
+        ctx.fillStyle = one ? "#fff" : "#000";
+        ctx.fillRect(x, y, Math.ceil(cell), Math.ceil(cell));
+        if (cell >= 6) {
+          ctx.strokeStyle = "#888"; ctx.lineWidth = 1;
+          ctx.strokeRect(x + 0.5, y + 0.5, cell - 1, cell - 1);
         }
-
-        ctx.save();
-        ctx.globalAlpha = alpha;
-        // the pixel's own pedestal, dented dark with a lit rim
-        if (visible <= 900) {
-          var pw = cell * 0.94, px = cx - pw / 2, py = cy - pw / 2;
-          var ped = ctx.createLinearGradient(px, py, px, py + pw);
-          ped.addColorStop(0, "rgba(46,8,8,0.92)");
-          ped.addColorStop(0.5, "rgba(10,9,8,0.94)");
-          ped.addColorStop(1, "rgba(2,2,2,0.96)");
-          ctx.fillStyle = ped;
-          rr(ctx, px, py, pw, pw, Math.min(10 * dpr, pw * 0.16)); ctx.fill();
-          ctx.strokeStyle = isSword ? "rgba(170,220,250,0.5)" : "rgba(255,80,80,0.6)";
-          ctx.lineWidth = Math.max(1, dpr * 0.8); ctx.stroke();
-          ctx.strokeStyle = "rgba(255,190,180,0.22)";
-          ctx.beginPath(); ctx.moveTo(px + pw * 0.12, py + 1.5);
-          ctx.lineTo(px + pw * 0.88, py + 1.5); ctx.stroke();
+        if (cell >= 28) {
+          ctx.fillStyle = one ? "#000" : "#fff";
+          ctx.fillText(one ? "1" : "0", x + cell / 2, y + cell / 2);
         }
-        // cast shadow, tightening as the piece rises
-        var shScale = 1 - (bob / Math.max(1, cell)) * 1.4;
-        ctx.fillStyle = "rgba(0,0,0,0.62)";
-        ctx.beginPath();
-        ctx.ellipse(cx + light.x * cell * 0.10, cy + cell * 0.40,
-                    cell * 0.30 * shScale, cell * 0.075 * shScale, 0, 0, 6.2832);
-        ctx.fill();
-        // entrance: swords drop and settle, shields rise into place
-        var drop = (1 - enter) * (isSword ? -cell * 0.85 : cell * 0.55);
-        var settle = (1 - enter) * (isSword ? -0.5 : 0.28);
-        ctx.translate(cx, cy + bob + drop);
-        ctx.rotate(tilt + settle);
-        ctx.scale(turn * pop, pop);
-        if (visible <= 160 && cell >= 26) {
-          ctx.shadowColor = isSword ? "rgba(140,210,255,0.75)" : "rgba(220,80,70,0.65)";
-          ctx.shadowBlur = cell * 0.16;
-        }
-        ctx.drawImage(isSword ? swordSprite : shieldSprite,
-                      -size / 2, -size / 2, size, size);
-        ctx.shadowBlur = 0;
-        // glint sweeping the metal every few seconds
-        if (motion && visible <= 300 && cell >= 24) {
-          var sweepT = ((now * 0.42 + phase * 0.16) % 1);
-          if (sweepT < 0.34) {
-            var gx = (sweepT / 0.34 - 0.5) * size * 1.5 + light.x * size * 0.2;
-            var gg = ctx.createLinearGradient(gx - size * 0.16, 0, gx + size * 0.16, 0);
-            gg.addColorStop(0, "rgba(255,255,255,0)");
-            gg.addColorStop(0.5, "rgba(255,255,255,0.34)");
-            gg.addColorStop(1, "rgba(255,255,255,0)");
-            ctx.globalCompositeOperation = "lighter";
-            ctx.fillStyle = gg;
-            ctx.save();
-            ctx.rotate(0.5);
-            ctx.fillRect(gx - size * 0.16, -size * 0.75, size * 0.32, size * 1.5);
-            ctx.restore();
-            ctx.globalCompositeOperation = "source-over";
-          }
-        }
-        // sparkle at the sword tip
-        if (motion && isSword && cell >= 34 && visible <= 300) {
-          var tw = Math.max(0, Math.sin(now * 2.6 + phase * 2.2));
-          if (tw > 0.72) {
-            var tr = size * 0.10 * (tw - 0.72) / 0.28, ty2 = -size * 0.47;
-            ctx.strokeStyle = "rgba(235,250,255," + (0.85 * (tw - 0.72) / 0.28) + ")";
-            ctx.lineWidth = Math.max(1, dpr);
-            ctx.beginPath();
-            ctx.moveTo(0, ty2 - tr); ctx.lineTo(0, ty2 + tr);
-            ctx.moveTo(-tr, ty2); ctx.lineTo(tr, ty2);
-            ctx.stroke();
-          }
-        }
-        ctx.restore();
       }
     }
     ctx.globalAlpha = 1;
@@ -1261,8 +818,10 @@
   function resize() {
     var r = screenEl.getBoundingClientRect();
     cssW = Math.max(50, r.width); cssH = Math.max(50, r.height);
-    dpr = Math.min(window.devicePixelRatio || 1, 2.5);
-    [pixCv, armsCv, maskCv, tintCv, blurCv, prevCv, burnCv, chanCv].forEach(function (c) {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    /* Lightweight: only the two visible canvases are sized up front.
+       The FX work canvases stay empty until a technique is switched on. */
+    [pixCv, printCv].forEach(function (c) {
       c.width = Math.round(cssW * dpr); c.height = Math.round(cssH * dpr);
     });
     noiseCv.width = 256; noiseCv.height = 256;
@@ -1305,8 +864,11 @@
   }
   function render() {
     frameNo++;
-    var W = maskCv.width, H = maskCv.height, now = performance.now() / 1000;
+    var W = pixCv.width, H = pixCv.height, now = performance.now() / 1000;
     if (!anyFxOn()) { renderRaw(W, H); return; }
+    [maskCv, tintCv, blurCv, prevCv, burnCv, chanCv].forEach(function (c) {
+      if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
+    });
     var mctx = maskCv.getContext("2d");
     var img = mctx.createImageData(W, H);
     var mdata = img.data;
@@ -1743,12 +1305,12 @@
       if (t >= 1) camAnim = null;
       dirty = true;
     }
-    if (needsAnim() && ts - lastAnim > 33) { dirty = true; lastAnim = ts; }
+    if (needsAnim() && ts - lastAnim > 90) { dirty = true; lastAnim = ts; }
     var wasDirty = dirty;
     if (dirty) { render(); dirty = false; }
-    // swords and shields keep turning in the light between FX renders
-    if (wasDirty || (printGrid && printGrid.revealed && !reduced))
-      drawArms(ts / 1000);
+    var printSettling = printGrid && printGrid.revealed && !reduced &&
+      (ts / 1000 - printGrid.births[printGrid.revealed - 1] < 0.2);
+    if (wasDirty || printSettling) drawPrint(ts / 1000);
     requestAnimationFrame(frame);
   }
   function flyTo(cx, cy, scale, dur) {
@@ -1766,7 +1328,8 @@
   }
   var pointers = new Map(), pinch = null;
   screenEl.addEventListener("pointerdown", function (e) {
-    screenEl.setPointerCapture(e.pointerId);
+    wakeFromTouch(e);
+    try { screenEl.setPointerCapture(e.pointerId); } catch (err) {}
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY });
     camAnim = null;
     if (pointers.size === 2) {
@@ -1819,7 +1382,7 @@
           setEqStatus("=system · type the command, then RUN =SYSTEM · prints go to Terminal 1");
         } else {
           setStatus("Write only 0 and 1, then RUN PROGRAM");
-          setTerm("1 = sword · 0 = shield");
+          setTerm("1 = white pixel · 0 = black pixel");
         }
       } else {
         (terminalMode === 2 ? eqInputEl : codeEl).focus({ preventScroll: true });
@@ -1828,6 +1391,10 @@
   }
   screenEl.addEventListener("pointerup", endPointer);
   screenEl.addEventListener("pointercancel", endPointer);
+  /* Fallbacks for browsers/webviews without reliable pointer events:
+     a plain touch or click anywhere on the screen wakes it too. */
+  screenEl.addEventListener("touchstart", wakeFromTouch, { passive: true });
+  screenEl.addEventListener("click", wakeFromTouch);
   screenEl.addEventListener("wheel", function (e) {
     e.preventDefault(); camAnim = null;
     var before = toVirtual(e.clientX, e.clientY);
@@ -1887,7 +1454,7 @@
     });
     document.getElementById("fxall0").addEventListener("click", function () {
       FX.forEach(function (f) { fx[f[0]] = false; }); dirty = true; refreshToggles();
-      setStatus("0 · all techniques off · swords and shields"); setTerm("0 · techniques off · 1 = sword, 0 = shield");
+      setStatus("0 · all techniques off · plain pixels"); setTerm("0 · techniques off · 1 = white, 0 = black");
     });
     document.getElementById("fxclose").addEventListener("click", function () {
       panelEl.classList.remove("open");
@@ -1930,14 +1497,10 @@
   }
   document.getElementById("keyDel").addEventListener("click", deleteKey);
   document.getElementById("hideBtn").addEventListener("click", function () { setAwake(false); });
-  document.getElementById("chin").addEventListener("click", function () {
-    if (!awake) {
-      setAwake(true);
-      if (terminalMode === 2)
-        setEqStatus("=system · type the command, then RUN =SYSTEM · prints go to Terminal 1");
-      else setStatus("Write only 0 and 1, then RUN PROGRAM");
-    }
-  });
+  var chinEl = document.getElementById("chin");
+  chinEl.addEventListener("pointerdown", wakeFromTouch);
+  chinEl.addEventListener("touchstart", wakeFromTouch, { passive: true });
+  chinEl.addEventListener("click", wakeFromTouch);
   document.addEventListener("keydown", function (e) {
     if (!awake) return;
     if (e.target && (e.target.id === "fileNo" || e.target.id === "ipInput")) return;
@@ -1956,7 +1519,7 @@
     else if (e.key === "Escape") { setAwake(false); }
   });
   document.getElementById("full").addEventListener("click", function () {
-    flyTo(V / 2, V / 2, minScale(), 850);
+    flyTo(V / 2, V / 2, minScale(), 350);
     setStatus("Full virtual screen · 6,000 × 6,000 = 36,000,000 pixels");
   });
   document.getElementById("clear").addEventListener("click", function () {
@@ -1993,7 +1556,7 @@
     var x0 = Math.round(V / 2 - w / 2), y0 = Math.round(V / 2 - h / 2);
     for (var y = 0; y < h; y++) fillRun(y0 + y, x0, x0 + w - 1, 0);
     recountTouched();
-    // every printed pixel stands up as a sword (1) or a shield (0)
+    // every printed pixel is plain: 1 white, 0 black
     printGrid = { x0: x0, y0: y0, w: w, h: h,
                   bits: new Uint8Array(bits.length),
                   births: new Float64Array(bits.length), revealed: 0 };
@@ -2004,9 +1567,9 @@
     hideRed();
     setAwake(false);
     var fit = Math.min(cssW / (w * 1.7), cssH / (h * 1.7));
-    flyTo(V / 2, V / 2, clamp(fit, minScale(), 40), 800);
+    flyTo(V / 2, V / 2, clamp(fit, minScale(), 40), 350);
     var cells = bits;
-    var i = 0, perFrame = Math.max(1, Math.ceil(cells.length / 42));
+    var i = 0, perFrame = Math.max(1, Math.ceil(cells.length / 18));
     (function step() {
       var end = Math.min(cells.length, i + perFrame);
       for (; i < end; i++) {
@@ -2018,12 +1581,12 @@
       setStatus("RUNNING · pixel " + fmt(i) + " of " + fmt(cells.length));
       if (i < cells.length) { requestAnimationFrame(step); return; }
       recountTouched(); running = false;
-      var swords = 0;
-      for (var si = 0; si < bits.length; si++) swords += printGrid.bits[si];
-      var rmsg = "RUN · " + fmt(swords) + " swords · " + fmt(bits.length - swords) +
-                " shields · " + fmt(w) + " \u00d7 " + fmt(h) +
+      var ones = 0;
+      for (var si = 0; si < bits.length; si++) ones += printGrid.bits[si];
+      var rmsg = "RUN · " + fmt(ones) + " ones (white) · " + fmt(bits.length - ones) +
+                " zeros (black) · " + fmt(w) + " \u00d7 " + fmt(h) +
                 " at centre (" + fmt(x0) + ", " + fmt(y0) + ")";
-      setStatus(rmsg); setTerm(rmsg + "\n1 = sword · 0 = shield · drag pan, pinch zoom");
+      setStatus(rmsg); setTerm(rmsg + "\n1 = white · 0 = black · drag pan, pinch zoom");
     })();
   }
   document.getElementById("run").addEventListener("click", runProgram);
@@ -2088,7 +1651,7 @@
     if (n < 1e9) return (n / 1e6).toFixed(2) + "M";
     return (n / 1e9).toFixed(2) + "B";
   }
-  var lastRateT = performance.now(), lastRateCount = 0, lastVaultT = 0;
+  var lastRateT = performance.now(), lastRateCount = 0, lastVaultT = 0, lastTopT = 0;
   function refreshTop() {
     topCode.textContent = swapCode(lastI, lastJ);
     topMeta.textContent = engineRunning
@@ -2116,7 +1679,7 @@
           }
         }
       }
-      if (awake) refreshTop();
+      if (awake && ts - lastTopT >= 250) { lastTopT = ts; refreshTop(); }
       if (ts - lastRateT >= 500) {
         swapsPerSec = Math.round((comboCount - lastRateCount) * 1000 / (ts - lastRateT));
         lastRateT = ts; lastRateCount = comboCount;
@@ -2226,25 +1789,26 @@
 
   /* =====================================================================
      SECOND TERMINAL — the =system.
-     Shield and sword control the pixels; the =system controls the
+     Terminal 1 controls the pixels; the =system controls the
      functions of the web phone. Switch with the = SYS button on the
      chin or in the keyboard. Its prints stay on Terminal 1 (the
-     =SYSTEM PRINTS log there); the display pixels become the
-     metallic red button screen.
+     =SYSTEM PRINTS log there); the display becomes the buttons screen.
 
        start.1=1+1+1+1+1+1+1+.+1=x7
 
      The seven +1s add up to the seven buttons, =x7 builds them.
      Pushing a button runs =x7 and brings up the ip search bar.
-     ENTER on the ip runs =x6: it shoots for exactly 10 seconds —
+     The 8.4 PULSES button on the chin opens the same ip bar for
+     the 8.4 pulses. ENTER on the ip runs =x6 (8.4 PULSES from the
+     chin button): it shoots for exactly 10 seconds —
      real WebAudio clank tones the whole time and 1 real HTTP POST
      request per second to the typed ip, 10 packs total, each pack
-     carrying the 8.4 GHz value as data. A browser cannot transmit
-     8.4 GHz radio, so the frequency travels as data inside the
+     carrying the 8.5 GHz value as data. A browser cannot transmit
+     8.5 GHz radio, so the frequency travels as data inside the
      network request, never as radio waves. Every result shown is
      the real result the browser reported. Nothing simulated.
      ===================================================================== */
-  var selectedButton = 0, redButtonCount = 0, sendState = null;
+  var selectedButton = 0, redButtonCount = 0, sendState = null, pulseMode = false;
 
   function setEqStatus(s) { eqStatusEl.textContent = s; statusEl.textContent = s; }
   function eqPrint(line) {
@@ -2267,7 +1831,7 @@
     if (n === 2)
       setEqStatus("=system · type the command, then RUN =SYSTEM · prints go to Terminal 1");
     else
-      setStatus("Terminal 1 · 0 = shield · 1 = sword");
+      setStatus("Terminal 1 · 0 = black pixel · 1 = white pixel");
   }
   document.getElementById("eqSwitch").addEventListener("click", function () { setTerminal(2); });
   document.getElementById("term1Switch").addEventListener("click", function () { setTerminal(1); });
@@ -2340,10 +1904,10 @@
     eqPrint("> " + cmd);
     buildRedButtons(n);
     eqPrint("=x" + n + " · " + n + " x +1 built " + n +
-            " buttons · metallic red screen on");
+            " buttons · buttons screen on");
     eqPrint("Push a button · =x" + n + " runs · it asks for the ip");
     setEqStatus("=x" + n + " built " + n + " buttons · push one");
-    setAwake(false);   // the red pixel buttons own the whole display
+    setAwake(false);   // the buttons own the whole display
   }
 
   function buildRedButtons(n) {
@@ -2380,29 +1944,71 @@
     if (!b || b.disabled) return;
     pressRedButton(parseInt(b.getAttribute("data-n"), 10));
   });
-  /* touching the red between the buttons pulls the keyboard up,
-     like touching the black screen does */
+  /* touching between the buttons pulls the keyboard up,
+     like touching the screen does */
   redScreenEl.addEventListener("click", function (e) {
     if (e.target === redScreenEl || e.target === redButtonsEl) setAwake(true);
   });
+  /* The same 7 buttons live on the front screen, under the terminal,
+     tappable right away with no command first. Tapping one builds
+     the =x7 buttons screen, runs =x7 for that button, and
+     brings up its ip bar — the exact same path as the big buttons. */
+  document.querySelectorAll("[data-frontbtn]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var n = parseInt(b.getAttribute("data-frontbtn"), 10);
+      buildRedButtons(7);
+      eqPrint("=x7 · 7 buttons · front screen BUTTON " + n);
+      setAwake(false);   // the buttons own the whole display
+      pressRedButton(n);
+    });
+  });
 
-  function pressRedButton(n) {
+  /* 8.4 PULSES on the chin: straight to its ip bar, no command
+     and no hunting through the 7 buttons first. */
+  pulsesBtnEl.addEventListener("click", function (e) {
+    e.stopPropagation();
+    buildRedButtons(7);
+    setAwake(false);   // the buttons screen and ip bar own the display
+    pressRedButton(1, true);
+  });
+
+  function enterRunsText() {
+    return pulseMode ? "ENTER sends 8.4 PULSES" : "ENTER runs =x6";
+  }
+  function setIpNote() {
+    ipNoteEl.textContent = pulseMode
+      ? "MY DEVICE saves the ip you type on this phone only; after that, one tap fills it in here. ENTER sends 8.4 PULSES: real tones and 1 real POST pulse per second to this ip for 10 seconds, 10 pulses total. 8.4 GHz travels as data inside each pulse \u2014 a browser cannot transmit 8.4 GHz radio. If no web server answers at the ip, each pulse fails and says so."
+      : "MY DEVICE saves the ip you type on this phone only; after that, one tap fills it in here. ENTER runs =x6: real tones and 1 real POST request per second to this ip for 10 seconds, 10 packs total. 8.5 GHz travels as data inside each pack \u2014 a browser cannot transmit 8.5 GHz radio. If no web server answers at the ip, each pack fails and says so.";
+  }
+  function pressRedButton(n, pulses) {
+    pulseMode = !!pulses;
     selectedButton = n;
     redButtonsEl.querySelectorAll(".redbtn").forEach(function (b) {
-      b.classList.toggle("active", parseInt(b.getAttribute("data-n"), 10) === n);
+      b.classList.toggle("active", !pulseMode &&
+        parseInt(b.getAttribute("data-n"), 10) === n);
     });
-    eqPrint("=x" + redButtonCount + " RUN · BUTTON " + n);
-    ipLabelEl.textContent = "IP — BUTTON " + n;
+    eqPrint(pulseMode ? "8.4 PULSES · asks for the ip"
+                      : "=x" + redButtonCount + " RUN · BUTTON " + n);
+    ipLabelEl.textContent = pulseMode ? "8.4 PULSES \u2014 IP" : "IP \u2014 BUTTON " + n;
     ipPanelEl.hidden = false;
     redScreenEl.classList.add("ipopen");
-    sendStatusEl.textContent = "Type the ip for button " + n +
-      " · ENTER runs =x6 · shoots 10 seconds";
+    ipEdited = false;
+    refreshMyDeviceBtn();
+    setIpNote();
+    sendStopEl.textContent = pulseMode ? "STOP 8.4 PULSES" : "STOP =x6";
+    sendStatusEl.textContent = (pulseMode
+        ? "Type the ip for 8.4 PULSES"
+        : "Type the ip for button " + n) +
+      (savedDeviceIp() ? " \u00b7 MY DEVICE fills your saved ip"
+                       : " \u00b7 MY DEVICE saves it on this phone") +
+      (pulseMode ? " \u00b7 ENTER sends 10 pulses, 1 per second"
+                 : " \u00b7 ENTER runs =x6 \u00b7 shoots 10 seconds");
     if (ensureAudio()) playClank(560 + Math.random() * 980, 0, 0.5);
     ipInputEl.focus({ preventScroll: true });
     if (ipInputEl.value) ipInputEl.select();
   }
 
-  /* ---------------- real clank tones (WebAudio) ---------------- */
+  /* ---------------- real tones (WebAudio) ---------------- */
   var audioCtx = null, masterGain = null, noiseBuf = null;
   function ensureAudio() {
     var AC = window.AudioContext || window.webkitAudioContext;
@@ -2489,6 +2095,7 @@
   function enableSendControls() {
     ipEnterEl.disabled = false;
     ipInputEl.disabled = false;
+    myDeviceBtnEl.disabled = false;
     sendStopEl.hidden = true;
     setRedButtonsDisabled(false);
   }
@@ -2511,16 +2118,24 @@
     var st = { target: target, button: selectedButton, timers: [], controllers: [],
                sent: 0, delivered: 0, failed: 0, settled: 0,
                shooting: true, stopped: false, summarized: false,
+               pulseMode: pulseMode, carrier: pulseMode ? 8.4 : 8.5,
+               name: pulseMode ? "8.4 PULSES" : "=x6",
+               unit: pulseMode ? "pulse" : "pack",
                start: performance.now() };
     sendState = st;
     sendLogEl.innerHTML = "";
     ipEnterEl.disabled = true;
     ipInputEl.disabled = true;
+    myDeviceBtnEl.disabled = true;
     sendStopEl.hidden = false;
     setRedButtonsDisabled(true);
-    eqPrint("=x6 RUN · BUTTON " + st.button + " · " + target.url);
-    eqPrint("=x6 shooting 10 seconds · 10 packs · 8.4 GHz as data in each pack");
-    sendStatusEl.textContent = "=x6 SHOOTING · 0.0s of 10s · pack 0 of 10" +
+    sendStopEl.textContent = "STOP " + st.name;
+    eqPrint(st.name + " RUN · " +
+      (st.pulseMode ? "" : "BUTTON " + st.button + " · ") + target.url);
+    eqPrint(st.name + " sending 10 seconds · 10 " + st.unit + "s · " +
+      st.carrier + " GHz as data in each " + st.unit);
+    sendStatusEl.textContent = st.name + " SENDING · 0.0s of 10s · " +
+      st.unit + " 0 of 10" +
       (audioOk ? "" : " · audio unavailable in this browser");
     for (var n = 1; n <= 10; n++) {
       (function (pack) {
@@ -2531,8 +2146,8 @@
     st.countTimer = setInterval(function () {
       if (sendState !== st || !st.shooting) return;
       var el = (performance.now() - st.start) / 1000;
-      sendStatusEl.textContent = "=x6 SHOOTING · " + Math.min(el, 10).toFixed(1) +
-        "s of 10s · pack " + st.sent + " of 10 · " + st.delivered +
+      sendStatusEl.textContent = st.name + " SENDING · " + Math.min(el, 10).toFixed(1) +
+        "s of 10s · " + st.unit + " " + st.sent + " of 10 · " + st.delivered +
         " delivered · " + st.failed + " failed";
     }, 100);
     st.endTimer = setTimeout(function () { finishSend(st); }, 10000);
@@ -2551,8 +2166,10 @@
     sendLogEl.appendChild(line);
     sendLogEl.scrollTop = sendLogEl.scrollHeight;
     var payload = JSON.stringify({
-      command: "=x6", button: st.button, pack: n, packs: 10,
-      carrierGHz: 8.4, clankFreqsHz: freqs, sentAt: new Date().toISOString()
+      command: st.pulseMode ? "8.4-pulses" : "=x6",
+      button: st.pulseMode ? "8.4-pulses" : st.button,
+      pack: n, pulse: n, packs: 10,
+      carrierGHz: st.carrier, clankFreqsHz: freqs, sentAt: new Date().toISOString()
     });
     var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
     if (ctrl) st.controllers.push(ctrl);
@@ -2612,18 +2229,19 @@
     if (sendState === st) sendState = null;
     stopAudio();
     enableSendControls();
-    sendStatusEl.textContent = "=x6 DONE · 10 seconds shot · 10 packs sent · " +
-      st.delivered + " delivered · " + st.failed + " failed" +
+    sendStatusEl.textContent = st.name + " DONE · 10 seconds · 10 " +
+      st.unit + "s sent · " + st.delivered + " delivered · " + st.failed +
+      " failed" +
       (st.settled < 10 ? " · waiting on " + (10 - st.settled) + " replies" : "");
-    eqPrint("=x6 DONE · 10 seconds · 10 packs to " + st.target.url);
+    eqPrint(st.name + " DONE · 10 seconds · 10 " + st.unit + "s to " + st.target.url);
     if (st.settled >= 10) finalSummary(st);
   }
   function finalSummary(st) {
     if (st.summarized) return;
     st.summarized = true;
-    sendStatusEl.textContent = "=x6 DONE · 10 seconds shot · 10 packs · " +
-      st.delivered + " delivered · " + st.failed + " failed";
-    eqPrint("=x6 result · " + st.delivered + " delivered · " + st.failed +
+    sendStatusEl.textContent = st.name + " DONE · 10 seconds · 10 " +
+      st.unit + "s · " + st.delivered + " delivered · " + st.failed + " failed";
+    eqPrint(st.name + " result · " + st.delivered + " delivered · " + st.failed +
             " failed · " + st.target.url);
   }
   function stopSend(reason) {
@@ -2638,10 +2256,70 @@
     sendState = null;
     stopAudio();
     enableSendControls();
-    sendStatusEl.textContent = "=x6 STOPPED · " + reason + " · " + st.sent +
-      " of 10 packs sent";
-    eqPrint("=x6 STOPPED · " + reason + " · " + st.sent + " of 10 packs sent");
+    sendStatusEl.textContent = st.name + " STOPPED · " + reason + " · " + st.sent +
+      " of 10 " + st.unit + "s sent";
+    eqPrint(st.name + " STOPPED · " + reason + " · " + st.sent + " of 10 " +
+      st.unit + "s sent");
   }
+  /* ---------------- MY DEVICE: his own ip, saved on his phone ----------------
+     No ip address is written into this page. He types his device ip
+     once and taps MY DEVICE: it is stored in this browser on this
+     phone only. After that, one tap on MY DEVICE fills it back into
+     the ip bar for the =x6 shoot. Typing a different ip and tapping
+     MY DEVICE saves that one instead. If the browser blocks storage,
+     it is kept for this session only and the screen says so. */
+  var DEVICE_IP_KEY = "binaryx-my-device-ip";
+  var deviceIpMemory = "";
+  var ipEdited = false;
+  function savedDeviceIp() {
+    try {
+      var v = window.localStorage.getItem(DEVICE_IP_KEY);
+      if (v) deviceIpMemory = v;
+    } catch (e) { /* storage blocked: fall back to this session */ }
+    return deviceIpMemory;
+  }
+  function refreshMyDeviceBtn() {
+    var saved = savedDeviceIp();
+    myDeviceBtnEl.textContent = saved ? "MY DEVICE · " + saved : "MY DEVICE";
+  }
+  ipInputEl.addEventListener("input", function () { ipEdited = true; });
+  myDeviceBtnEl.addEventListener("click", function () {
+    if (sendState) return;
+    var typed = (ipInputEl.value || "").trim();
+    var saved = savedDeviceIp();
+    if (typed && typed !== saved && (!saved || ipEdited)) {
+      if (/\s/.test(typed)) {
+        sendStatusEl.textContent = "That ip has a space in it · fix it, then tap MY DEVICE to save it";
+        ipInputEl.focus({ preventScroll: true });
+        return;
+      }
+      deviceIpMemory = typed;
+      var stored = false;
+      try {
+        window.localStorage.setItem(DEVICE_IP_KEY, typed);
+        stored = window.localStorage.getItem(DEVICE_IP_KEY) === typed;
+      } catch (e) { stored = false; }
+      ipEdited = false;
+      refreshMyDeviceBtn();
+      sendStatusEl.textContent = stored
+        ? "MY DEVICE saved on this phone: " + typed + " · " + enterRunsText()
+        : "MY DEVICE kept for this session only (this browser blocked storage): " +
+          typed + " · " + enterRunsText();
+      eqPrint("MY DEVICE saved · " + typed);
+      return;
+    }
+    if (saved) {
+      ipInputEl.value = saved;
+      ipEdited = false;
+      sendStatusEl.textContent = "MY DEVICE filled in: " + saved +
+        " · " + enterRunsText() + " · 10 seconds";
+      ipInputEl.focus({ preventScroll: true });
+      return;
+    }
+    sendStatusEl.textContent = "Type your device ip first, then tap MY DEVICE to save it on this phone";
+    ipInputEl.focus({ preventScroll: true });
+  });
+  refreshMyDeviceBtn();
   ipEnterEl.addEventListener("click", startSend);
   ipInputEl.addEventListener("keydown", function (e) {
     if (e.key === "Enter") { e.preventDefault(); startSend(); }
@@ -2651,8 +2329,12 @@
   window.addEventListener("resize", resize);
   resize();
   requestAnimationFrame(frame);
-  /* No auto-run: the screen starts empty and black, with no code
-     printed and nothing on it until it is touched. */
+  /* Open with the terminal and keyboard already up — never a blank
+     black screen. No code is auto-run or printed; HIDE puts the
+     keyboard away and any touch on the screen pulls it back up. */
+  setAwake(true, false);
+  setStatus("Write only 0 and 1, then RUN PROGRAM");
+  setTerm("1 = white pixel · 0 = black pixel");
 })();
 </script>
 </body>
