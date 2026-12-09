@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Alien Watcher — Images &amp; Videos</title>
+<style>
+  *{box-sizing:border-box}
+  :root{color-scheme:dark}
+  body{margin:0;background:#04070b;color:#d7f4ff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+  header{position:sticky;top:0;z-index:5;background:rgba(4,7,11,.92);border-bottom:1px solid #164e63;box-shadow:0 0 18px rgba(34,211,238,.35);padding:12px 14px}
+  h1{margin:0;font-size:20px;letter-spacing:.14em;text-transform:uppercase;color:#67e8f9;text-shadow:0 0 12px rgba(103,232,249,.8)}
+  h1 small{display:block;font-size:11px;letter-spacing:.08em;color:#94a3b8;text-shadow:none;text-transform:none;margin-top:2px}
+  .controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .controls input,.controls select{flex:1 1 140px;background:#0a1220;color:#e0f2fe;border:1px solid #155e75;border-radius:8px;padding:10px;font-size:15px;min-width:0}
+  .controls input:focus,.controls select:focus{outline:2px solid #22d3ee;outline-offset:1px}
+  #countLine{margin:12px 14px 0;color:#7dd3fc;font-size:14px}
+  #empty{margin:40px 16px;text-align:center;color:#94a3b8;font-size:16px;line-height:1.6}
+  #empty b{color:#e0f2fe}
+  #grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;padding:12px 14px 28px}
+  .tile{background:#0a1220;border:1px solid #155e75;border-radius:10px;overflow:hidden;cursor:pointer;box-shadow:0 0 10px rgba(34,211,238,.12);padding:0;text-align:left;color:inherit;font:inherit;width:100%}
+  .tile:active{border-color:#22d3ee}
+  .thumb{aspect-ratio:1/1;background:#020617;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+  .thumb img,.thumb video{width:100%;height:100%;object-fit:cover;display:block}
+  .thumb .big{font-size:22px;color:#67e8f9;letter-spacing:.06em;text-shadow:0 0 10px rgba(103,232,249,.7);padding:6px;text-align:center;word-break:break-all}
+  .thumb .play{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.65);border:1px solid #22d3ee;border-radius:999px;padding:4px 9px;font-size:13px;color:#fff}
+  .meta{padding:8px 9px}
+  .meta .t{font-weight:700;font-size:14px;color:#e0f2fe;word-break:break-all}
+  .meta .s{font-size:12px;color:#94a3b8;margin-top:3px}
+  .loc{display:inline-block;margin-top:6px;font-size:11px;letter-spacing:.05em;text-transform:uppercase;border:1px solid #155e75;border-radius:999px;padding:2px 8px;color:#7dd3fc}
+  .loc.drive{color:#86efac;border-color:#166534}
+  .loc.terabox{color:#fcd34d;border-color:#854d0e}
+  .loc.discord{color:#c4b5fd;border-color:#5b21b6}
+  .links{padding:0 9px 9px;display:flex;flex-wrap:wrap;gap:6px}
+  .links a{font-size:12px;color:#67e8f9;text-decoration:none;border:1px solid #155e75;border-radius:999px;padding:3px 9px}
+  #lightbox{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center;flex-direction:column;padding:14px}
+  #lightbox.open{display:flex}
+  #lightbox .stage{max-width:min(920px,100%);max-height:78vh;display:flex;align-items:center;justify-content:center}
+  #lightbox img,#lightbox video{max-width:100%;max-height:78vh;border:1px solid #22d3ee;border-radius:10px;box-shadow:0 0 24px rgba(34,211,238,.4);background:#000}
+  #lightbox .cap{margin-top:10px;text-align:center;font-size:14px;color:#e0f2fe;line-height:1.5;max-width:920px}
+  #lightbox .cap a{color:#67e8f9}
+  #lightbox .row{display:flex;gap:10px;margin-top:12px}
+  #lightbox button{background:#0a1220;color:#e0f2fe;border:1px solid #22d3ee;border-radius:999px;padding:10px 18px;font-size:15px;cursor:pointer}
+  footer{padding:0 14px 22px;color:#64748b;font-size:12px;line-height:1.6}
+</style>
+</head>
+<body>
+<header>
+  <h1>Alien Watcher<small>Every image &amp; video the &#165;01 counter makes, in one place.</small></h1>
+  <div class="controls">
+    <input id="search" type="search" placeholder="Search by number or title" aria-label="Search by number or title">
+    <select id="lenFilter" aria-label="Filter by length"><option value="">All lengths</option></select>
+    <select id="typeFilter" aria-label="Filter by type">
+      <option value="">Images + videos</option>
+      <option value="image">Images only</option>
+      <option value="video">Videos only</option>
+    </select>
+    <select id="locFilter" aria-label="Filter by where it lives">
+      <option value="">Everywhere</option>
+      <option value="app">On this app</option>
+      <option value="drive">Google Drive</option>
+      <option value="terabox">TeraBox</option>
+      <option value="discord">Discord</option>
+    </select>
+  </div>
+</header>
+<p id="countLine" role="status"></p>
+<div id="empty" hidden>
+  <b>No images yet &mdash; the counter is running.</b><br>
+  Images and videos appear here as the &#165;01 counter produces them.
+</div>
+<main id="grid" aria-live="polite"></main>
+<div id="lightbox" role="dialog" aria-modal="true" aria-label=" enlarged view">
+  <div class="stage" id="stage"></div>
+  <div class="cap" id="cap"></div>
+  <div class="row">
+    <button id="prevBtn" type="button">&larr; Prev</button>
+    <button id="closeBtn" type="button">Close</button>
+    <button id="nextBtn" type="button">Next &rarr;</button>
+  </div>
+</div>
+<footer>
+  How it works: the counter saves each combination, and this page reads the list from
+  <code>uploads/index.json</code> next to this page. Files that no longer fit on this app
+  move to Google Drive or TeraBox &mdash; their entries stay listed here with a link to
+  where the file actually lives. Nothing here is a copy or a fake: each item is
+  labelled with its real location.
+</footer>
+<script>
+(function(){
+  "use strict";
+  var MANIFEST_URL = "uploads/index.json";
+
+  function esc(s){
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+  function entryKind(e){
+    if (e.kind === "video" || e.kind === "image") return e.kind;
+    var f = e.file || "";
+    if (/\.(mp4|webm|mov|m4v)$/i.test(f)) return "video";
+    return "image";
+  }
+  function entryLocation(e){
+    if (e.file) return { key: "app", label: "On this app" };
+    if (e.drive_url) return { key: "drive", label: "Google Drive" };
+    if (e.terabox_url) return { key: "terabox", label: "TeraBox" };
+    if (e.discord_url) return { key: "discord", label: "Discord" };
+    return { key: "none", label: "No file linked yet" };
+  }
+  function normalize(raw){
+    var list = Array.isArray(raw) ? raw : (raw && Array.isArray(raw.entries) ? raw.entries : []);
+    return list.map(function(e, i){
+      var loc = entryLocation(e || {});
+      return {
+        n: (e && e.n != null) ? e.n : i,
+        length: (e && e.length != null) ? e.length : null,
+        file: (e && e.file) || "",
+        title: (e && e.title) || ("¥01=" + ((e && e.n != null) ? e.n : i)),
+        drive_url: (e && e.drive_url) || "",
+        terabox_url: (e && e.terabox_url) || "",
+        discord_url: (e && e.discord_url) || "",
+        kind: entryKind(e || {}),
+        loc: loc
+      };
+    });
+  }
+  function filterEntries(list, q, len, type, loc){
+    q = (q || "").trim().toLowerCase();
+    return list.filter(function(e){
+      if (len !== "" && String(e.length) !== String(len)) return false;
+      if (type && e.kind !== type) return false;
+      if (loc && e.loc.key !== loc) return false;
+      if (q){
+        var hay = (String(e.n) + " " + e.title + " " + e.file).toLowerCase();
+        if (hay.indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+  }
+  function countText(list){
+    var imgs = 0, vids = 0;
+    list.forEach(function(e){ if (e.kind === "video") vids++; else imgs++; });
+    return imgs + (imgs === 1 ? " image" : " images") + ", " + vids + (vids === 1 ? " video" : " videos");
+  }
+  function tileHTML(e, i){
+    var inner;
+    if (e.file && e.kind === "image"){
+      inner = '<img loading="lazy" src="uploads/' + esc(e.file) + '" alt="">';
+    } else if (e.file && e.kind === "video"){
+      inner = '<video preload="metadata" muted playsinline src="uploads/' + esc(e.file) + '"></video><span class="play">&#9654; video</span>';
+    } else {
+      inner = '<div class="big">' + esc(e.title) + '</div>';
+    }
+    var links = "";
+    if (e.drive_url) links += ' <a href="' + esc(e.drive_url) + '" target="_blank" rel="noopener">Drive</a>';
+    if (e.terabox_url) links += ' <a href="' + esc(e.terabox_url) + '" target="_blank" rel="noopener">TeraBox</a>';
+    if (e.discord_url) links += ' <a href="' + esc(e.discord_url) + '" target="_blank" rel="noopener">Discord</a>';
+    return '<div class="tile" role="button" tabindex="0" data-i="' + i + '">'
+      + '<span class="thumb">' + inner + '</span>'
+      + '<span class="meta"><span class="t">' + esc(e.title) + '</span><br>'
+      + '<span class="s">Length ' + esc(e.length == null ? "?" : e.length) + ' &middot; #' + esc(e.n) + '</span><br>'
+      + '<span class="loc ' + esc(e.loc.key) + '">' + esc(e.loc.label) + '</span></span>'
+      + (links ? '<span class="links">' + links + '</span>' : '')
+      + '</div>';
+  }
+
+  var all = [], shown = [], current = -1, generatedNote = "";
+  var grid, emptyEl, countEl, lenFilter, lightbox, stage, cap;
+
+  function applyFilters(){
+    var q = document.getElementById("search").value;
+    shown = filterEntries(all, q, lenFilter.value,
+      document.getElementById("typeFilter").value,
+      document.getElementById("locFilter").value);
+    render();
+  }
+  function render(){
+    countEl.textContent = countText(shown) + (generatedNote ? "  ·  " + generatedNote : "");
+    emptyEl.hidden = shown.length !== 0;
+    grid.innerHTML = shown.map(function(e, i){ return tileHTML(e, i); }).join("");
+  }
+  function openItem(pos){
+    if (pos < 0 || pos >= shown.length) return;
+    current = pos;
+    var e = shown[pos];
+    var media = "";
+    if (e.file && e.kind === "image"){
+      media = '<img src="uploads/' + esc(e.file) + '" alt="">';
+    } else if (e.file && e.kind === "video"){
+      media = '<video controls autoplay src="uploads/' + esc(e.file) + '"></video>';
+    } else {
+      media = '<p style="font-size:20px;color:#67e8f9">' + esc(e.title) + '<br>'
+        + '<span style="font-size:14px;color:#94a3b8">This file lives off this app &mdash; open it where it lives:</span></p>';
+    }
+    var links = [];
+    if (e.drive_url) links.push('<a href="' + esc(e.drive_url) + '" target="_blank" rel="noopener">Open on Google Drive</a>');
+    if (e.terabox_url) links.push('<a href="' + esc(e.terabox_url) + '" target="_blank" rel="noopener">Open on TeraBox</a>');
+    if (e.discord_url) links.push('<a href="' + esc(e.discord_url) + '" target="_blank" rel="noopener">Open on Discord</a>');
+    stage.innerHTML = media;
+    cap.innerHTML = "<b>" + esc(e.title) + "</b> &middot; Length " + esc(e.length == null ? "?" : e.length)
+      + " &middot; #" + esc(e.n) + " &middot; " + esc(e.loc.label)
+      + (links.length ? "<br>" + links.join(" &nbsp; ") : "");
+    lightbox.classList.add("open");
+  }
+  function closeItem(){
+    lightbox.classList.remove("open");
+    stage.innerHTML = "";
+    current = -1;
+  }
+  function showEmpty(){
+    all = []; shown = [];
+    countEl.textContent = "0 images, 0 videos";
+    emptyEl.hidden = false;
+    grid.innerHTML = "";
+  }
+  function boot(){
+    grid = document.getElementById("grid");
+    emptyEl = document.getElementById("empty");
+    countEl = document.getElementById("countLine");
+    lenFilter = document.getElementById("lenFilter");
+    lightbox = document.getElementById("lightbox");
+    stage = document.getElementById("stage");
+    cap = document.getElementById("cap");
+    document.getElementById("search").addEventListener("input", applyFilters);
+    lenFilter.addEventListener("change", applyFilters);
+    document.getElementById("typeFilter").addEventListener("change", applyFilters);
+    document.getElementById("locFilter").addEventListener("change", applyFilters);
+    grid.addEventListener("click", function(ev){
+      if (ev.target.closest && ev.target.closest("a")) return;
+      var t = ev.target.closest ? ev.target.closest(".tile") : null;
+      if (t) openItem(Number(t.getAttribute("data-i")));
+    });
+    grid.addEventListener("keydown", function(ev){
+      if ((ev.key !== "Enter" && ev.key !== " ") || !ev.target.classList || !ev.target.classList.contains("tile")) return;
+      ev.preventDefault();
+      openItem(Number(ev.target.getAttribute("data-i")));
+    });
+    document.getElementById("closeBtn").addEventListener("click", closeItem);
+    document.getElementById("prevBtn").addEventListener("click", function(){ openItem(current - 1); });
+    document.getElementById("nextBtn").addEventListener("click", function(){ openItem(current + 1); });
+    lightbox.addEventListener("click", function(ev){ if (ev.target === lightbox) closeItem(); });
+    document.addEventListener("keydown", function(ev){
+      if (!lightbox.classList.contains("open")) return;
+      if (ev.key === "Escape") closeItem();
+      if (ev.key === "ArrowLeft") openItem(current - 1);
+      if (ev.key === "ArrowRight") openItem(current + 1);
+    });
+    fetch(MANIFEST_URL).then(function(r){
+      if (!r.ok) throw new Error("manifest not found");
+      return r.json();
+    }).then(function(raw){
+      all = normalize(raw);
+      if (raw && raw.generated_utc) generatedNote = "List updated " + String(raw.generated_utc).slice(0, 10);
+      var lens = [];
+      all.forEach(function(e){ if (e.length != null && lens.indexOf(e.length) === -1) lens.push(e.length); });
+      lens.sort(function(a, b){ return a - b; });
+      lens.forEach(function(L){
+        var o = document.createElement("option");
+        o.value = String(L); o.textContent = "Length " + L;
+        lenFilter.appendChild(o);
+      });
+      shown = all.slice();
+      render();
+    }).catch(function(){ showEmpty(); });
+  }
+  if (typeof document !== "undefined" && document.getElementById){
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+    else boot();
+  }
+  if (typeof window !== "undefined"){
+    window.__viewer = { normalize: normalize, entryKind: entryKind, entryLocation: entryLocation,
+      filterEntries: filterEntries, countText: countText, tileHTML: tileHTML, showEmpty: showEmpty };
+  }
+})();
+</script>
+</body>
+</html>
