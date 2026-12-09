@@ -230,6 +230,11 @@
   .eqnums { display: grid; grid-template-columns: repeat(11, 1fr); gap: 5px; }
   .eqkeys button, .eqnums button { min-height: 44px; padding: 0 2px; font-weight: 700; font-size: 15px; }
   .eqnums button { min-height: 40px; font-size: 13px; }
+  .eqtones { display: grid; grid-template-columns: repeat(9, 1fr); gap: 5px; }
+  .eqtones button { min-height: 36px; font-size: 13px; font-weight: 700; }
+  .eqlang { font-size: 10.5px; line-height: 1.55; color: var(--ink); background: var(--field); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; text-align: left; }
+  .eqlang b { letter-spacing: .08em; }
+  .eqlang .ex { color: var(--muted); }
 
   .redscreen {
     position: absolute; inset: 0; z-index: 4;
@@ -499,6 +504,12 @@
     <div class="kbpanel" id="term2Panel" hidden aria-label="Second terminal, the =system">
       <div class="eqhint"><b>=system</b> controls the phone functions.
         Its prints stay on Terminal 1.</div>
+      <div class="eqlang" aria-label="The = language">
+        <b>= LANGUAGE</b> — = lines take numbers and tones. Examples: =0+3=3 · =0-3=-3 · =+3-3=0 · =0+1=1 · 01 = 0+1.<br>
+        = also uses 01 and other numbers 2, 3, 4, 5, 6, 7 and up. 01 still stands for 0+1, like original binary.<br>
+        Tones A B C D E F G and on are levels in frequency. A tone changes the code in between tones instantly: when it gets the A note then hits the B note, it goes directly to the C note and does not run what is in between, until the D tone, then it skips and goes forward like that. When it sees Z, the codes in between the alphabet tones are destroyed.<br>
+        <span class="ex">¥01 = 01 × N — N copies of 01, one pixel at a time. Not changed here.</span>
+      </div>
       <label class="termline" id="eqline" aria-label="=system command line">
         <span class="prompt" aria-hidden="true">=_</span>
         <input id="eqInput" type="text" size="1" readonly
@@ -514,6 +525,7 @@
         <button type="button" data-eqkey=".">.</button>
         <button type="button" data-eqkey="=">=</button>
         <button type="button" data-eqkey="+">+</button>
+        <button type="button" data-eqkey="-">-</button>
         <button type="button" data-eqkey="x">X</button>
       </div>
       <div class="eqnums" role="group" aria-label="=system number keys">
@@ -528,6 +540,34 @@
         <button type="button" data-eqkey="9">9</button>
         <button type="button" data-eqkey="0">0</button>
         <button type="button" id="eqDel" aria-label="Delete last character">&#9003;</button>
+      </div>
+      <div class="eqtones" role="group" aria-label="=system tone keys, A to Z">
+        <button type="button" data-eqkey="a">A</button>
+        <button type="button" data-eqkey="b">B</button>
+        <button type="button" data-eqkey="c">C</button>
+        <button type="button" data-eqkey="d">D</button>
+        <button type="button" data-eqkey="e">E</button>
+        <button type="button" data-eqkey="f">F</button>
+        <button type="button" data-eqkey="g">G</button>
+        <button type="button" data-eqkey="h">H</button>
+        <button type="button" data-eqkey="i">I</button>
+        <button type="button" data-eqkey="j">J</button>
+        <button type="button" data-eqkey="k">K</button>
+        <button type="button" data-eqkey="l">L</button>
+        <button type="button" data-eqkey="m">M</button>
+        <button type="button" data-eqkey="n">N</button>
+        <button type="button" data-eqkey="o">O</button>
+        <button type="button" data-eqkey="p">P</button>
+        <button type="button" data-eqkey="q">Q</button>
+        <button type="button" data-eqkey="r">R</button>
+        <button type="button" data-eqkey="s">S</button>
+        <button type="button" data-eqkey="t">T</button>
+        <button type="button" data-eqkey="u">U</button>
+        <button type="button" data-eqkey="v">V</button>
+        <button type="button" data-eqkey="w">W</button>
+        <button type="button" data-eqkey="x">X</button>
+        <button type="button" data-eqkey="y">Y</button>
+        <button type="button" data-eqkey="z">Z</button>
       </div>
       <button id="eqRun" class="bigRun" type="button">RUN =SYSTEM</button>
       <div class="deckrow2 three">
@@ -2560,6 +2600,7 @@
     DETAIL: DETAIL, detailIndex: detailIndex, comboFor: comboFor,
     sweepStep: sweepStep, sweepColor: sweepColor, sweepCombo: sweepCombo,
     sweepAddress: sweepAddress, sweepAddressString: sweepAddressString,
+    eqLevelValue: eqLevelValue, eqToneTrace: eqToneTrace, eqParseCommand: eqParseCommand,
     SWEEP_PIXELS: SWEEP_PIXELS, SWEEP_COLORS: SWEEP_COLORS,
     detailFor: function (x, y, b) { return DETAIL[detailIndex(x, y, b)]; },
     setDetailMode: function (v) { detailMode = true; dirty = true; },
@@ -2768,6 +2809,110 @@
   document.getElementById("eqDel").addEventListener("click", deleteEq);
   document.getElementById("eqRun").addEventListener("click", runEq);
 
+  /* = LANGUAGE — additions on top of the existing = system.
+     Nothing about what = and + / - already do is changed here.
+     Added: = lines also take 01 and other numbers 2, 3, 4, 5, 6,
+     7 and up (01 still stands for 0+1, like original binary),
+     and tone letters A B C D E F G and on, which are levels in
+     frequency. A tone changes the code in between tones
+     instantly: when the reader gets the A note and then hits
+     the B note, it goes directly to the C note and does not run
+     what is in between, until the D tone, then it skips and goes
+     forward like that. When it sees Z, the codes in between the
+     alphabet tones are destroyed. This reader does exactly that,
+     for real: code between two tones is jumped over and never
+     evaluated, and Z clears the held code. Only code before the
+     first tone runs, as = lines. */
+  function eqLevelValue(expr) {
+    var raw = String(expr || "");
+    var s = raw;
+    var assertion = null;
+    var am = /^(.*)=(-?\d+)$/.exec(s);
+    if (am && /[+-]/.test(am[1])) { assertion = parseInt(am[2], 10); s = am[1]; }
+    if (s.charAt(0) === "=") s = s.slice(1);
+    if (s === "") return { error: "= needs a number after it" };
+    if (s === "01") {
+      return { level: 1, steps: ["01 = 0+1 = 1"],
+               assertion: assertion === null ? null : { expected: assertion, match: assertion === 1 } };
+    }
+    if (/^0\d+$/.test(s))
+      return { error: s + " is a pixel address (01 x " + (s.length / 2) + "), not a = level" };
+    var toks = s.match(/[+-]?\d+/g);
+    if (!toks || toks.join("") !== s) return { error: "not a = level: " + raw };
+    var steps = [], level, ti;
+    if (toks[0].charAt(0) === "+" || toks[0].charAt(0) === "-") {
+      level = 0;
+      steps.push("start at =0");
+    } else {
+      level = parseInt(toks[0], 10);
+      steps.push("= " + level);
+    }
+    for (ti = 0; ti < toks.length; ti++) {
+      var t = toks[ti], sign = t.charAt(0);
+      if (sign === "+" || sign === "-") {
+        var v = parseInt(t.slice(1), 10);
+        level += (sign === "+") ? v : -v;
+        steps.push(sign + v);
+      }
+    }
+    steps.push("= " + level);
+    return { level: level, steps: steps,
+             assertion: assertion === null ? null : { expected: assertion, match: assertion === level } };
+  }
+
+  function eqToneTrace(code) {
+    var s = String(code || "");
+    var items = [], buf = "", i, ch;
+    function flush() { if (buf !== "") { items.push({ text: buf }); buf = ""; } }
+    for (i = 0; i < s.length; i++) {
+      ch = s.charAt(i);
+      if (ch >= "a" && ch <= "z") { flush(); items.push({ tone: ch }); }
+      else buf += ch;
+    }
+    flush();
+    var tones = [], executed = [], jumps = [], held = [], destroyed = [];
+    var level = 0, stoppedAtZ = false, trailing = "";
+    var seenTone = false, prevTone = null, k, it;
+    for (k = 0; k < items.length; k++) {
+      it = items[k];
+      if (it.text !== undefined) {
+        if (!seenTone) {
+          var r = eqLevelValue(it.text);
+          if (!r.error) { level = r.level; executed.push({ text: it.text, level: r.level }); }
+          else executed.push({ text: it.text, level: null, note: "read, no = level in it, nothing to run" });
+        } else {
+          held.push(it.text);
+          jumps.push({ from: prevTone, to: null, skipped: it.text });
+        }
+      } else {
+        var idx = it.tone.charCodeAt(0) - 96; /* a = level 1, b = 2, ... z = 26 */
+        if (jumps.length && jumps[jumps.length - 1].to === null) jumps[jumps.length - 1].to = it.tone;
+        tones.push({ tone: it.tone, level: idx });
+        level = idx;
+        seenTone = true;
+        prevTone = it.tone;
+        if (it.tone === "z") {
+          destroyed = held.slice();
+          held = [];
+          stoppedAtZ = true;
+          trailing = items.slice(k + 1).map(function (x) { return x.tone || x.text; }).join("");
+          break;
+        }
+      }
+    }
+    for (k = 0; k < jumps.length; k++) if (jumps[k].to === null) jumps[k].to = "end";
+    return { tones: tones, executed: executed, jumps: jumps, held: held,
+             destroyed: destroyed, finalLevel: level,
+             stoppedAtZ: stoppedAtZ, trailing: trailing };
+  }
+
+  function eqParseCommand(cmd) {
+    if (/^start\.1=(.+)=x(\d+)$/.test(cmd)) return { kind: "start" };
+    if (/[a-z]/.test(cmd)) return { kind: "tones" };
+    if (/^=?[+-]?\d+([+-]\d+)*(=-?\d+)?$/.test(cmd)) return { kind: "level" };
+    return { kind: "unknown" };
+  }
+
   function runEq() {
     var cmd = (eqInputEl.value || "").toLowerCase().replace(/\s+/g, "");
     function fail(msg) {
@@ -2779,7 +2924,50 @@
     }
     var m = /^start\.1=(.+)=x(\d+)$/.exec(cmd);
     if (!m) {
-      fail("Unknown =system command · known: start.1=1+1+1+1+1+1+1+.+1=x7");
+      /* = LANGUAGE lines run here; the start.1 command above is untouched. */
+      var lang = eqParseCommand(cmd);
+      if (lang.kind === "level") {
+        var lv = eqLevelValue(cmd);
+        if (lv.error) { fail(lv.error); return; }
+        eqPrint("> " + cmd);
+        lv.steps.forEach(function (st) { eqPrint("= " + st); });
+        if (lv.assertion) {
+          eqPrint("= " + (lv.assertion.match ? "matches" : "does NOT match") +
+                  " · expected " + lv.assertion.expected + ", level is " + lv.level);
+        }
+        eqPrint("= LEVEL " + lv.level);
+        setEqStatus("= level " + lv.level);
+        return;
+      }
+      if (lang.kind === "tones") {
+        var tr = eqToneTrace(cmd);
+        eqPrint("> " + cmd);
+        tr.executed.forEach(function (ex) {
+          eqPrint(ex.level === null
+            ? "read \"" + ex.text + "\" · no = level in it, nothing to run"
+            : "ran \"" + ex.text + "\" · level " + ex.level);
+        });
+        tr.tones.forEach(function (tn) {
+          eqPrint("tone " + tn.tone.toUpperCase() + " · level " + tn.level);
+        });
+        tr.jumps.forEach(function (jp) {
+          eqPrint(jp.from.toUpperCase() + " -> " +
+                  (jp.to === "end" ? "END" : jp.to.toUpperCase()) +
+                  " · skipped \"" + jp.skipped + "\" · not run");
+        });
+        if (tr.stoppedAtZ) {
+          eqPrint("Z · destroyed " + tr.destroyed.length + " held code span(s) between the tones" +
+                  (tr.destroyed.length ? ": \"" + tr.destroyed.join("\" · \"") + "\"" : ""));
+          if (tr.trailing) eqPrint("after Z · not read: \"" + tr.trailing + "\"");
+        } else if (tr.held.length) {
+          eqPrint("held, not run: \"" + tr.held.join("\" · \"") + "\"");
+        }
+        eqPrint("= LEVEL " + tr.finalLevel + " · tone level");
+        setEqStatus("tones jumped · level " + tr.finalLevel +
+                    (tr.stoppedAtZ ? " · Z destroyed the held code" : ""));
+        return;
+      }
+      fail("Unknown =system command · known: start.1=1+1+1+1+1+1+1+.+1=x7 · or a = level / tone line, see = LANGUAGE");
       return;
     }
     if (!/^1(\+1|\+\.)+$/.test(m[1])) {
