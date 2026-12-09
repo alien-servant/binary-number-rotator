@@ -2519,10 +2519,13 @@
   /* ---------------- ¥ RUN panel ----------------
      Runs 01=N continuously from the moment the page opens: the ¥
      action erases the last number and writes the next higher one,
-     over and over, once per animation frame. 01=N stands for N
-     zeros and ones, so the row under the line shows exactly N
-     bits, alternating 0,1,0,1... in order, plus an "N pixels"
-     label. N is the real counter, saved to localStorage so a
+     over and over, once per animation frame. Y01=N means "01" x N:
+     N copies of "01", in order — N=1 is "01", N=2 is "0101",
+     N=3 is "010101". The row under the line shows that whole
+     address string: 2N alternating bits, 0 first. The repetition
+     count N IS the combination index for the current pixel, in
+     order; then the next pixel, through all 5000 x 5000 pixels.
+     N is the real counter, saved to localStorage so a
      reload resumes from N, never back to 1. Text and the 0/1 row
      only — no image or video is ever opened, rendered, or
      inspected here. This panel runs on its own; the STOP/START
@@ -2540,25 +2543,29 @@
   var yenRowEl = document.getElementById("yenRow");
   var yenLabelEl = document.getElementById("yenLabel");
   function yenBits(n) {
-    return ("01".repeat(Math.ceil(n / 2))).slice(0, n);
+    /* Y01=N means "01" x N: N copies of "01", in order. The row
+       shows the whole address string: 2N alternating bits, 0 first. */
+    return "01".repeat(n);
   }
   function yenRender() {
     if (yenLineEl) yenLineEl.textContent = "01=" + yenN;
     if (yenRowEl) yenRowEl.textContent = yenBits(yenN);
-    if (yenLabelEl) yenLabelEl.textContent = yenN + " pixels";
+    if (yenLabelEl) yenLabelEl.textContent = "01 × " + yenN;
   }
   function yenSave() {
     try { window.localStorage.setItem(YEN_KEY, String(yenN)); } catch (e) {}
   }
   function yenTick() {
     yenN++;
-    yenPaintBitAt(yenN - 1);
+    /* Each tick appends one more "01": two new stream bits. */
+    yenPaintBitAt(2 * yenN - 2);
+    yenPaintBitAt(2 * yenN - 1);
     dirty = true;
     yenRender();
     if (yenN % 60 === 0) yenSave();
     requestAnimationFrame(yenTick);
   }
-  for (var yenP = 0; yenP < yenN; yenP++) yenPaintBitAt(yenP);
+  for (var yenP = 0; yenP < 2 * yenN; yenP++) yenPaintBitAt(yenP);
   dirty = true;
   yenRender();
   window.addEventListener("beforeunload", yenSave);
