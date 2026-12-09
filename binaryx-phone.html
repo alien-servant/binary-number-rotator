@@ -1960,6 +1960,52 @@
       indices: [d0, d1, d2]
     };
   }
+  /* ---------------- PIXEL-BY-PIXEL SWEEP ORDER ----------------
+     Christopher's order (2026-12-08): one pixel at a time, 5000
+     across then down, 25,000,000 pixels total. For one pixel, the
+     address is "01" repeated: "01" gives its first color,
+     "0101" gives that SAME pixel another color, "010101" another,
+     in order, until every color/detail is done for it — then the
+     next pixel. The repetition count of "01" IS the color/detail
+     index (1-based); the combo number fed to comboFor is the
+     repetition minus one, so "01" -> combo #0, "0101" -> combo
+     #1, "010101" -> combo #2, same pixel, consecutive, in order.
+     A pixel is named by its POSITION (5000 across then down),
+     never by the window length. The step counter is the Yen
+     counter (Y01=S). Per pixel the sweep runs one full 2^32-step
+     period of the color hash, showing every RGB color exactly 256
+     times with the detail shading cycling. Identical to
+     pixel_sweep.py in the runner: same inputs -> same color. */
+  var SWEEP_W = 5000, SWEEP_H = 5000;
+  var SWEEP_PIXELS = 25000000, SWEEP_COLORS = 4294967296;
+  function sweepStep(S) {
+    var s = BigInt(S) - 1n;
+    var perCycle = BigInt(SWEEP_PIXELS) * BigInt(SWEEP_COLORS);
+    var cycle = s / perCycle;
+    var rem = s % perCycle;
+    var q = Number(rem / BigInt(SWEEP_COLORS));
+    var c = Number(rem % BigInt(SWEEP_COLORS));
+    return { step: S, cycle: Number(cycle), q: q,
+             x: q % SWEEP_W, y: (q / SWEEP_W) | 0,
+             bit: q % 2, colorStep: c, repetitions: c + 1 };
+  }
+  function sweepColor(S) {
+    var st = sweepStep(S);
+    var combo = comboFor(st.colorStep, st.x, st.y, st.bit);
+    return { step: S, cycle: st.cycle, q: st.q, x: st.x, y: st.y,
+             bit: st.bit, colorStep: st.colorStep,
+             repetitions: st.repetitions,
+             hex: combo.hex, detailHex: combo.detailHex,
+             finish: combo.finish, shade: combo.shade,
+             texture: combo.texture, indices: combo.indices };
+  }
+  function sweepAddressString(S, limit) {
+    var r = sweepStep(S).repetitions;
+    if (limit !== undefined && r > limit)
+      throw new Error("repetition count too large to spell out");
+    return "01".repeat(r);
+  }
+  function sweepAddress(bits, index) { return index; }
   /* Detail colors are always on: there is no off state, so a pixel
      never falls back to black/white by bit value. Black and white
      can still appear, but only when the combination formula itself
@@ -2455,6 +2501,9 @@
     headerBits: headerBits, decodeHeader: decodeHeader,
     canonicalRecord: canonicalRecord, advanceSection: advanceSection,
     DETAIL: DETAIL, detailIndex: detailIndex, comboFor: comboFor,
+    sweepStep: sweepStep, sweepColor: sweepColor,
+    sweepAddress: sweepAddress, sweepAddressString: sweepAddressString,
+    SWEEP_PIXELS: SWEEP_PIXELS, SWEEP_COLORS: SWEEP_COLORS,
     detailFor: function (x, y, b) { return DETAIL[detailIndex(x, y, b)]; },
     setDetailMode: function (v) { detailMode = true; dirty = true; },
     probeRender: function () {
