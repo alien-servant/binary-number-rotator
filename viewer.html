@@ -103,7 +103,7 @@
       return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
     });
   }
-  /* --- The number IS the photo: 300 colors + details, comboFor() ---
+  /* --- The number IS the photo: 450 colors + details, comboFor() ---
      Copied faithfully from the BinaryX page script (page-script.js):
      same table, same hash, same combination formula — same number in,
      same pixels out. Black and white are valid detail colors too
@@ -131,6 +131,12 @@
   var HUENAMES = ["crimson", "red", "orange", "amber", "yellow",
     "chartreuse", "green", "teal", "cyan", "azure",
     "blue", "violet", "magenta", "rose", "pink"];
+  var NEW_FINISHES = ["mud", "dirt", "honed", "leathered", "flamed",
+    "satin", "patinated", "blackened", "hammered", "sandblasted",
+    "mossy", "charred", "granite", "terracotta", "fluted"];
+  var NEW_HUENAMES = ["umber", "ochre", "sienna", "taupe", "sepia",
+    "slate", "charcoal", "ivory", "coral", "lavender",
+    "turquoise", "maroon", "olive", "peach", "indigo"];
   function rgbHex(r, g, b) {
     function h(c) {
       var s = Math.round(clamp(c, 0, 255)).toString(16);
@@ -140,15 +146,16 @@
   }
   var DETAIL = [];
   (function buildDetail() {
-    for (var di = 0; di < 300; di++) {
+    for (var di = 0; di < 450; di++) {
       var hue = (di * 137.508) % 360;
       var rgb = hsl(hue, (52 + (di % 5) * 10) / 100, (30 + (di % 7) * 6) / 100);
+      var fin = di < 300 ? FINISHES[di % 30] : NEW_FINISHES[(di - 300) % 15];
+      var hueName = di < 300 ? HUENAMES[Math.floor(hue / 24) % 15] : NEW_HUENAMES[Math.floor(hue / 24) % 15];
       DETAIL.push({
         i: di,
-        name: String(di + 1).padStart(3, "0") + " · " +
-              FINISHES[di % 30] + " " + HUENAMES[Math.floor(hue / 24) % 15],
+        name: String(di + 1).padStart(3, "0") + " · " + fin + " " + hueName,
         hex: rgbHex(rgb[0], rgb[1], rgb[2]),
-        finish: FINISHES[di % 30],
+        finish: fin,
         hue: Math.round(hue)
       });
     }
@@ -161,10 +168,25 @@
     DETAIL[1].hex = "#ffffff";
     DETAIL[1].name = "002 · rough white";
   })();
+  /* Full 24-bit color: every one of the 16,777,216 RGB colors is
+     reachable in every pixel. The color is a deterministic hash of
+     the counter number and the pixel position. Multiplying by an
+     odd constant is a bijection mod 2^32, so over 2^32 consecutive
+     numbers the low 24 bits hit every RGB value exactly 256 times.
+     Black and white appear only when this hash yields them - never
+     from the bit value. */
+  function fullRgb(n, x, y, bit) {
+    var seed = (n | 0) ^ Math.imul(x | 0, 0x85EBCA6B) ^ Math.imul(y | 0, 0xC2B2AE35) ^ (bit ? 0x27D4EB2F : 0);
+    return (Math.imul(seed, 0x165667B1) >>> 0) & 0xFFFFFF;
+  }
+  function fullRgbHex(n, x, y, bit) {
+    var s = fullRgb(n, x, y, bit).toString(16);
+    return "#" + ("000000" + s).slice(-6);
+  }
   function detailIndex(x, y, bit) {
     var h = ((Math.imul(x | 0, 2654435761) ^ Math.imul(y | 0, 40503) ^
               Math.imul(bit ? 1 : 0, 97)) >>> 0);
-    return h % 300;
+    return h % 450;
   }
   /* One pixel's COMBINATION of colors/details, selected by number n.
      A single pixel carries several table components at once. The
@@ -173,11 +195,11 @@
      components like any other: a pixel may contain them when the
      formula selects them, never because of the bit value alone. */
   function comboFor(n, x, y, bit) {
-    var d0 = (detailIndex(x, y, bit) + n) % 300;
-    var d1 = (detailIndex(x, y, bit ? 0 : 1) + 2 * n + 7) % 300;
+    var d0 = (detailIndex(x, y, bit) + n) % 450;
+    var d1 = (detailIndex(x, y, bit ? 0 : 1) + 2 * n + 7) % 450;
     var h2 = ((Math.imul(n | 0, 2654435761) ^ Math.imul(x | 0, 97) ^
                Math.imul(y | 0, 131)) >>> 0);
-    var d2 = h2 % 300;
+    var d2 = h2 % 450;
     function ch(d) {
       var h = DETAIL[d].hex;
       return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16),
@@ -188,10 +210,15 @@
       var s = Math.round(v).toString(16);
       return s.length < 2 ? "0" + s : s;
     }
+    /* The pixel's color is the full 24-bit hash color: every RGB
+       value is reachable. detailHex keeps the three-entry average
+       as the finish/detail shading tone. */
+    var detailHex = "#" + hx((a[0] + b[0] + c[0]) / 3) +
+                          hx((a[1] + b[1] + c[1]) / 3) +
+                          hx((a[2] + b[2] + c[2]) / 3);
     return {
-      hex: "#" + hx((a[0] + b[0] + c[0]) / 3) +
-                 hx((a[1] + b[1] + c[1]) / 3) +
-                 hx((a[2] + b[2] + c[2]) / 3),
+      hex: fullRgbHex(n, x, y, bit),
+      detailHex: detailHex,
       finish: DETAIL[d0].finish,
       shade: DETAIL[d1].name,
       texture: DETAIL[d2].finish,
