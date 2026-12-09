@@ -421,7 +421,78 @@
     border-color: rgba(70, 185, 255, .95);
     box-shadow: 0 0 14px rgba(0, 120, 255, .5), inset 0 0 10px rgba(0, 120, 255, .25);
   }
-  .eqchips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  /* alienX search bar: real web search + real file download,
+     riding on the host device's network connection and IP. */
+  .alienSearch {
+    position: absolute; z-index: 4; left: 8px; right: 8px;
+    top: calc(52px + env(safe-area-inset-top));
+    padding: 9px 10px 10px; border-radius: 10px;
+    background: rgba(3, 4, 20, .88); color: #eaf7ff;
+    border: 1px solid rgba(70, 185, 255, .9);
+    box-shadow: 0 0 18px rgba(0, 120, 255, .45), 0 0 18px rgba(255, 0, 60, .30),
+      inset 0 0 14px rgba(0, 80, 255, .20);
+  }
+  .alienSearchLabel {
+    display: flex; justify-content: space-between; gap: 8px;
+    font-size: 11px; font-weight: 700; letter-spacing: .16em;
+    color: #fff0f3; text-shadow: 0 0 9px rgba(255, 110, 140, .95);
+  }
+  .alienSearchLabel span:last-child {
+    color: #b9dcf5; letter-spacing: .04em; text-shadow: none; font-weight: 400;
+  }
+  .alienSearchRow { display: flex; gap: 7px; margin-top: 7px; }
+  #alienSearchInput {
+    flex: 1 1 auto; min-width: 0; min-height: 48px; padding: 0 12px;
+    border-radius: 8px; border: 1px solid rgba(70, 185, 255, .95);
+    background: rgba(0, 2, 14, .92); color: #ffffff; outline: 0;
+    font-size: 16px;
+  }
+  #alienSearchInput::placeholder { color: #7fa8c9; }
+  .alienSearchBtns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-top: 7px; }
+  .alienSearchBtns button, .alienOs button {
+    min-height: 46px; padding: 5px 4px; border-radius: 8px;
+    background: rgba(2, 8, 32, .92); color: #dff4ff;
+    border: 1px solid rgba(70, 185, 255, .95);
+    box-shadow: 0 0 12px rgba(0, 120, 255, .45), inset 0 0 10px rgba(0, 120, 255, .22);
+    font-size: 11.5px; font-weight: 700; letter-spacing: .08em;
+    text-shadow: 0 0 8px rgba(130, 220, 255, .9);
+  }
+  .alienSearchBtns button.red {
+    background: rgba(30, 3, 14, .92); color: #ffe9ee;
+    border-color: rgba(255, 70, 100, .95);
+    box-shadow: 0 0 12px rgba(255, 0, 60, .5), inset 0 0 10px rgba(255, 0, 60, .25);
+    text-shadow: 0 0 8px rgba(255, 130, 155, .95);
+  }
+  .alienSearchBtns button:active, .alienOs button:active {
+    transform: translateY(3px); filter: brightness(1.7);
+  }
+  #alienSearchStatus {
+    margin-top: 7px; min-height: 15px; font-size: 11px; line-height: 1.5;
+    color: #b9dcf5; word-break: break-word;
+  }
+  #alienSearchLink {
+    display: inline-block; margin-top: 4px; color: #8fdcff; font-weight: 700;
+    font-size: 11.5px; letter-spacing: .06em;
+  }
+  .alienOs {
+    position: absolute; z-index: 6; left: 8px; right: 8px;
+    top: calc(52px + env(safe-area-inset-top));
+    max-height: min(80vh, 640px); overflow-y: auto;
+    overscroll-behavior: contain; touch-action: pan-y;
+    padding: 13px 14px 14px; border-radius: 10px;
+    background: rgba(3, 4, 20, .97); color: #eaf7ff;
+    border: 1px solid rgba(255, 70, 100, .9);
+    box-shadow: 0 0 26px rgba(255, 0, 60, .45), 0 0 26px rgba(0, 120, 255, .35),
+      inset 0 0 18px rgba(0, 80, 255, .18);
+  }
+  .alienOs h2 {
+    margin: 0; font-size: 15px; letter-spacing: .16em; color: #fff0f3;
+    text-shadow: 0 0 10px rgba(255, 110, 140, .95);
+  }
+  .alienOs p { margin: 7px 0 0; font-size: 11.5px; line-height: 1.6; color: #b9dcf5; }
+  .alienOs p b { color: #ffffff; }
+  .alienOs button { width: 100%; margin-top: 9px; }
+  .eqchips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
   .eqchips button { min-height: 44px; padding: 4px 2px; font-weight: 700; font-size: 12px; }
 
   @media (max-width: 430px) {
@@ -565,11 +636,42 @@
     </div>
 
     <div class="alienx" id="alienX" hidden role="region"
-      aria-label="alienX landing page. Red and blue spacecraft interior drawn with the virtual pixels, pushed inward. Push the glowing buttons: call, yen 01, tones A to K, push depth, and the equals system terminal.">
+      aria-label="alienX landing page. Red and blue spacecraft interior drawn with the virtual pixels, pushed inward. Use the alienX search bar to search the internet or download a file link, or push the glowing buttons: call, yen 01, tones A to K, push depth, and the equals system terminal.">
       <canvas id="alienCanvas" aria-hidden="true"></canvas>
       <div class="alienHud" aria-hidden="true">
         <span class="alienPill red" id="alienCodePill">=alienX · PUSH 70&times;</span>
         <span class="alienPill" id="alienYenPill">&yen;01=01&times;1</span>
+      </div>
+      <form class="alienSearch" id="alienSearchForm"
+        aria-label="alienX search bar. Type words to search the internet, or paste a link to open it. Paste a file link and push download to save it through the browser.">
+        <div class="alienSearchLabel"><span>alienX SEARCH</span><span>internet · download</span></div>
+        <div class="alienSearchRow">
+          <input id="alienSearchInput" type="search" autocomplete="off"
+            autocapitalize="off" spellcheck="false"
+            placeholder="Search the internet, or paste a link"
+            aria-label="Search words, or a link to open or download">
+        </div>
+        <div class="alienSearchBtns">
+          <button id="alienSearchBtn" class="red" type="submit"
+            aria-label="Search the internet for the words typed, or open the link pasted, in a new tab">SEARCH</button>
+          <button id="alienDownloadBtn" type="button"
+            aria-label="Download the file at the link pasted in the search bar, saved through the browser">DOWNLOAD</button>
+          <button id="alienOsBtn" type="button" aria-expanded="false"
+            aria-label="Open the Alien OS panel: network, storage and public IP of this connection">ALIEN OS</button>
+        </div>
+        <div id="alienSearchStatus" role="status">Type words and SEARCH, or paste a file link and DOWNLOAD. It rides this device&rsquo;s network connection and IP.</div>
+        <a id="alienSearchLink" href="#" target="_blank" rel="noopener" hidden>OPEN IT HERE</a>
+      </form>
+      <div class="alienOs" id="alienOsPanel" hidden aria-label="Alien OS panel">
+        <h2>ALIEN OS</h2>
+        <p><b>Running now in this page:</b> the 5,000 &times; 5,000 virtual pixels, the equals language (=alienX, =call, =search, ¥01=, tones A&ndash;K), the ¥ counter, FILES rebuilt from their numbers, and this search/download bar.</p>
+        <p id="alienOsNet">Network: checking&hellip;</p>
+        <p id="alienOsYen">¥01 = 01 &times; &hellip;</p>
+        <p id="alienOsStorage">Storage: checking what this browser reports&hellip;</p>
+        <p id="alienOsIp">Public IP: not asked yet. Push the button and this connection asks an IP lookup service for the address it is seen from.</p>
+        <p>Alien OS lives in this page on the host device and uses that device&rsquo;s network, IP connection and storage. =call sends one real data packet to an IP you choose; real phone calls and texts still need a carrier or the host phone app. Downloads save through the browser onto this device.</p>
+        <button id="alienOsIpBtn" type="button">SHOW MY PUBLIC IP</button>
+        <button id="alienOsClose" type="button">CLOSE ALIEN OS</button>
       </div>
       <span class="alienTag" id="alienCallTag" style="left:23%;top:73%" aria-hidden="true">=CALL</span>
       <span class="alienTag blue" id="alienYenTag" style="left:77%;top:73%" aria-hidden="true">&yen;01=</span>
@@ -659,6 +761,8 @@
         <b>¥01=</b> is the rapid moving number: ¥01 = 01 × N, N copies of 01, one pixel at a time.<br>
         <b>=call</b> — the pixels show the screen, you push the button, the pixels open the menu, you push again, the button presses down and =call sends one real data packet to the IP you choose.<br>
         <b>=alienX</b> — built-in graphics shortcut, no long 01 needed: the red and blue spacecraft interior landing page, pixels lit up and pushed inward 70×, with glowing red and blue buttons you can push. The =alienX code is attached to that landing page and remembered in this device.<br>
+        <b>=search</b> — the alienX search bar on the landing page: type words to search the internet, paste a link to open it, or paste a file link and push DOWNLOAD to save it through the browser, riding this device&rsquo;s network and IP connection.<br>
+        <b>=alienos</b> — the Alien OS panel: what is running in this page, the host network state, the storage this browser reports, and the public IP this connection is seen from.<br>
         <span class="ex" id="eqSavedState">equals is written into this device.</span>
       </div>
       <div class="eqchips" role="group" aria-label="Write equals code in the terminal">
@@ -666,6 +770,8 @@
         <button type="button" data-eqinsert="=call">=call</button>
         <button type="button" data-eqinsert="¥01=">¥01=</button>
         <button type="button" data-eqinsert="=abcdefghijk">=a&ndash;k</button>
+        <button type="button" data-eqinsert="=search">=search</button>
+        <button type="button" data-eqinsert="=alienos">=alienos</button>
       </div>
       <label class="termline" id="eqline" aria-label="=system command line">
         <span class="prompt" aria-hidden="true">=_</span>
@@ -1910,7 +2016,8 @@
   chinEl.addEventListener("click", wakeFromTouch);
   document.addEventListener("keydown", function (e) {
     if (!awake) return;
-    if (e.target && (e.target.id === "fileNo" || e.target.id === "ipInput")) return;
+    if (e.target && (e.target.id === "fileNo" || e.target.id === "ipInput" ||
+        e.target.id === "alienSearchInput")) return;
     if (terminalMode === 2) {
       if (e.key === "Enter") { e.preventDefault(); runEq(); }
       else if (e.key === "Backspace") { e.preventDefault(); deleteEq(); }
@@ -3161,6 +3268,8 @@
   function eqParseCommand(cmd) {
     if (/^start\.1=(.+)=x(\d+)$/.test(cmd)) return { kind: "start" };
     if (cmd === "=alienx" || cmd === "alienx") return { kind: "alienx" };
+    if (cmd === "=search" || cmd === "search") return { kind: "search" };
+    if (cmd === "=alienos" || cmd === "alienos") return { kind: "alienos" };
     if (cmd === "=call" || cmd === "call" || /^=call=.+$/.test(cmd)) return { kind: "call" };
     if (cmd === "¥01=" || cmd === "=¥01=" || cmd === "¥01") return { kind: "yen" };
     if (/[a-z]/.test(cmd)) return { kind: "tones" };
@@ -3185,6 +3294,18 @@
       if (langKind === "alienx") {
         eqPrint("> =alienX");
         openAlienX();
+        return;
+      }
+      if (langKind === "search") {
+        eqPrint("> =search");
+        openAlienX();
+        focusAlienSearch();
+        return;
+      }
+      if (langKind === "alienos") {
+        eqPrint("> =alienos");
+        openAlienX();
+        openAlienOs();
         return;
       }
       if (langKind === "call") {
@@ -3247,7 +3368,7 @@
                     (tr.stoppedAtZ ? " · Z destroyed the held code" : ""));
         return;
       }
-      fail("Unknown equals command · known: =alienX · =call · ¥01= · =abcdefghijk · start.1=1+1+1+1+1+1+1+.+1=x7 · or a = level / tone line");
+      fail("Unknown equals command · known: =alienX · =search · =alienos · =call · ¥01= · =abcdefghijk · start.1=1+1+1+1+1+1+1+.+1=x7 · or a = level / tone line");
       return;
     }
     if (!/^1(\+1|\+\.)+$/.test(m[1])) {
@@ -3760,7 +3881,7 @@
     var record = {
       name: "equals",
       code: ["=abcdefghijk", "01=pixel+color+texture", "¥01=01×N",
-             "=call", "=alienX"],
+             "=call", "=alienX", "=search", "=alienos"],
       landing: "=alienX",
       push: alienPush,
       savedAt: new Date().toISOString()
@@ -3820,6 +3941,177 @@
     yen: document.getElementById("alienYenTag"),
     tone: document.getElementById("alienToneTag")
   };
+  var alienSearchFormEl = document.getElementById("alienSearchForm");
+  var alienSearchInputEl = document.getElementById("alienSearchInput");
+  var alienSearchStatusEl = document.getElementById("alienSearchStatus");
+  var alienSearchLinkEl = document.getElementById("alienSearchLink");
+  var alienOsPanelEl = document.getElementById("alienOsPanel");
+  var alienOsBtnEl = document.getElementById("alienOsBtn");
+
+  /* =search: the alienX search bar. Words open a real web search
+     in a new tab; a pasted link opens that link; DOWNLOAD fetches
+     the pasted file link and saves it through the browser. All of
+     it rides the host device's network connection and IP — the
+     page has no connection of its own. */
+  function alienSearchSay(msg, linkUrl, linkText) {
+    if (alienSearchStatusEl) alienSearchStatusEl.textContent = msg;
+    if (alienSearchLinkEl) {
+      if (linkUrl) {
+        alienSearchLinkEl.href = linkUrl;
+        alienSearchLinkEl.textContent = linkText || "OPEN IT HERE";
+        alienSearchLinkEl.hidden = false;
+      } else {
+        alienSearchLinkEl.hidden = true;
+        alienSearchLinkEl.removeAttribute("href");
+      }
+    }
+  }
+  function alienLinkUrl(text) {
+    var t = String(text || "").trim();
+    if (!t || /\s/.test(t)) return null;
+    if (/^https?:\/\//i.test(t)) return t;
+    if (/^\d{1,3}(\.\d{1,3}){3}(:\d+)?([/?#].*)?$/.test(t)) return "http://" + t;
+    if (/^[^\s]+\.[a-z]{2,}([/?#].*)?$/i.test(t)) return "https://" + t;
+    return null;
+  }
+  function focusAlienSearch() {
+    if (!alienSearchInputEl) return;
+    try { alienSearchInputEl.focus({ preventScroll: true }); }
+    catch (e) { alienSearchInputEl.focus(); }
+    alienSearchSay("alienX search · type words and SEARCH, or paste a file link and DOWNLOAD.");
+    eqPrint("=search · alienX search bar ready");
+  }
+  function runAlienSearch() {
+    var q = (alienSearchInputEl.value || "").trim();
+    if (!q) {
+      alienSearchInputEl.classList.remove("shake");
+      void alienSearchInputEl.offsetWidth;
+      alienSearchInputEl.classList.add("shake");
+      alienSearchSay("Type words to search, or paste a link to open.");
+      focusAlienSearch();
+      return;
+    }
+    var link = alienLinkUrl(q);
+    var url = link || "https://duckduckgo.com/?q=" + encodeURIComponent(q);
+    var opened = window.open(url, "_blank", "noopener");
+    alienSearchSay(link
+      ? "Opening link: " + url
+      : "Searching the internet for: " + q, url, "OPEN IT HERE");
+    eqPrint("=search · " + (link ? "open " + url : "search \"" + q + "\""));
+    if (!opened)
+      alienSearchSay("The browser blocked the new tab. Tap OPEN IT HERE: " + url,
+                     url, "OPEN IT HERE");
+  }
+  function runAlienDownload() {
+    var q = (alienSearchInputEl.value || "").trim();
+    var url = alienLinkUrl(q);
+    if (!url) {
+      alienSearchInputEl.classList.remove("shake");
+      void alienSearchInputEl.offsetWidth;
+      alienSearchInputEl.classList.add("shake");
+      alienSearchSay("DOWNLOAD needs a file link. Paste the full link here first, or SEARCH to find it.");
+      eqPrint("=search · download needs a file link");
+      return;
+    }
+    var name = "alienx-download";
+    try {
+      var seg = new URL(url).pathname.split("/").filter(Boolean).pop();
+      if (seg) name = decodeURIComponent(seg);
+    } catch (e) { /* keep the plain name */ }
+    alienSearchSay("Downloading " + name + " from " + url + " …", url, "OPEN THE FILE LINK");
+    eqPrint("=search · downloading " + url);
+    fetch(url).then(function (res) {
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return res.blob();
+    }).then(function (blob) {
+      var objUrl = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = objUrl;
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(objUrl); }, 4000);
+      alienSearchSay("Downloaded " + name + " (" + fmt(blob.size) +
+                     " bytes) through the browser onto this device.", url,
+                     "OPEN THE FILE LINK");
+      eqPrint("=search · downloaded " + name + " · " + fmt(blob.size) + " bytes");
+    }).catch(function (err) {
+      /* Many sites block another page from fetching their files.
+         The honest fallback is opening the link so the browser
+         itself can save it. */
+      alienSearchSay("That site blocked a direct download (" +
+                     (err && err.message ? err.message : "fetch failed") +
+                     "). Tap OPEN THE FILE LINK and save it from there: " + url,
+                     url, "OPEN THE FILE LINK");
+      eqPrint("=search · direct download blocked · link opened for the browser to save");
+    });
+  }
+
+  /* =alienos: the Alien OS panel. Every line is read live from
+     this page and this browser — network state, the ¥ number,
+     the storage the browser reports, and (only when pushed) the
+     public IP this connection is seen from. */
+  function fmtBytes(n) {
+    if (!isFinite(n)) return "?";
+    if (n >= 1073741824) return (n / 1073741824).toFixed(2) + " GB";
+    if (n >= 1048576) return (n / 1048576).toFixed(1) + " MB";
+    if (n >= 1024) return (n / 1024).toFixed(1) + " KB";
+    return Math.round(n) + " bytes";
+  }
+  function refreshAlienOs() {
+    var netEl = document.getElementById("alienOsNet");
+    var yenEl = document.getElementById("alienOsYen");
+    var stoEl = document.getElementById("alienOsStorage");
+    if (netEl) netEl.innerHTML = "<b>Network:</b> " + (navigator.onLine
+      ? "online through the host device — search, download and =call packets ride this connection."
+      : "offline right now — search and download need the host device back online.");
+    if (yenEl) yenEl.innerHTML = "<b>¥01 = 01 × " + yenN + "</b> and climbing · 5,000 × 5,000 = 25,000,000 virtual pixels.";
+    if (stoEl) {
+      if (navigator.storage && navigator.storage.estimate) {
+        navigator.storage.estimate().then(function (est) {
+          stoEl.innerHTML = "<b>Storage this browser reports:</b> " +
+            fmtBytes(est.usage || 0) + " used of " + fmtBytes(est.quota || 0) +
+            " allowed for this site. FILES are rebuilt from their numbers, so a file number is the file.";
+        }).catch(function () {
+          stoEl.textContent = "Storage: this browser would not report it. FILES are rebuilt from their numbers, so a file number is the file.";
+        });
+      } else {
+        stoEl.textContent = "Storage: this browser does not report it. FILES are rebuilt from their numbers, so a file number is the file.";
+      }
+    }
+  }
+  function openAlienOs() {
+    if (alienMenuEl) alienMenuEl.hidden = true;
+    if (alienOsPanelEl) alienOsPanelEl.hidden = false;
+    if (alienOsBtnEl) alienOsBtnEl.setAttribute("aria-expanded", "true");
+    refreshAlienOs();
+    eqPrint("=alienos · Alien OS panel · network, storage, public IP");
+  }
+  function closeAlienOs() {
+    if (alienOsPanelEl) alienOsPanelEl.hidden = true;
+    if (alienOsBtnEl) alienOsBtnEl.setAttribute("aria-expanded", "false");
+  }
+  function showAlienPublicIp() {
+    var ipEl = document.getElementById("alienOsIp");
+    if (ipEl) ipEl.textContent = "Public IP: asking the lookup service…";
+    fetch("https://api.ipify.org?format=json").then(function (res) {
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return res.json();
+    }).then(function (data) {
+      var ip = String((data && data.ip) || "");
+      if (!/^\d{1,3}(\.\d{1,3}){3}$/.test(ip) &&
+          !/^[0-9a-fA-F:]+$/.test(ip)) throw new Error("lookup returned no IP");
+      if (ipEl) ipEl.textContent = "Public IP: " + ip +
+        " — the address this connection is seen from on the internet. It belongs to the host device's network.";
+      eqPrint("=alienos · public IP " + ip);
+    }).catch(function (err) {
+      if (ipEl) ipEl.textContent = "Public IP: the lookup failed (" +
+        (err && err.message ? err.message : "network error") +
+        "). The connection still has an IP; this page just could not read it back.";
+      eqPrint("=alienos · public IP lookup failed");
+    });
+  }
   var alienRegions = {
     call: { x: 0.03, y: 0.62, w: 0.40, h: 0.22 },
     yen:  { x: 0.57, y: 0.62, w: 0.40, h: 0.22 },
@@ -4010,6 +4302,7 @@
     alienOpen = true;
     alienEl.hidden = false;
     alienMenuEl.hidden = true;
+    closeAlienOs();
     redScreenEl.hidden = true;
     ipPanelEl.hidden = true;
     setAwake(false);   // the landing page owns the display
@@ -4026,6 +4319,7 @@
     alienOpen = false;
     if (alienEl) alienEl.hidden = true;
     if (alienMenuEl) alienMenuEl.hidden = true;
+    closeAlienOs();
     alienPressed = null;
     Object.keys(alienTags).forEach(function (k) {
       if (alienTags[k]) alienTags[k].classList.remove("pressed");
@@ -4040,6 +4334,7 @@
   function alienAction(name) {
     flashAlienTag(name);
     if (name === "call") {
+      closeAlienOs();
       alienMenuEl.hidden = false;
       alienMenuNoteEl.textContent =
         "The pixels opened the menu. Push again and =call sends one real data packet (POST) to the IP you choose. A browser cannot send through the phone antenna or radio.";
@@ -4129,7 +4424,7 @@
     setTerminal(2);
     eqInputEl.value = "=alienX";
     setAwake(true);
-    setEqStatus("=alienX written in the terminal · RUN =SYSTEM brings the landing page back · or write =call, ¥01=, =abcdefghijk");
+    setEqStatus("=alienX written in the terminal · RUN =SYSTEM brings the landing page back · or write =search, =alienos, =call, ¥01=, =abcdefghijk");
   });
   document.getElementById("alienMenuSend").addEventListener("click", function () {
     setTimeout(function () { openCall(""); }, reduced ? 0 : 130);
@@ -4147,6 +4442,16 @@
   document.getElementById("alienMenuClose").addEventListener("click", function () {
     alienMenuEl.hidden = true;
   });
+  alienSearchFormEl.addEventListener("submit", function (e) {
+    e.preventDefault();
+    runAlienSearch();
+  });
+  document.getElementById("alienDownloadBtn").addEventListener("click", runAlienDownload);
+  alienOsBtnEl.addEventListener("click", function () {
+    if (alienOsPanelEl.hidden) openAlienOs(); else closeAlienOs();
+  });
+  document.getElementById("alienOsClose").addEventListener("click", closeAlienOs);
+  document.getElementById("alienOsIpBtn").addEventListener("click", showAlienPublicIp);
   document.querySelectorAll("[data-eqinsert]").forEach(function (b) {
     b.addEventListener("click", function () {
       eqInputEl.value = b.getAttribute("data-eqinsert");
@@ -4159,6 +4464,9 @@
   if (window.BinaryX) {
     window.BinaryX.openAlienX = openAlienX;
     window.BinaryX.closeAlienX = closeAlienX;
+    window.BinaryX.alienSearch = runAlienSearch;
+    window.BinaryX.alienDownload = runAlienDownload;
+    window.BinaryX.openAlienOs = openAlienOs;
     window.BinaryX.openCall = openCall;
     window.BinaryX.playEqTones = playEqTones;
     window.BinaryX.equalsLanguage = saveEqualsLanguage;
