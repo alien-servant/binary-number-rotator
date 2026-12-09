@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alien Interstellar Data Centers &middot; Monitor</title>
+<style>
+  :root { --red:#ff2233; --blue:#2288ff; }
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100vh; color:#e8ecff; font-family: ui-monospace, Menlo, Consolas, monospace;
+    background: #04050a radial-gradient(900px 500px at 15% 0%, rgba(255,34,51,.22), transparent 60%),
+      radial-gradient(900px 500px at 85% 100%, rgba(34,136,255,.22), transparent 60%), #04050a; }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 28px 18px 48px; }
+  .eyebrow { letter-spacing:.35em; color: var(--blue); font-size:12px; }
+  h1 { font-size: clamp(26px, 5vw, 42px); margin: 8px 0 4px; color:#fff;
+    text-shadow: 0 0 18px var(--red), 0 0 42px var(--blue); }
+  .sub { color:#9fb0d8; }
+  table { width:100%; border-collapse:collapse; margin-top:22px; font-size:14px; }
+  th, td { border:1px solid rgba(255,255,255,.16); padding:10px; text-align:left; }
+  th { color:#9fb0d8; letter-spacing:.12em; font-size:11px; }
+  .fresh { color:#4dff88; } .stale { color:#ffb020; }
+  .panel { margin-top:22px; border:1px solid var(--red); border-radius:14px; padding:20px; background: rgba(8,10,22,.78); }
+  .big { font-size: clamp(24px, 4vw, 36px); font-weight:700; color:#fff; text-shadow: 0 0 16px var(--red); }
+  .honesty { margin-top:22px; border:1px dashed var(--blue); border-radius:12px; padding:16px; background: rgba(34,136,255,.07); font-size:14px; line-height:1.55; }
+  .note { margin-top:16px; color:#9fb0d8; font-size:13px; line-height:1.6; }
+  a { color:#7db4ff; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">ALIEN INTERSTELLAR DATA CENTERS &middot; MONITOR</div>
+  <h1>CENTER MONITOR</h1>
+  <div class="sub">Shared count, fresh or stale per center &middot; refreshes every 30 seconds</div>
+  <div class="panel">
+    <div class="sub">COMBINED COVERED, ALL 12 CENTERS</div>
+    <div class="big" id="combined">&mdash;</div>
+    <div class="note" id="rateLine">Rate: &mdash;</div>
+    <div class="note" id="syncLine">Last shared advance: &mdash;</div>
+  </div>
+  <table>
+    <thead><tr><th>CENTER</th><th>BLOCK</th><th>POSITION</th><th>STATUS</th></tr></thead>
+    <tbody id="rows"><tr><td colspan="4">Loading the shared count&hellip;</td></tr></tbody>
+  </table>
+  <div class="honesty">HOW THIS RUNS, PLAINLY: This page climbs in your browser while it is open. A scheduled run on GitHub also moves the shared count forward every 5 minutes, so the number keeps going when the page is closed. The picture files are made by the machine behind this page, not by the page itself. This page sends no radio signals and posts nothing to Discord.</div>
+  <div class="note">This monitor only reads the shared count file. It does not start, stop, or re-trigger anything. A center is fresh if the shared count moved in the last 10 minutes; stale means the scheduled run has not published a newer count. The pages climb in the browser while open; the scheduled run moves the shared count every 5 minutes.</div>
+  <div class="note"><a href="alien-dc-1.html">Center 1</a> &nbsp;<a href="alien-dc-2.html">2</a> &nbsp;<a href="alien-dc-3.html">3</a> &nbsp;<a href="alien-dc-4.html">4</a> &nbsp;<a href="alien-dc-5.html">5</a> &nbsp;<a href="alien-dc-6.html">6</a> &nbsp;<a href="alien-dc-7.html">7</a> &nbsp;<a href="alien-dc-8.html">8</a> &nbsp;<a href="alien-dc-9.html">9</a> &nbsp;<a href="alien-dc-10.html">10</a> &nbsp;<a href="alien-dc-11.html">11</a> &nbsp;<a href="alien-dc-12.html">12</a></div>
+</div>
+<script>
+(function () {
+  function fmt(n) { return n.toLocaleString("en-US"); }
+  function load() {
+    fetch("state.json", { cache: "no-store" }).then(function (r) {
+      if (!r.ok) { throw new Error("http " + r.status); }
+      return r.json();
+    }).then(function (s) {
+      document.getElementById("combined").textContent = fmt(s.combined_covered);
+      document.getElementById("syncLine").textContent = "Last shared advance: " + (s.last_advance_utc || "never");
+      var h = s.history || [];
+      if (h.length >= 2) {
+        var a = h[h.length - 2], b = h[h.length - 1];
+        var dt = (Date.parse(b.utc) - Date.parse(a.utc)) / 1000;
+        if (dt > 0) { document.getElementById("rateLine").textContent = "Shared-count rate between the last two scheduled runs: " + fmt(Math.round((b.combined - a.combined) / dt)) + " per second (bookkeeping advance, not a measured machine speed)."; }
+      }
+      var now = Date.now();
+      var last = s.last_advance_utc ? Date.parse(s.last_advance_utc) : 0;
+      var fresh = (now - last) < 10 * 60 * 1000;
+      var html = "";
+      s.centers.forEach(function (c) {
+        html += "<tr><td>Center " + c.center + "</td><td>#" + fmt(c.block_index) + "</td><td>" + fmt(c.position) + " / " + fmt(s.block_size) + "</td><td class=\"" + (fresh ? "fresh" : "stale") + "\">" + (fresh ? "FRESH" : "STALE") + "</td></tr>";
+      });
+      document.getElementById("rows").innerHTML = html;
+    }).catch(function () {
+      document.getElementById("rows").innerHTML = "<tr><td colspan=\"4\">Shared count file not reached yet.</td></tr>";
+    });
+  }
+  load();
+  setInterval(load, 30000);
+})();
+</script>
+</body>
+</html>

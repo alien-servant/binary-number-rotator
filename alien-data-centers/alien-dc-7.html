@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alien Interstellar Data Center 7</title>
+<style>
+  :root { --red:#ff2233; --blue:#2288ff; --primary:#ff2233; --secondary:#2288ff; }
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100vh; color:#e8ecff; font-family: ui-monospace, Menlo, Consolas, monospace;
+    background: #04050a radial-gradient(900px 500px at 15% 0%, rgba(255,34,51,.22), transparent 60%),
+      radial-gradient(900px 500px at 85% 100%, rgba(34,136,255,.22), transparent 60%), #04050a; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 28px 18px 48px; }
+  .eyebrow { letter-spacing:.35em; color: var(--secondary); font-size:12px; }
+  h1 { font-size: clamp(26px, 5vw, 44px); margin: 8px 0 4px; color:#fff;
+    text-shadow: 0 0 18px var(--primary), 0 0 42px var(--secondary); }
+  .sub { color:#9fb0d8; }
+  .panel { margin-top: 22px; border:1px solid var(--primary); border-radius:14px; padding:20px;
+    background: rgba(8,10,22,.78); box-shadow: 0 0 0 1px rgba(34,136,255,.25), 0 0 34px rgba(255,34,51,.18); }
+  .yen-label { letter-spacing:.25em; font-size:12px; color:var(--secondary); }
+  .yen { font-size: clamp(30px, 6vw, 52px); font-weight:700; color:#fff; word-break: break-all;
+    text-shadow: 0 0 16px var(--primary); margin: 6px 0; }
+  .row { display:flex; flex-wrap:wrap; gap:14px; margin-top:14px; }
+  .stat { flex:1 1 180px; border:1px solid rgba(255,255,255,.14); border-radius:10px; padding:12px; }
+  .stat b { display:block; font-size:20px; color:#fff; margin-top:4px; word-break: break-all; }
+  .stat span { font-size:11px; letter-spacing:.18em; color:#9fb0d8; }
+  .honesty { margin-top:22px; border:1px dashed var(--secondary); border-radius:12px; padding:16px;
+    background: rgba(34,136,255,.07); font-size:14px; line-height:1.55; }
+  .note { margin-top:16px; color:#9fb0d8; font-size:13px; line-height:1.6; }
+  a { color:#7db4ff; }
+  .links { margin-top:18px; font-size:14px; }
+  .links a { margin-right:16px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">ALIEN INTERSTELLAR DATA CENTERS &middot; DEEP SPACE RELAY</div>
+  <h1>ALIEN INTERSTELLAR DATA CENTER 7</h1>
+  <div class="sub">Center 7 of 12 &middot; blocks of 10,000,000 &middot; every 12th block, in turn, no overlaps, no gaps</div>
+
+  <div class="panel">
+    <div class="yen-label">&yen;01 = 01 &times; N &middot; THIS CENTER</div>
+    <div class="yen" id="yenNumber">&yen;01 = 01 &times; 0</div>
+    <div class="row">
+      <div class="stat"><span>CURRENT BLOCK</span><b id="blockInfo">&mdash;</b></div>
+      <div class="stat"><span>POSITION IN BLOCK</span><b id="posInfo">&mdash;</b></div>
+      <div class="stat"><span>ROUND</span><b id="roundInfo">&mdash;</b></div>
+    </div>
+    <div class="row">
+      <div class="stat"><span>COMBINED, ALL 12 CENTERS (ESTIMATE)</span><b id="combinedNumber">&mdash;</b></div>
+      <div class="stat"><span>LAST SHARED SYNC</span><b id="syncInfo">&mdash;</b></div>
+    </div>
+    <div class="note" id="statusLine">Starting from this center&rsquo;s first block. Loading the shared count&hellip;</div>
+  </div>
+
+  <div class="honesty">HOW THIS RUNS, PLAINLY: This page climbs in your browser while it is open. A scheduled run on GitHub also moves the shared count forward every 5 minutes, so the number keeps going when the page is closed. The picture files are made by the machine behind this page, not by the page itself. This page sends no radio signals and posts nothing to Discord.</div>
+
+  <div class="note">
+    Partition rule: block size is 10,000,000. In round r (0, 1, 2, &hellip;),
+    center 7 owns block number 12r + 6, the numbers from
+    block &times; 10,000,000 to block &times; 10,000,000 + 9,999,999.
+    The 12 centers together cover every number exactly once. The 10,000,000
+    figure is the block size, not a measured speed. The climbing you see is
+    the browser display ticking from the last shared sync; the shared count
+    itself moves forward every 5 minutes by the scheduled run.
+  </div>
+
+  <div class="links">
+    <a href="monitor.html">Center monitor</a>
+    <a href="alien-dc-1.html">1</a><a href="alien-dc-2.html">2</a><a href="alien-dc-3.html">3</a><a href="alien-dc-4.html">4</a><a href="alien-dc-5.html">5</a><a href="alien-dc-6.html">6</a><a href="alien-dc-7.html">7</a><a href="alien-dc-8.html">8</a><a href="alien-dc-9.html">9</a><a href="alien-dc-10.html">10</a><a href="alien-dc-11.html">11</a><a href="alien-dc-12.html">12</a>
+  </div>
+</div>
+<script>
+(function () {
+  var CENTER = 7;
+  var BLOCK_SIZE = 10000000;
+  var TICK_MS = 100;
+  var TICK_ADD = 1000; // display tick: 10,000 per second on screen, from last sync
+  var centerBlock = CENTER - 1;
+  var centerPos = 0;
+  var centerCount = centerBlock * BLOCK_SIZE;
+  var combinedBase = 0;
+  var combinedStart = centerCount;
+  var lastSync = null;
+  var stateOk = false;
+
+  function fmt(n) { return n.toLocaleString("en-US"); }
+
+  function render() {
+    document.getElementById("yenNumber").textContent = "¥01 = 01 × " + fmt(centerCount);
+    document.getElementById("blockInfo").textContent = "#" + fmt(centerBlock) + "  (" + fmt(centerBlock * BLOCK_SIZE) + " – " + fmt(centerBlock * BLOCK_SIZE + BLOCK_SIZE - 1) + ")";
+    document.getElementById("posInfo").textContent = fmt(centerPos) + " / " + fmt(BLOCK_SIZE);
+    document.getElementById("roundInfo").textContent = fmt(Math.floor(centerBlock / 12));
+    if (stateOk) {
+      var combined = combinedBase + 12 * (centerCount - combinedStart);
+      document.getElementById("combinedNumber").textContent = fmt(combined) + " (estimate)";
+      document.getElementById("syncInfo").textContent = lastSync || "unknown";
+      document.getElementById("statusLine").textContent = "Synced to the shared count. Climbing in this browser; the shared count also advances every 5 minutes by the scheduled run.";
+    } else {
+      document.getElementById("combinedNumber").textContent = "—";
+      document.getElementById("syncInfo").textContent = "no shared count reached";
+      document.getElementById("statusLine").textContent = "Could not reach the shared count file, so this page is climbing from its own first block. The shared count will appear here once the scheduled run has published it.";
+    }
+  }
+
+  function loadState() {
+    fetch("state.json", { cache: "no-store" }).then(function (r) {
+      if (!r.ok) { throw new Error("http " + r.status); }
+      return r.json();
+    }).then(function (s) {
+      var c = s.centers[CENTER - 1];
+      centerBlock = c.block_index;
+      centerPos = c.position;
+      centerCount = centerBlock * BLOCK_SIZE + centerPos;
+      combinedBase = s.combined_covered;
+      combinedStart = centerCount;
+      lastSync = s.last_advance_utc;
+      stateOk = true;
+      render();
+    }).catch(function () { stateOk = false; render(); });
+  }
+
+  setInterval(function () {
+    centerPos += TICK_ADD;
+    centerCount += TICK_ADD;
+    while (centerPos >= BLOCK_SIZE) { centerPos -= BLOCK_SIZE; centerBlock += 12; }
+    render();
+  }, TICK_MS);
+
+  loadState();
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alien Interstellar Data Centers &middot; Command Screen</title>
+<style>
+  :root { --red:#ff2233; --blue:#2288ff; }
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100vh; color:#e8ecff; font-family: ui-monospace, Menlo, Consolas, monospace;
+    background: #04050a radial-gradient(900px 500px at 15% 0%, rgba(255,34,51,.22), transparent 60%),
+      radial-gradient(900px 500px at 85% 100%, rgba(34,136,255,.22), transparent 60%), #04050a; }
+  .wrap { max-width: 1600px; margin: 0 auto; padding: 28px 18px 48px; }
+  .eyebrow { letter-spacing:.35em; color: var(--blue); font-size:12px; }
+  h1 { font-size: clamp(26px, 5vw, 42px); margin: 8px 0 4px; color:#fff;
+    text-shadow: 0 0 18px var(--red), 0 0 42px var(--blue); }
+  .sub { color:#9fb0d8; }
+  .panel { margin-top:22px; border:1px solid var(--red); border-radius:14px; padding:20px; background: rgba(8,10,22,.78); }
+  .big { font-size: clamp(24px, 4vw, 36px); font-weight:700; color:#fff; text-shadow: 0 0 16px var(--red); word-break: break-all; }
+  .honesty { margin-top:22px; border:1px dashed var(--blue); border-radius:12px; padding:16px; background: rgba(34,136,255,.07); font-size:14px; line-height:1.55; }
+  .note { margin-top:16px; color:#9fb0d8; font-size:13px; line-height:1.6; }
+  a { color:#7db4ff; }
+  .grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap:16px; margin-top:22px; }
+  .window { border:1px solid rgba(255,255,255,.16); border-radius:12px; overflow:hidden; background: rgba(8,10,22,.78); }
+  .window h2 { margin:0; padding:10px 14px; font-size:13px; letter-spacing:.18em; color:#fff; border-bottom:1px solid rgba(255,255,255,.16); }
+  .window h2 a { color:#fff; text-decoration:none; }
+  .window:nth-child(odd) h2 { box-shadow: inset 3px 0 0 var(--red); }
+  .window:nth-child(even) h2 { box-shadow: inset 3px 0 0 var(--blue); }
+  .window iframe { display:block; width:100%; height:560px; border:0; background:#04050a; }
+  @media (max-width: 480px) {
+    .grid { grid-template-columns: 1fr; }
+    .window iframe { height: 520px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">ALIEN INTERSTELLAR DATA CENTERS &middot; COMMAND SCREEN</div>
+  <h1>ALL 12 CENTERS, ONE SCREEN</h1>
+  <div class="sub">Twelve windows on the same screen &middot; each window runs its own counter while this screen is open</div>
+  <div class="panel">
+    <div class="sub">COMBINED COVERED, ALL 12 CENTERS (SHARED COUNT)</div>
+    <div class="big" id="combined">&mdash;</div>
+    <div class="note" id="syncLine">Last shared advance: &mdash;</div>
+  </div>
+  <div class="honesty">HOW THIS RUNS, PLAINLY: Each window below is one center page, running its own counter in your browser while this screen is open. A scheduled run on GitHub also moves the shared count forward every 5 minutes, so the number keeps going when the screen is closed. The picture files are made by the machine behind these pages, not by the pages themselves. This screen sends no radio signals and posts nothing to Discord.</div>
+  <div class="grid">
+    <section class="window"><h2><a href="alien-dc-1.html">CENTER 1</a></h2><iframe src="./alien-dc-1.html" title="Alien Interstellar Data Center 1" loading="lazy"></iframe></section>
+    <section class="window"><h2><a href="alien-dc-2.html">CENTER 2</a></h2><iframe src="./alien-dc-2.html" title="Alien Interstellar Data Center 2" loading="lazy"></iframe></section>
+    <section class="window"><h2><a href="alien-dc-3.html">CENTER 3</a></h2><iframe src="./alien-dc-3.html" title="Alien Interstellar Data Center 3" loading="lazy"></iframe></section>
+    <section class="window"><h2><a href="alien-dc-4.html">CENTER 4</a></h2><iframe src="./alien-dc-4.html" title="Alien Interstellar Data Center 4" loading="lazy"></iframe></section>
+    <section class="window"><h2><a href="alien-dc-5.html">CENTER 5</a></h2><iframe src="./alien-dc-5.html" title="Alien Interstellar Data Center 5" loading="lazy"></iframe></section>
+    <section class="window"><h2><a href="alien-dc-6.html">CENTER 6</a></h2><iframe src="./alien-dc-6.html" title="Alien Interstellar Data Center 6" loading="lazy"></iframe></section>
+    <section class="window"><h2><a href="alien-dc-7.html">CENTER 7</a></h2><iframe src="./alien-dc-7.html" title="Alien Interstellar Data Center 7" loading="lazy"></iframe></section>
+    <section class="window"><h2><a href="alien-dc-8.html">CENTER 8</a></h2><iframe src="./alien-dc-8.html" title="Alien Interstellar Data Center 8" loading="lazy"></iframe></section>
+    <section class="window"><h2><a href="alien-dc-9.html">CENTER 9</a></h2><iframe src="./alien-dc-9.html" title="Alien Interstellar Data Center 9" loading="lazy"></iframe></section>
+    <section class="window"><h2><a href="alien-dc-10.html">CENTER 10</a></h2><iframe src="./alien-dc-10.html" title="Alien Interstellar Data Center 10" loading="lazy"></iframe></section>
+    <section class="window"><h2><a href="alien-dc-11.html">CENTER 11</a></h2><iframe src="./alien-dc-11.html" title="Alien Interstellar Data Center 11" loading="lazy"></iframe></section>
+    <section class="window"><h2><a href="alien-dc-12.html">CENTER 12</a></h2><iframe src="./alien-dc-12.html" title="Alien Interstellar Data Center 12" loading="lazy"></iframe></section>
+  </div>
+  <div class="note">This screen only shows the center pages and reads the shared count file. It does not start, stop, or re-trigger anything. It is a plain static page with no server and no external dependencies. On a phone the windows stack one above the other; scroll down to see every center. Nothing is cut off.</div>
+  <div class="note"><a href="monitor.html">Center monitor</a></div>
+</div>
+<script>
+(function () {
+  function fmt(n) { return n.toLocaleString("en-US"); }
+  function load() {
+    fetch("state.json", { cache: "no-store" }).then(function (r) {
+      if (!r.ok) { throw new Error("http " + r.status); }
+      return r.json();
+    }).then(function (s) {
+      document.getElementById("combined").textContent = fmt(s.combined_covered);
+      document.getElementById("syncLine").textContent = "Last shared advance: " + (s.last_advance_utc || "never");
+    }).catch(function () {
+      document.getElementById("combined").textContent = "—";
+      document.getElementById("syncLine").textContent = "Shared count file not reached yet.";
+    });
+  }
+  load();
+  setInterval(load, 30000);
+})();
+</script>
+</body>
+</html>
