@@ -22,6 +22,8 @@
   .tile:active{border-color:#22d3ee}
   .thumb{aspect-ratio:1/1;background:#020617;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
   .thumb img,.thumb video{width:100%;height:100%;object-fit:cover;display:block}
+  .thumb canvas{width:100%;height:100%;object-fit:cover;display:block;image-rendering:pixelated}
+  .thumb .regen-note{position:absolute;left:8px;bottom:8px;background:rgba(0,0,0,.65);border:1px solid #22d3ee;border-radius:999px;padding:4px 9px;font-size:11px;color:#fff}
   .thumb .big{font-size:22px;color:#67e8f9;letter-spacing:.06em;text-shadow:0 0 10px rgba(103,232,249,.7);padding:6px;text-align:center;word-break:break-all}
   .thumb .play{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.65);border:1px solid #22d3ee;border-radius:999px;padding:4px 9px;font-size:13px;color:#fff}
   .meta{padding:8px 9px}
@@ -36,7 +38,8 @@
   #lightbox{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center;flex-direction:column;padding:14px}
   #lightbox.open{display:flex}
   #lightbox .stage{max-width:min(920px,100%);max-height:78vh;display:flex;align-items:center;justify-content:center}
-  #lightbox img,#lightbox video{max-width:100%;max-height:78vh;border:1px solid #22d3ee;border-radius:10px;box-shadow:0 0 24px rgba(34,211,238,.4);background:#000}
+  #lightbox img,#lightbox video,#lightbox canvas{max-width:100%;max-height:78vh;border:1px solid #22d3ee;border-radius:10px;box-shadow:0 0 24px rgba(34,211,238,.4);background:#000}
+  #lightbox canvas{image-rendering:pixelated}
   #lightbox .cap{margin-top:10px;text-align:center;font-size:14px;color:#e0f2fe;line-height:1.5;max-width:920px}
   #lightbox .cap a{color:#67e8f9}
   #lightbox .row{display:flex;gap:10px;margin-top:12px}
@@ -80,9 +83,13 @@
   </div>
 </div>
 <footer>
-  How it works: the counter saves each combination, and this page reads the list from
-  <code>uploads/index.json</code> next to this page. Files that no longer fit on this app
-  move to Google Drive or TeraBox &mdash; their entries stay listed here with a link to
+  How it works: the number IS the photo. Each image is regenerated right here
+  from its &#165;01 number with the same pixel formula as the phone &mdash; 26 pixels
+  across, then down, every pixel a combination of colors and details picked by
+  the number. No saved picture file is needed to see it. A saved file, when one
+  really exists beside this page, is kept only as a fallback and is labelled
+  with where it actually lives. Files that no longer fit on this app move to
+  Google Drive or TeraBox &mdash; their entries stay listed here with a link to
   where the file actually lives. Nothing here is a copy or a fake: each item is
   labelled with its real location.
 </footer>
@@ -95,6 +102,108 @@
     return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
       return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
     });
+  }
+  /* --- The number IS the photo: 300 colors + details, comboFor() ---
+     Copied faithfully from the BinaryX page script (page-script.js):
+     same table, same hash, same combination formula — same number in,
+     same pixels out. Detail colors are always on: no pixel ever
+     falls back to black or white. */
+  function clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
+  function hsl(h, s, l) {
+    h = ((h % 360) + 360) % 360 / 360;
+    var q = l < 0.5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q;
+    function f(t) {
+      if (t < 0) t += 1; if (t > 1) t -= 1;
+      if (t < 1/6) return p + (q - p) * 6 * t;
+      if (t < 1/2) return q;
+      if (t < 2/3) return p + (q - p) * (2/3 - t) * 6;
+      return p;
+    }
+    return [f(h + 1/3) * 255, f(h) * 255, f(h - 1/3) * 255];
+  }
+  var FINISHES = ["metallic", "rough", "broken glass", "matte", "glossy",
+    "brushed", "cracked", "frosted", "polished", "rusted",
+    "woven", "crystalline", "smoky", "iridescent", "sandy",
+    "velvet", "chrome", "copper", "stone", "wood",
+    "marble", "neon", "ember", "ice", "pearl",
+    "obsidian", "silk", "leather", "ceramic", "glassy"];
+  var HUENAMES = ["crimson", "red", "orange", "amber", "yellow",
+    "chartreuse", "green", "teal", "cyan", "azure",
+    "blue", "violet", "magenta", "rose", "pink"];
+  function rgbHex(r, g, b) {
+    function h(c) {
+      var s = Math.round(clamp(c, 0, 255)).toString(16);
+      return s.length < 2 ? "0" + s : s;
+    }
+    return "#" + h(r) + h(g) + h(b);
+  }
+  var DETAIL = [];
+  (function buildDetail() {
+    for (var di = 0; di < 300; di++) {
+      var hue = (di * 137.508) % 360;
+      var rgb = hsl(hue, (52 + (di % 5) * 10) / 100, (30 + (di % 7) * 6) / 100);
+      DETAIL.push({
+        i: di,
+        name: String(di + 1).padStart(3, "0") + " · " +
+              FINISHES[di % 30] + " " + HUENAMES[Math.floor(hue / 24) % 15],
+        hex: rgbHex(rgb[0], rgb[1], rgb[2]),
+        finish: FINISHES[di % 30],
+        hue: Math.round(hue)
+      });
+    }
+  })();
+  function detailIndex(x, y, bit) {
+    var h = ((Math.imul(x | 0, 2654435761) ^ Math.imul(y | 0, 40503) ^
+              Math.imul(bit ? 1 : 0, 97)) >>> 0);
+    return h % 300;
+  }
+  /* One pixel's COMBINATION of colors/details, selected by number n.
+     A single pixel carries several table components at once. The
+     rendered color is the equal average of the three component hexes. */
+  function comboFor(n, x, y, bit) {
+    var d0 = (detailIndex(x, y, bit) + n) % 300;
+    var d1 = (detailIndex(x, y, bit ? 0 : 1) + 2 * n + 7) % 300;
+    var h2 = ((Math.imul(n | 0, 2654435761) ^ Math.imul(x | 0, 97) ^
+               Math.imul(y | 0, 131)) >>> 0);
+    var d2 = h2 % 300;
+    function ch(d) {
+      var h = DETAIL[d].hex;
+      return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16),
+              parseInt(h.slice(5, 7), 16)];
+    }
+    var a = ch(d0), b = ch(d1), c = ch(d2);
+    function hx(v) {
+      var s = Math.round(v).toString(16);
+      return s.length < 2 ? "0" + s : s;
+    }
+    return {
+      hex: "#" + hx((a[0] + b[0] + c[0]) / 3) +
+                 hx((a[1] + b[1] + c[1]) / 3) +
+                 hx((a[2] + b[2] + c[2]) / 3),
+      finish: DETAIL[d0].finish,
+      shade: DETAIL[d1].name,
+      texture: DETAIL[d2].finish,
+      indices: [d0, d1, d2]
+    };
+  }
+  function validBits(bits) {
+    return typeof bits === "string" && bits.length > 0 && /^[01]+$/.test(bits);
+  }
+  /* Paint one entry's pixels onto a canvas, 26 across then down.
+     Every pixel color comes from comboFor() only — never black/white. */
+  function paintCanvas(canvas, n, bits, block) {
+    block = block || 1;
+    var cols = Math.min(26, bits.length);
+    var rows = Math.ceil(bits.length / 26) || 1;
+    canvas.width = cols * block;
+    canvas.height = rows * block;
+    var ctx = canvas.getContext("2d");
+    for (var q = 0; q < bits.length; q++) {
+      var x = q % 26, y = Math.floor(q / 26);
+      ctx.fillStyle = comboFor(n, x, y, bits.charAt(q) === "1" ? 1 : 0).hex;
+      ctx.fillRect(x * block, y * block, block, block);
+    }
+    return canvas;
   }
   function entryKind(e){
     if (e.kind === "video" || e.kind === "image") return e.kind;
@@ -117,6 +226,7 @@
         n: (e && e.n != null) ? e.n : i,
         length: (e && e.length != null) ? e.length : null,
         file: (e && e.file) || "",
+        bits: (e && e.bits) || "",
         title: (e && e.title) || ("¥01=" + ((e && e.n != null) ? e.n : i)),
         drive_url: (e && e.drive_url) || "",
         terabox_url: (e && e.terabox_url) || "",
@@ -145,8 +255,12 @@
     return imgs + (imgs === 1 ? " image" : " images") + ", " + vids + (vids === 1 ? " video" : " videos");
   }
   function tileHTML(e, i){
-    var inner;
-    if (e.file && e.kind === "image"){
+    var inner, regen = e.kind === "image" && validBits(e.bits);
+    if (regen){
+      var cols = Math.min(26, e.bits.length);
+      var rows = Math.ceil(e.bits.length / 26) || 1;
+      inner = '<canvas class="regen" width="' + (cols * 8) + '" height="' + (rows * 8) + '" data-n="' + esc(e.n) + '" data-bits="' + esc(e.bits) + '"></canvas><span class="regen-note">Regenerated from &#165;01=' + esc(e.n) + '</span>';
+    } else if (e.file && e.kind === "image"){
       inner = '<img loading="lazy" src="uploads/' + esc(e.file) + '" alt="">';
     } else if (e.file && e.kind === "video"){
       inner = '<video preload="metadata" muted playsinline src="uploads/' + esc(e.file) + '"></video><span class="play">&#9654; video</span>';
@@ -154,6 +268,7 @@
       inner = '<div class="big">' + esc(e.title) + '</div>';
     }
     var links = "";
+    if (regen && e.file) links += ' <a href="uploads/' + esc(e.file) + '" target="_blank" rel="noopener">Saved file</a>';
     if (e.drive_url) links += ' <a href="' + esc(e.drive_url) + '" target="_blank" rel="noopener">Drive</a>';
     if (e.terabox_url) links += ' <a href="' + esc(e.terabox_url) + '" target="_blank" rel="noopener">TeraBox</a>';
     if (e.discord_url) links += ' <a href="' + esc(e.discord_url) + '" target="_blank" rel="noopener">Discord</a>';
@@ -176,17 +291,38 @@
       document.getElementById("locFilter").value);
     render();
   }
+  function paintRegenCanvases(){
+    if (!grid || !grid.querySelectorAll) return;
+    var list = grid.querySelectorAll("canvas.regen");
+    for (var k = 0; k < list.length; k++){
+      var cv = list[k];
+      var n = Number(cv.getAttribute("data-n"));
+      var bits = cv.getAttribute("data-bits") || "";
+      if (validBits(bits)) paintCanvas(cv, n, bits, 8);
+    }
+  }
   function render(){
     countEl.textContent = countText(shown) + (generatedNote ? "  ·  " + generatedNote : "");
     emptyEl.hidden = shown.length !== 0;
     grid.innerHTML = shown.map(function(e, i){ return tileHTML(e, i); }).join("");
+    paintRegenCanvases();
   }
   function openItem(pos){
     if (pos < 0 || pos >= shown.length) return;
     current = pos;
     var e = shown[pos];
+    var regen = e.kind === "image" && validBits(e.bits);
     var media = "";
-    if (e.file && e.kind === "image"){
+    if (regen){
+      var cv = document.createElement("canvas");
+      paintCanvas(cv, e.n, e.bits, 24);
+      stage.innerHTML = "";
+      stage.appendChild(cv);
+      var first = comboFor(e.n, 0, 0, e.bits.charAt(0) === "1" ? 1 : 0);
+      media = "regen";
+      var comboNote = "<br>Regenerated from &#165;01=" + esc(e.n) + " &mdash; first pixel: "
+        + esc(first.finish) + " / " + esc(first.shade) + " / " + esc(first.texture);
+    } else if (e.file && e.kind === "image"){
       media = '<img src="uploads/' + esc(e.file) + '" alt="">';
     } else if (e.file && e.kind === "video"){
       media = '<video controls autoplay src="uploads/' + esc(e.file) + '"></video>';
@@ -195,12 +331,14 @@
         + '<span style="font-size:14px;color:#94a3b8">This file lives off this app &mdash; open it where it lives:</span></p>';
     }
     var links = [];
+    if (regen && e.file) links.push('<a href="uploads/' + esc(e.file) + '" target="_blank" rel="noopener">Open saved file</a>');
     if (e.drive_url) links.push('<a href="' + esc(e.drive_url) + '" target="_blank" rel="noopener">Open on Google Drive</a>');
     if (e.terabox_url) links.push('<a href="' + esc(e.terabox_url) + '" target="_blank" rel="noopener">Open on TeraBox</a>');
     if (e.discord_url) links.push('<a href="' + esc(e.discord_url) + '" target="_blank" rel="noopener">Open on Discord</a>');
-    stage.innerHTML = media;
+    if (media !== "regen") stage.innerHTML = media;
     cap.innerHTML = "<b>" + esc(e.title) + "</b> &middot; Length " + esc(e.length == null ? "?" : e.length)
       + " &middot; #" + esc(e.n) + " &middot; " + esc(e.loc.label)
+      + (regen ? comboNote : "")
       + (links.length ? "<br>" + links.join(" &nbsp; ") : "");
     lightbox.classList.add("open");
   }
@@ -271,7 +409,10 @@
   }
   if (typeof window !== "undefined"){
     window.__viewer = { normalize: normalize, entryKind: entryKind, entryLocation: entryLocation,
-      filterEntries: filterEntries, countText: countText, tileHTML: tileHTML, showEmpty: showEmpty };
+      filterEntries: filterEntries, countText: countText, tileHTML: tileHTML, showEmpty: showEmpty,
+      comboFor: comboFor, DETAIL: DETAIL, detailIndex: detailIndex, validBits: validBits,
+      paintCanvas: paintCanvas, paintRegenCanvases: paintRegenCanvases, openItem: openItem,
+      getShown: function(){ return shown; } };
   }
 })();
 </script>
