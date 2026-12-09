@@ -107,6 +107,13 @@
   #translateLine { margin-top: 2px; font-size: 11px; line-height: 1.45; word-break: break-all; color: #ffffff; }
   #translateNote { margin-top: 2px; font-size: 10px; line-height: 1.5; color: #999999; }
   .yennote { margin: 4px 0 0; font-size: 10px; line-height: 1.5; color: #999999; }
+  /* ¥ LIVE block: the machine's own synced number, inside the same panel.
+     Plain text only, same black/white/gray. */
+  #yenLiveBox { margin-top: 6px; border-top: 1px solid #555555; padding-top: 5px; }
+  #yenLiveHead { font-size: 10px; letter-spacing: .2em; color: #bbbbbb; }
+  #yenLiveN { margin-top: 2px; font-size: 17px; font-weight: 700; letter-spacing: .04em; word-break: break-all; color: #ffffff; }
+  #yenLiveExact, #yenLiveParallel { margin-top: 2px; font-size: 11px; line-height: 1.45; word-break: break-all; color: #eeeeee; }
+  #yenLiveNote { margin-top: 2px; font-size: 10px; line-height: 1.5; color: #999999; }
 
   .vault {
     position: absolute; inset: 0; z-index: 12; overflow-y: auto;
@@ -359,6 +366,13 @@
         <div id="translateHead">TRANSLATION · REGULAR BINARY</div>
         <div id="translateLine"></div>
         <div id="translateNote">Shows the current view only. The full 25,000,000-pixel translation cannot fit on one screen.</div>
+      </div>
+      <div id="yenLiveBox" aria-label="Live yen number from the machine behind the phone">
+        <div id="yenLiveHead">&#165; LIVE &middot; FROM THE MACHINE</div>
+        <div id="yenLiveN">&yen;01 = 01 &times; &hellip;</div>
+        <div id="yenLiveExact">Loading the machine&rsquo;s &#165; number&hellip;</div>
+        <div id="yenLiveParallel"></div>
+        <div id="yenLiveNote">Estimate — rises at the last measured rate between syncs. The exact value is the last synced value above. Pictures are drawn from their numbers here; the files are made by the machine behind the phone. This page does not write files and does not run when closed.</div>
       </div>
     </div>
 
@@ -2703,6 +2717,100 @@
     if (document.hidden) yenSave();
   });
   requestAnimationFrame(yenTick);
+  /* ---------------- ¥ LIVE: the machine's synced number ----------------
+     Added 2026-12-08. Reads yen.json and parallel-status.json published
+     by publish_manifest.py from the runner's own state files. This block
+     NEVER touches the local ¥ RUN counter above, the = language box, any
+     control, or the writing surface. The big number is an estimate that
+     ticks at the last measured rate between syncs and is labelled so;
+     the exact last-synced value is shown separately. If a file is
+     missing, the block says so and the rest of the page is unaffected.
+     This page draws pictures from numbers; it does not write files. */
+  var yenLiveState = null; /* {yen_n, updated_utc, rate_per_sec, fetchedAt} */
+  var yenLiveParallel = null; /* published parallel-status.json, or null */
+  var yenLiveNEl = document.getElementById("yenLiveN");
+  var yenLiveExactEl = document.getElementById("yenLiveExact");
+  var yenLiveParallelEl = document.getElementById("yenLiveParallel");
+  var yenLiveNoteEl = document.getElementById("yenLiveNote");
+  function yenLiveFmt(n) { return Number(n).toLocaleString("en-US"); }
+  function yenLiveEstimate() {
+    if (!yenLiveState) return null;
+    if (yenLiveState.rate_per_sec == null) return yenLiveState.yen_n;
+    var el = (Date.now() - yenLiveState.fetchedAt) / 1000;
+    if (el < 0) el = 0;
+    return Math.floor(yenLiveState.yen_n + yenLiveState.rate_per_sec * el);
+  }
+  function yenLiveRenderParallel() {
+    if (!yenLiveParallelEl) return;
+    if (!yenLiveParallel) {
+      yenLiveParallelEl.textContent = "Parallel pixel run: status not published yet.";
+      return;
+    }
+    var cursors = null;
+    if (yenLiveParallel.cursor_count != null) cursors = yenLiveParallel.cursor_count;
+    else if (yenLiveParallel.cursors != null) cursors = yenLiveParallel.cursors;
+    else if (Array.isArray(yenLiveParallel.pixels)) {
+      /* pixels is either a list of pixel ids or a [first, last] range. */
+      if (yenLiveParallel.pixels.length === 2 &&
+          typeof yenLiveParallel.pixels[0] === "number" &&
+          typeof yenLiveParallel.pixels[1] === "number")
+        cursors = yenLiveParallel.pixels[1] - yenLiveParallel.pixels[0] + 1;
+      else cursors = yenLiveParallel.pixels.length;
+    }
+    var rate = yenLiveParallel.total_rate_per_sec != null ? yenLiveParallel.total_rate_per_sec
+      : (yenLiveParallel.steps_per_sec != null ? yenLiveParallel.steps_per_sec : null);
+    var bits = [];
+    if (cursors != null) bits.push(yenLiveFmt(cursors) + " pixel cursors running");
+    if (rate != null) bits.push("about " + yenLiveFmt(Math.round(rate)) + " combinations a second, all pixels together");
+    if (yenLiveParallel.updated_utc) bits.push("status synced " + String(yenLiveParallel.updated_utc).replace("T", " ").replace("+00:00", " UTC"));
+    yenLiveParallelEl.textContent = bits.length ? "Parallel pixel run: " + bits.join(" · ") + "." : "Parallel pixel run: status published, no counts in it yet.";
+  }
+  function yenLiveRender() {
+    if (yenLiveNEl && yenLiveState) {
+      if (yenLiveState.rate_per_sec != null) {
+        yenLiveNEl.textContent = "¥01 = 01 × " + yenLiveFmt(yenLiveEstimate());
+      } else {
+        yenLiveNEl.textContent = "¥01 = 01 × " + yenLiveFmt(yenLiveState.yen_n);
+      }
+    }
+    if (yenLiveExactEl && yenLiveState) {
+      yenLiveExactEl.textContent = "Last synced value: " + yenLiveFmt(yenLiveState.yen_n) +
+        " · synced " + String(yenLiveState.updated_utc).replace("T", " ").replace("+00:00", " UTC");
+    }
+    if (yenLiveNoteEl && yenLiveState) {
+      yenLiveNoteEl.textContent = yenLiveState.rate_per_sec != null
+        ? "Estimate — rises at the last measured rate (" + yenLiveFmt(Math.round(yenLiveState.rate_per_sec)) +
+          " per second) between syncs. The exact value is the last synced value above. Pictures are drawn from their numbers here; the files are made by the machine behind the phone. This page does not write files and does not run when closed."
+        : "Live rise rate not measured yet — showing the last synced value only. Pictures are drawn from their numbers here; the files are made by the machine behind the phone. This page does not write files and does not run when closed.";
+    }
+    yenLiveRenderParallel();
+  }
+  function yenLiveFetch() {
+    if (typeof fetch !== "function") return;
+    fetch("yen.json").then(function (r) {
+      if (!r.ok) throw new Error("yen not found");
+      return r.json();
+    }).then(function (d) {
+      if (d && d.yen_n != null) {
+        yenLiveState = { yen_n: d.yen_n, updated_utc: d.updated_utc,
+          rate_per_sec: (typeof d.rate_per_sec === "number" ? d.rate_per_sec : null),
+          fetchedAt: Date.now() };
+        yenLiveRender();
+      }
+    }).catch(function () { yenLiveRender(); });
+    fetch("parallel-status.json").then(function (r) {
+      if (!r.ok) throw new Error("parallel status not found");
+      return r.json();
+    }).then(function (d) {
+      if (d) { yenLiveParallel = d; yenLiveRenderParallel(); }
+    }).catch(function () { /* status not published yet: renderParallel says so */ });
+  }
+  yenLiveRender();
+  yenLiveFetch();
+  if (typeof setInterval === "function") {
+    setInterval(yenLiveFetch, 30000);
+    setInterval(yenLiveRender, 100);
+  }
   window.__binaryxYen = {
     getN: function () { return yenN; }, bits: yenBits,
     translation: translationFor, translationText: translationText,

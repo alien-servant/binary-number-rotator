@@ -15,6 +15,11 @@
   .controls input,.controls select{flex:1 1 140px;background:#0a1220;color:#e0f2fe;border:1px solid #155e75;border-radius:8px;padding:10px;font-size:15px;min-width:0}
   .controls input:focus,.controls select:focus{outline:2px solid #22d3ee;outline-offset:1px}
   #countLine{margin:12px 14px 0;color:#7dd3fc;font-size:14px}
+  #yenPanel{margin-top:12px;border:1px solid #22d3ee;border-radius:10px;background:#020617;padding:12px;box-shadow:0 0 18px rgba(34,211,238,.25)}
+  #yenPanel .yen-big{font-size:26px;font-weight:800;color:#fff;letter-spacing:.04em;word-break:break-all;text-shadow:0 0 14px rgba(103,232,249,.8)}
+  #yenPanel .yen-big .yen-mark{color:#67e8f9}
+  #yenPanel .yen-sub{font-size:13px;color:#94a3b8;margin-top:6px;line-height:1.5}
+  #yenPanel .yen-sub b{color:#e0f2fe;font-weight:600}
   #empty{margin:40px 16px;text-align:center;color:#94a3b8;font-size:16px;line-height:1.6}
   #empty b{color:#e0f2fe}
   #grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;padding:12px 14px 28px}
@@ -51,6 +56,11 @@
 <body>
 <header>
   <h1>Alien Watcher<small>Every image &amp; video the &#165;01 counter makes, in one place.</small></h1>
+  <div id="yenPanel" role="status" aria-label="Live yen counter">
+    <div class="yen-big"><span class="yen-mark">&#165;01 = 01 &times; </span><span id="yenN">&hellip;</span></div>
+    <div class="yen-sub" id="yenExact">Loading the &#165; number&hellip;</div>
+    <div class="yen-sub" id="yenNote"></div>
+  </div>
   <div class="controls">
     <input id="search" type="search" placeholder="Search by number or title" aria-label="Search by number or title">
     <select id="lenFilter" aria-label="Filter by length"><option value="">All lengths</option></select>
@@ -100,6 +110,62 @@
 (function(){
   "use strict";
   var MANIFEST_URL = "uploads/index.json";
+  var YEN_URL = "yen.json";
+
+  /* --- Live ¥ number: exact synced value + labelled rising estimate ---
+     yen.json is published by publish_manifest.py straight from the
+     runner's state.json (yen_n + updated_utc + a measured rise rate).
+     The big number ticks up between syncs at that measured rate, and
+     is ALWAYS labelled an estimate; the exact last-synced value is
+     shown separately underneath. If no rate was measured yet, the
+     panel shows the synced value only and never ticks. */
+  var yenState = null; /* {yen_n, updated_utc, rate_per_sec, fetchedAt} */
+  var yenEls = {};
+  function fmtNum(n){ return Number(n).toLocaleString("en-US"); }
+  function yenEstimate(){
+    if (!yenState) return null;
+    if (yenState.rate_per_sec == null) return yenState.yen_n;
+    var elapsed = (Date.now() - yenState.fetchedAt) / 1000;
+    if (elapsed < 0) elapsed = 0;
+    return Math.floor(yenState.yen_n + yenState.rate_per_sec * elapsed);
+  }
+  function renderYen(){
+    if (!yenEls.n) return;
+    if (!yenState){
+      yenEls.n.textContent = "…";
+      yenEls.exact.textContent = "Loading the ¥ number…";
+      yenEls.note.textContent = "";
+      return;
+    }
+    yenEls.exact.textContent = "Last synced value: " + fmtNum(yenState.yen_n) +
+      " · synced " + String(yenState.updated_utc).replace("T", " ").replace("+00:00", " UTC");
+    if (yenState.rate_per_sec != null){
+      yenEls.n.textContent = fmtNum(yenEstimate());
+      yenEls.note.textContent = "Estimate — rising at the last measured rate (" +
+        fmtNum(Math.round(yenState.rate_per_sec)) +
+        " per second) between syncs. The exact value is the last synced value above.";
+    } else {
+      yenEls.n.textContent = fmtNum(yenState.yen_n);
+      yenEls.note.textContent = "Live rise rate not measured yet — showing the last synced value only.";
+    }
+  }
+  function fetchYen(){
+    if (typeof fetch !== "function") return;
+    return fetch(YEN_URL).then(function(r){
+      if (!r.ok) throw new Error("yen not found");
+      return r.json();
+    }).then(function(d){
+      if (d && d.yen_n != null){
+        yenState = { yen_n: d.yen_n, updated_utc: d.updated_utc,
+          rate_per_sec: (typeof d.rate_per_sec === "number" ? d.rate_per_sec : null),
+          fetchedAt: Date.now() };
+        renderYen();
+      }
+    }).catch(function(){
+      if (yenState) renderYen();
+      else if (yenEls.note) yenEls.note.textContent = "¥ number unavailable right now — retrying.";
+    });
+  }
 
   function esc(s){
     return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
@@ -533,6 +599,15 @@
     grid = document.getElementById("grid");
     emptyEl = document.getElementById("empty");
     countEl = document.getElementById("countLine");
+    yenEls = { n: document.getElementById("yenN"),
+      exact: document.getElementById("yenExact"),
+      note: document.getElementById("yenNote") };
+    renderYen();
+    fetchYen();
+    if (typeof setInterval === "function"){
+      setInterval(fetchYen, 30000);
+      setInterval(renderYen, 100);
+    }
     lenFilter = document.getElementById("lenFilter");
     lightbox = document.getElementById("lightbox");
     stage = document.getElementById("stage");
@@ -596,6 +671,8 @@
       paintCanvas: paintCanvas, paintRegenCanvases: paintRegenCanvases, openItem: openItem,
       sweepStep: sweepStep, sweepCombo: sweepCombo, sweepColor: sweepColor,
       sweepDecode: sweepDecode, isSweepEntry: isSweepEntry, pixelCombo: pixelCombo,
+      yenEstimate: yenEstimate, renderYen: renderYen, fetchYen: fetchYen,
+      getYenState: function(){ return yenState; },
       getShown: function(){ return shown; } };
   }
 })();
