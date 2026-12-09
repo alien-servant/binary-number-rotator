@@ -244,7 +244,9 @@
   .eqlang .ex { color: var(--muted); }
 
   .redscreen {
-    position: absolute; inset: 0; z-index: 4;
+    /* Above the ¥ RUN panel (z 11): the ip bar must never be buried
+       under it when =call / =x7 / 8.4 PULSES asks for the ip. */
+    position: absolute; inset: 0; z-index: 12;
     display: flex; flex-direction: column; gap: 10px;
     padding: 14px 12px calc(14px + env(safe-area-inset-bottom));
     background: var(--bg);
@@ -320,6 +322,107 @@
   }
   .detailrow .swatch { width: 18px; height: 18px; border: 1px solid var(--line); border-radius: 3px; }
   .detailrow .hex { font-size: 10px; color: var(--muted); }
+
+  /* =alienX landing page: built-in graphics, drawn pixel by pixel
+     on the virtual screen. Red/blue spacecraft interior, pixels
+     pushed inward, glowing buttons that really push. */
+  .alienx {
+    position: absolute; inset: 0; z-index: 15; overflow: hidden;
+    background: #02030a; color: #eaf7ff;
+  }
+  #alienCanvas {
+    position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+    image-rendering: pixelated; image-rendering: crisp-edges;
+    touch-action: manipulation; cursor: pointer;
+  }
+  .alienHud {
+    position: absolute; top: 0; left: 0; right: 0; z-index: 3;
+    display: flex; gap: 8px; align-items: flex-start; justify-content: space-between;
+    padding: calc(8px + env(safe-area-inset-top)) 10px 0; pointer-events: none;
+  }
+  .alienPill {
+    padding: 6px 9px; border-radius: 6px; font-size: 11px; font-weight: 700;
+    letter-spacing: .08em; white-space: nowrap;
+    background: rgba(2, 6, 24, .72); border: 1px solid rgba(64, 180, 255, .8);
+    box-shadow: 0 0 14px rgba(0, 120, 255, .45), inset 0 0 10px rgba(0, 120, 255, .25);
+    text-shadow: 0 0 8px rgba(120, 220, 255, .95);
+  }
+  .alienPill.red {
+    border-color: rgba(255, 64, 96, .85); color: #ffe9ee;
+    box-shadow: 0 0 14px rgba(255, 0, 60, .5), inset 0 0 10px rgba(255, 0, 60, .28);
+    text-shadow: 0 0 8px rgba(255, 110, 140, .95);
+  }
+  .alienPill.flash { filter: brightness(1.9); }
+  .alienTag {
+    position: absolute; z-index: 2; transform: translate(-50%, -50%);
+    padding: 7px 12px; border-radius: 7px; pointer-events: none;
+    font-size: 13px; font-weight: 700; letter-spacing: .14em; white-space: nowrap;
+    background: rgba(10, 2, 8, .68); color: #fff0f3;
+    border: 1px solid rgba(255, 70, 100, .95);
+    box-shadow: 0 0 18px rgba(255, 0, 60, .65), inset 0 0 12px rgba(255, 0, 60, .35);
+    text-shadow: 0 0 9px rgba(255, 130, 155, 1);
+    transition: transform .07s ease, filter .07s ease;
+  }
+  .alienTag.blue {
+    background: rgba(2, 6, 26, .68); color: #e8f6ff;
+    border-color: rgba(80, 190, 255, .95);
+    box-shadow: 0 0 18px rgba(0, 130, 255, .65), inset 0 0 12px rgba(0, 130, 255, .35);
+    text-shadow: 0 0 9px rgba(140, 225, 255, 1);
+  }
+  .alienTag.pressed {
+    transform: translate(-50%, calc(-50% + 4px)) scale(.95);
+    filter: brightness(1.8);
+  }
+  .alienBar {
+    position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 4;
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px;
+  }
+  .alienBar button {
+    min-height: 50px; padding: 4px 2px; border-radius: 8px;
+    background: rgba(2, 7, 28, .86); color: #dff4ff;
+    border: 1px solid rgba(70, 185, 255, .9);
+    box-shadow: 0 0 13px rgba(0, 120, 255, .45), inset 0 0 10px rgba(0, 120, 255, .22);
+    font-size: 11px; font-weight: 700; letter-spacing: .05em;
+    text-shadow: 0 0 8px rgba(130, 220, 255, .9);
+  }
+  .alienBar button.red {
+    background: rgba(28, 3, 12, .88); color: #ffe9ee;
+    border-color: rgba(255, 70, 100, .95);
+    box-shadow: 0 0 13px rgba(255, 0, 60, .5), inset 0 0 10px rgba(255, 0, 60, .25);
+    text-shadow: 0 0 8px rgba(255, 130, 155, .95);
+  }
+  .alienBar button:active, .alienMenu button:active {
+    transform: translateY(3px); filter: brightness(1.7);
+    box-shadow: inset 0 4px 14px rgba(0, 0, 0, .75), 0 0 8px rgba(255, 255, 255, .35);
+  }
+  .alienMenu {
+    position: absolute; z-index: 5; left: 50%; bottom: 72px;
+    transform: translateX(-50%); width: min(92%, 350px);
+    padding: 13px 14px 14px; border-radius: 10px;
+    background: rgba(3, 4, 20, .95); color: #eaf7ff;
+    border: 1px solid rgba(255, 70, 100, .9);
+    box-shadow: 0 0 26px rgba(255, 0, 60, .45), 0 0 26px rgba(0, 120, 255, .35),
+      inset 0 0 18px rgba(0, 80, 255, .18);
+  }
+  .alienMenu h2 {
+    margin: 0; font-size: 15px; letter-spacing: .16em; color: #fff0f3;
+    text-shadow: 0 0 10px rgba(255, 110, 140, .95);
+  }
+  .alienMenu p { margin: 7px 0 0; font-size: 11px; line-height: 1.55; color: #b9dcf5; }
+  .alienMenu button {
+    width: 100%; min-height: 50px; margin-top: 9px; padding: 6px 10px;
+    border-radius: 8px; font-size: 12px; font-weight: 700; letter-spacing: .1em;
+    background: rgba(30, 3, 14, .92); color: #ffe9ee;
+    border: 1px solid rgba(255, 70, 100, .95);
+    box-shadow: 0 0 14px rgba(255, 0, 60, .5), inset 0 0 10px rgba(255, 0, 60, .25);
+  }
+  .alienMenu button.blue {
+    background: rgba(2, 8, 32, .92); color: #dff4ff;
+    border-color: rgba(70, 185, 255, .95);
+    box-shadow: 0 0 14px rgba(0, 120, 255, .5), inset 0 0 10px rgba(0, 120, 255, .25);
+  }
+  .eqchips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .eqchips button { min-height: 44px; padding: 4px 2px; font-weight: 700; font-size: 12px; }
 
   @media (max-width: 430px) {
     .topbar button { padding: 0 9px; font-size: 10px; }
@@ -460,6 +563,37 @@
       </div>
       <div class="redbuttons" id="redButtons"></div>
     </div>
+
+    <div class="alienx" id="alienX" hidden role="region"
+      aria-label="alienX landing page. Red and blue spacecraft interior drawn with the virtual pixels, pushed inward. Push the glowing buttons: call, yen 01, tones A to K, push depth, and the equals system terminal.">
+      <canvas id="alienCanvas" aria-hidden="true"></canvas>
+      <div class="alienHud" aria-hidden="true">
+        <span class="alienPill red" id="alienCodePill">=alienX · PUSH 70&times;</span>
+        <span class="alienPill" id="alienYenPill">&yen;01=01&times;1</span>
+      </div>
+      <span class="alienTag" id="alienCallTag" style="left:23%;top:73%" aria-hidden="true">=CALL</span>
+      <span class="alienTag blue" id="alienYenTag" style="left:77%;top:73%" aria-hidden="true">&yen;01=</span>
+      <span class="alienTag blue" id="alienToneTag" style="left:50%;top:55%" aria-hidden="true">A&ndash;K</span>
+      <div class="alienMenu" id="alienMenu" hidden aria-label="call menu">
+        <h2>=CALL</h2>
+        <p id="alienMenuNote">The pixels opened the menu. Push again and =call sends one real data packet (POST) to the IP you choose. A browser cannot send through the phone antenna or radio.</p>
+        <button id="alienMenuSend" type="button">SEND PACKET &middot; CHOOSE IP</button>
+        <button id="alienMenuDevice" class="blue" type="button">SEND TO MY DEVICE IP</button>
+        <button id="alienMenuClose" class="blue" type="button">CLOSE MENU</button>
+      </div>
+      <div class="alienBar" role="group" aria-label="alienX glowing buttons">
+        <button id="alienCallBtn" class="red" type="button"
+          aria-label="Call. Opens the call menu in the pixels.">=CALL</button>
+        <button id="alienYenBtn" type="button"
+          aria-label="Yen 01 equals. Shows the rapid moving yen number.">&yen;01=</button>
+        <button id="alienToneBtn" type="button"
+          aria-label="Tones A to K. Plays the equals tones a b c d e f g h i j k.">A&ndash;K TONES</button>
+        <button id="alienPushBtn" type="button"
+          aria-label="Push the pixels inward. Cycles the push depth.">PUSH 70&times;</button>
+        <button id="alienSysBtn" type="button"
+          aria-label="Open the equals system terminal with alienX written in it.">= SYS</button>
+      </div>
+    </div>
   </section>
   </div>
 
@@ -518,11 +652,20 @@
     <div class="kbpanel" id="term2Panel" hidden aria-label="Second terminal, the =system">
       <div class="eqhint"><b>=system</b> controls the phone functions.
         Its prints stay on Terminal 1.</div>
-      <div class="eqlang" aria-label="The = language">
-        <b>= LANGUAGE</b> — = lines take numbers and tones. Examples: =0+3=3 · =0-3=-3 · =+3-3=0 · =0+1=1 · 01 = 0+1.<br>
-        = also uses 01 and other numbers 2, 3, 4, 5, 6, 7 and up. 01 still stands for 0+1, like original binary.<br>
-        Tones A B C D E F G and on are levels in frequency. A tone changes the code in between tones instantly: when it gets the A note then hits the B note, it goes directly to the C note and does not run what is in between, until the D tone, then it skips and goes forward like that. When it sees Z, the codes in between the alphabet tones are destroyed.<br>
-        <span class="ex">¥01 = 01 × N — N copies of 01, one pixel at a time. Not changed here.</span>
+      <div class="eqlang" aria-label="The equals language, saved in this virtual device">
+        <b>EQUALS · = LANGUAGE</b> — saved in this virtual device. = lines take numbers and tones. Examples: =0+3=3 · =0-3=-3 · =+3-3=0 · =0+1=1 · 01 = 0+1.<br>
+        = also uses 01 and other numbers 2, 3, 4, 5, 6, 7 and up. 01 still stands for 0+1, like original binary. Every 01 is tied to its own pixel, color and texture from the 450 table.<br>
+        Tones <b>=abcdefghijk</b> and on to Z are levels in frequency. A tone changes the code in between tones instantly: when it gets the A note then hits the B note, it goes directly to the C note and does not run what is in between, until the D tone, then it skips and goes forward like that. When it sees Z, the codes in between the alphabet tones are destroyed.<br>
+        <b>¥01=</b> is the rapid moving number: ¥01 = 01 × N, N copies of 01, one pixel at a time.<br>
+        <b>=call</b> — the pixels show the screen, you push the button, the pixels open the menu, you push again, the button presses down and =call sends one real data packet to the IP you choose.<br>
+        <b>=alienX</b> — built-in graphics shortcut, no long 01 needed: the red and blue spacecraft interior landing page, pixels lit up and pushed inward 70×, with glowing red and blue buttons you can push. The =alienX code is attached to that landing page and remembered in this device.<br>
+        <span class="ex" id="eqSavedState">equals is written into this device.</span>
+      </div>
+      <div class="eqchips" role="group" aria-label="Write equals code in the terminal">
+        <button type="button" data-eqinsert="=alienX">=alienX</button>
+        <button type="button" data-eqinsert="=call">=call</button>
+        <button type="button" data-eqinsert="¥01=">¥01=</button>
+        <button type="button" data-eqinsert="=abcdefghijk">=a&ndash;k</button>
       </div>
       <label class="termline" id="eqline" aria-label="=system command line">
         <span class="prompt" aria-hidden="true">=_</span>
@@ -541,6 +684,7 @@
         <button type="button" data-eqkey="+">+</button>
         <button type="button" data-eqkey="-">-</button>
         <button type="button" data-eqkey="x">X</button>
+        <button type="button" data-eqkey="¥" aria-label="Yen sign for yen 01 equals">¥</button>
       </div>
       <div class="eqnums" role="group" aria-label="=system number keys">
         <button type="button" data-eqkey="1">1</button>
@@ -693,7 +837,7 @@
      way up. Buttons and panels that are already showing (the
      buttons screen, the ip bar, FILES, FX) keep their own taps. */
   function wakeFromTouch(e) {
-    if (awake) return;
+    if (awake || alienOpen) return;
     var t = e && e.target;
     if (t && t !== redScreenEl && t !== redButtonsEl && t.closest &&
         t.closest("#redScreen, #vault, #fxpanel, .topbar, button, input")) return;
@@ -2852,7 +2996,7 @@
      network request, never as radio waves. Every result shown is
      the real result the browser reported. Nothing simulated.
      ===================================================================== */
-  var selectedButton = 0, redButtonCount = 0, sendState = null, pulseMode = false;
+  var selectedButton = 0, redButtonCount = 0, sendState = null, pulseMode = false, callMode = false;
 
   function setEqStatus(s) { eqStatusEl.textContent = s; statusEl.textContent = s; }
   function eqPrint(line) {
@@ -2880,10 +3024,10 @@
   document.getElementById("eqSwitch").addEventListener("click", function () { setTerminal(2); });
   document.getElementById("term1Switch").addEventListener("click", function () { setTerminal(1); });
   chinTerm1El.addEventListener("click", function (e) {
-    e.stopPropagation(); setTerminal(1); setAwake(true);
+    e.stopPropagation(); closeAlienX(); setTerminal(1); setAwake(true);
   });
   chinEqEl.addEventListener("click", function (e) {
-    e.stopPropagation(); setTerminal(2); setAwake(true);
+    e.stopPropagation(); closeAlienX(); setTerminal(2); setAwake(true);
   });
   document.getElementById("eqHide").addEventListener("click", function () { setAwake(false); });
   document.getElementById("eqClear").addEventListener("click", function () {
@@ -3016,6 +3160,9 @@
 
   function eqParseCommand(cmd) {
     if (/^start\.1=(.+)=x(\d+)$/.test(cmd)) return { kind: "start" };
+    if (cmd === "=alienx" || cmd === "alienx") return { kind: "alienx" };
+    if (cmd === "=call" || cmd === "call" || /^=call=.+$/.test(cmd)) return { kind: "call" };
+    if (cmd === "¥01=" || cmd === "=¥01=" || cmd === "¥01") return { kind: "yen" };
     if (/[a-z]/.test(cmd)) return { kind: "tones" };
     if (/^=?[+-]?\d+([+-]\d+)*(=-?\d+)?$/.test(cmd)) return { kind: "level" };
     return { kind: "unknown" };
@@ -3032,6 +3179,28 @@
     }
     var m = /^start\.1=(.+)=x(\d+)$/.exec(cmd);
     if (!m) {
+      /* EQUALS commands: =alienX, =call, ¥01= run here, before the
+         tone reader, so their letters are code, not tone levels. */
+      var langKind = eqParseCommand(cmd).kind;
+      if (langKind === "alienx") {
+        eqPrint("> =alienX");
+        openAlienX();
+        return;
+      }
+      if (langKind === "call") {
+        var callIp = /^=call=(.+)$/.exec(cmd);
+        eqPrint("> =call");
+        openCall(callIp ? callIp[1] : "");
+        return;
+      }
+      if (langKind === "yen") {
+        eqPrint("> ¥01=");
+        eqPrint("¥01 = 01 × " + yenN + " · rapid number, still climbing");
+        eqPrint("01 tied to pixels, colors, textures · stream " +
+                (2 * yenN - 1) + " · " + translationText());
+        setEqStatus("¥01 = 01 × " + yenN);
+        return;
+      }
       /* = LANGUAGE lines run here; the start.1 command above is untouched. */
       var lang = eqParseCommand(cmd);
       if (lang.kind === "level") {
@@ -3070,12 +3239,15 @@
         } else if (tr.held.length) {
           eqPrint("held, not run: \"" + tr.held.join("\" · \"") + "\"");
         }
+        if (cmd.indexOf("abcdefghijk") !== -1)
+          eqPrint("=abcdefghijk · tones A B C D E F G H I J K · remembered in equals");
+        playEqTones(tr.tones);
         eqPrint("= LEVEL " + tr.finalLevel + " · tone level");
         setEqStatus("tones jumped · level " + tr.finalLevel +
                     (tr.stoppedAtZ ? " · Z destroyed the held code" : ""));
         return;
       }
-      fail("Unknown =system command · known: start.1=1+1+1+1+1+1+1+.+1=x7 · or a = level / tone line, see = LANGUAGE");
+      fail("Unknown equals command · known: =alienX · =call · ¥01= · =abcdefghijk · start.1=1+1+1+1+1+1+1+.+1=x7 · or a = level / tone line");
       return;
     }
     if (!/^1(\+1|\+\.)+$/.test(m[1])) {
@@ -3158,41 +3330,52 @@
      and no hunting through the 7 buttons first. */
   pulsesBtnEl.addEventListener("click", function (e) {
     e.stopPropagation();
+    closeAlienX();
     buildRedButtons(7);
     setAwake(false);   // the buttons screen and ip bar own the display
     pressRedButton(1, true);
   });
 
   function enterRunsText() {
-    return pulseMode ? "ENTER sends 8.4 PULSES" : "ENTER runs =x6";
+    return callMode ? "ENTER sends the =call packet"
+      : pulseMode ? "ENTER sends 8.4 PULSES" : "ENTER runs =x6";
   }
   function setIpNote() {
-    ipNoteEl.textContent = pulseMode
+    ipNoteEl.textContent = callMode
+      ? "MY DEVICE saves the ip you type on this phone only; after that, one tap fills it in here. ENTER runs =call: one real data packet (POST) to this ip, carrying the =call code and the ¥01 number as data. A browser cannot send through the phone antenna or radio. If no web server answers at the ip, the packet fails and says so."
+      : pulseMode
       ? "MY DEVICE saves the ip you type on this phone only; after that, one tap fills it in here. ENTER sends 8.4 PULSES: real tones and 1 real POST pulse per second to this ip for 10 seconds, 10 pulses total. 8.4 GHz travels as data inside each pulse \u2014 a browser cannot transmit 8.4 GHz radio. If no web server answers at the ip, each pulse fails and says so."
       : "MY DEVICE saves the ip you type on this phone only; after that, one tap fills it in here. ENTER runs =x6: real tones and 1 real POST request per second to this ip for 10 seconds, 10 packs total. 8.5 GHz travels as data inside each pack \u2014 a browser cannot transmit 8.5 GHz radio. If no web server answers at the ip, each pack fails and says so.";
   }
-  function pressRedButton(n, pulses) {
+  function pressRedButton(n, pulses, call) {
     pulseMode = !!pulses;
+    callMode = !!call;
     selectedButton = n;
     redButtonsEl.querySelectorAll(".redbtn").forEach(function (b) {
-      b.classList.toggle("active", !pulseMode &&
+      b.classList.toggle("active", !pulseMode && !callMode &&
         parseInt(b.getAttribute("data-n"), 10) === n);
     });
-    eqPrint(pulseMode ? "8.4 PULSES · asks for the ip"
+    eqPrint(callMode ? "=call · button pressed down · asks for the ip"
+            : pulseMode ? "8.4 PULSES · asks for the ip"
                       : "=x" + redButtonCount + " RUN · BUTTON " + n);
-    ipLabelEl.textContent = pulseMode ? "8.4 PULSES \u2014 IP" : "IP \u2014 BUTTON " + n;
+    ipLabelEl.textContent = callMode ? "=CALL \u2014 IP"
+      : pulseMode ? "8.4 PULSES \u2014 IP" : "IP \u2014 BUTTON " + n;
     ipPanelEl.hidden = false;
     redScreenEl.classList.add("ipopen");
     ipEdited = false;
     refreshMyDeviceBtn();
     setIpNote();
-    sendStopEl.textContent = pulseMode ? "STOP 8.4 PULSES" : "STOP =x6";
-    sendStatusEl.textContent = (pulseMode
+    sendStopEl.textContent = callMode ? "STOP =CALL"
+      : pulseMode ? "STOP 8.4 PULSES" : "STOP =x6";
+    sendStatusEl.textContent = (callMode
+        ? "Type the ip for =call"
+        : pulseMode
         ? "Type the ip for 8.4 PULSES"
         : "Type the ip for button " + n) +
       (savedDeviceIp() ? " \u00b7 MY DEVICE fills your saved ip"
                        : " \u00b7 MY DEVICE saves it on this phone") +
-      (pulseMode ? " \u00b7 ENTER sends 10 pulses, 1 per second"
+      (callMode ? " \u00b7 ENTER sends one =call data packet"
+       : pulseMode ? " \u00b7 ENTER sends 10 pulses, 1 per second"
                  : " \u00b7 ENTER runs =x6 \u00b7 shoots 10 seconds");
     if (ensureAudio()) playClank(560 + Math.random() * 980, 0, 0.5);
     ipInputEl.focus({ preventScroll: true });
@@ -3309,9 +3492,11 @@
     var st = { target: target, button: selectedButton, timers: [], controllers: [],
                sent: 0, delivered: 0, failed: 0, settled: 0,
                shooting: true, stopped: false, summarized: false,
-               pulseMode: pulseMode, carrier: pulseMode ? 8.4 : 8.5,
-               name: pulseMode ? "8.4 PULSES" : "=x6",
-               unit: pulseMode ? "pulse" : "pack",
+               pulseMode: pulseMode, callMode: callMode,
+               total: callMode ? 1 : 10,
+               carrier: pulseMode ? 8.4 : 8.5,
+               name: callMode ? "=call" : pulseMode ? "8.4 PULSES" : "=x6",
+               unit: callMode ? "packet" : pulseMode ? "pulse" : "pack",
                start: performance.now() };
     sendState = st;
     sendLogEl.innerHTML = "";
@@ -3322,13 +3507,18 @@
     setRedButtonsDisabled(true);
     sendStopEl.textContent = "STOP " + st.name;
     eqPrint(st.name + " RUN · " +
-      (st.pulseMode ? "" : "BUTTON " + st.button + " · ") + target.url);
-    eqPrint(st.name + " sending 10 seconds · 10 " + st.unit + "s · " +
-      st.carrier + " GHz as data in each " + st.unit);
-    sendStatusEl.textContent = st.name + " SENDING · 0.0s of 10s · " +
-      st.unit + " 0 of 10" +
-      (audioOk ? "" : " · audio unavailable in this browser");
-    for (var n = 1; n <= 10; n++) {
+      (st.pulseMode || st.callMode ? "" : "BUTTON " + st.button + " · ") + target.url);
+    eqPrint(st.callMode
+      ? "=call sending one data packet · ¥01=" + yenN + " as data in the packet"
+      : st.name + " sending 10 seconds · 10 " + st.unit + "s · " +
+        st.carrier + " GHz as data in each " + st.unit);
+    sendStatusEl.textContent = st.callMode
+      ? "=call SENDING · one data packet to " + target.url +
+        (audioOk ? "" : " · audio unavailable in this browser")
+      : st.name + " SENDING · 0.0s of 10s · " +
+        st.unit + " 0 of 10" +
+        (audioOk ? "" : " · audio unavailable in this browser");
+    for (var n = 1; n <= st.total; n++) {
       (function (pack) {
         st.timers.push(setTimeout(function () { sendPack(st, pack); },
                                   (pack - 1) * 1000));
@@ -3337,11 +3527,14 @@
     st.countTimer = setInterval(function () {
       if (sendState !== st || !st.shooting) return;
       var el = (performance.now() - st.start) / 1000;
-      sendStatusEl.textContent = st.name + " SENDING · " + Math.min(el, 10).toFixed(1) +
-        "s of 10s · " + st.unit + " " + st.sent + " of 10 · " + st.delivered +
-        " delivered · " + st.failed + " failed";
+      sendStatusEl.textContent = st.callMode
+        ? "=call SENDING · one data packet · " + el.toFixed(1) + "s"
+        : st.name + " SENDING · " + Math.min(el, 10).toFixed(1) +
+          "s of 10s · " + st.unit + " " + st.sent + " of 10 · " + st.delivered +
+          " delivered · " + st.failed + " failed";
     }, 100);
-    st.endTimer = setTimeout(function () { finishSend(st); }, 10000);
+    st.endTimer = setTimeout(function () { finishSend(st); },
+                             st.callMode ? 5000 : 10000);
   }
   function sendPack(st, n) {
     if (st.stopped) return;
@@ -3356,7 +3549,11 @@
       st.target.url + " · sending…";
     sendLogEl.appendChild(line);
     sendLogEl.scrollTop = sendLogEl.scrollHeight;
-    var payload = JSON.stringify({
+    var payload = JSON.stringify(st.callMode ? {
+      command: "=call", language: "equals", code: "=call",
+      yen01: yenN, tones: "abcdefghijk",
+      packet: 1, packets: 1, sentAt: new Date().toISOString()
+    } : {
       command: st.pulseMode ? "8.4-pulses" : "=x6",
       button: st.pulseMode ? "8.4-pulses" : st.button,
       pack: n, pulse: n, packs: 10,
@@ -3368,7 +3565,7 @@
     var timeoutId = setTimeout(function () {
       timedOut = true;
       if (ctrl) ctrl.abort();
-    }, 850);
+    }, st.callMode ? 4000 : 850);
     var opts = { method: "POST", mode: "no-cors", credentials: "omit",
                  cache: "no-store", referrerPolicy: "no-referrer",
                  headers: { "Content-Type": "text/plain;charset=UTF-8" },
@@ -3390,7 +3587,8 @@
       if (st.stopped) {
         why = "aborted by STOP";
       } else if (timedOut) {
-        why = "no reply read within 850ms · request was sent, then timed out";
+        why = "no reply read within " + (st.callMode ? "4000" : "850") +
+              "ms · request was sent, then timed out";
       } else {
         why = "failed · browser reported " +
           (err && err.name ? err.name : "error") + ": " +
@@ -3411,7 +3609,12 @@
   }
   function afterPack(st) {
     sendLogEl.scrollTop = sendLogEl.scrollHeight;
-    if (!st.shooting && !st.stopped && st.settled >= 10) finalSummary(st);
+    if (st.callMode && !st.stopped && st.settled >= st.total) {
+      clearTimeout(st.endTimer);
+      finishSend(st);
+      return;
+    }
+    if (!st.shooting && !st.stopped && st.settled >= st.total) finalSummary(st);
   }
   function finishSend(st) {
     if (st.stopped) return;
@@ -3420,18 +3623,26 @@
     if (sendState === st) sendState = null;
     stopAudio();
     enableSendControls();
-    sendStatusEl.textContent = st.name + " DONE · 10 seconds · 10 " +
-      st.unit + "s sent · " + st.delivered + " delivered · " + st.failed +
-      " failed" +
-      (st.settled < 10 ? " · waiting on " + (10 - st.settled) + " replies" : "");
-    eqPrint(st.name + " DONE · 10 seconds · 10 " + st.unit + "s to " + st.target.url);
-    if (st.settled >= 10) finalSummary(st);
+    sendStatusEl.textContent = st.callMode
+      ? "=call DONE · one data packet · " + st.delivered + " delivered · " +
+        st.failed + " failed"
+      : st.name + " DONE · 10 seconds · 10 " +
+        st.unit + "s sent · " + st.delivered + " delivered · " + st.failed +
+        " failed" +
+        (st.settled < st.total ? " · waiting on " + (st.total - st.settled) + " replies" : "");
+    eqPrint(st.callMode
+      ? "=call DONE · one data packet to " + st.target.url
+      : st.name + " DONE · 10 seconds · 10 " + st.unit + "s to " + st.target.url);
+    if (st.settled >= st.total) finalSummary(st);
   }
   function finalSummary(st) {
     if (st.summarized) return;
     st.summarized = true;
-    sendStatusEl.textContent = st.name + " DONE · 10 seconds · 10 " +
-      st.unit + "s · " + st.delivered + " delivered · " + st.failed + " failed";
+    sendStatusEl.textContent = st.callMode
+      ? "=call DONE · one data packet · " + st.delivered + " delivered · " +
+        st.failed + " failed"
+      : st.name + " DONE · 10 seconds · 10 " +
+        st.unit + "s · " + st.delivered + " delivered · " + st.failed + " failed";
     eqPrint(st.name + " result · " + st.delivered + " delivered · " + st.failed +
             " failed · " + st.target.url);
   }
@@ -3448,9 +3659,9 @@
     stopAudio();
     enableSendControls();
     sendStatusEl.textContent = st.name + " STOPPED · " + reason + " · " + st.sent +
-      " of 10 " + st.unit + "s sent";
-    eqPrint(st.name + " STOPPED · " + reason + " · " + st.sent + " of 10 " +
-      st.unit + "s sent");
+      " of " + st.total + " " + st.unit + "s sent";
+    eqPrint(st.name + " STOPPED · " + reason + " · " + st.sent + " of " +
+      st.total + " " + st.unit + "s sent");
   }
   /* ---------------- MY DEVICE: his own ip, saved on his phone ----------------
      No ip address is written into this page. He types his device ip
@@ -3503,7 +3714,7 @@
       ipInputEl.value = saved;
       ipEdited = false;
       sendStatusEl.textContent = "MY DEVICE filled in: " + saved +
-        " · " + enterRunsText() + " · 10 seconds";
+        " · " + enterRunsText() + (callMode ? " · one packet" : " · 10 seconds");
       ipInputEl.focus({ preventScroll: true });
       return;
     }
@@ -3517,15 +3728,458 @@
   });
   sendStopEl.addEventListener("click", function () { stopSend("stopped by you"); });
 
+  /* =====================================================================
+     EQUALS — the = language, saved in this virtual device, and
+     =alienX, its built-in graphics shortcut.
+       =abcdefghijk  tones A-K (on to Z), frequency levels
+       01            tied to its own pixel, color and texture
+       ¥01=          the rapid moving number, ¥01 = 01 x N
+       =call         pixels open the menu, push again, the button
+                     presses down, one real data packet goes to
+                     the chosen IP
+       =alienX       red/blue spacecraft interior landing page,
+                     pixels lit up and pushed inward 70x (60x and
+                     deeper on the PUSH button), glowing red and
+                     blue buttons you can really push
+     The interior is not a picture pasted on: every virtual pixel
+     of it is computed here — tunnel walls, ribs, viewport,
+     consoles, button grids — then shown big and square, so the
+     pixels themselves are the graphics. The =alienX code is
+     attached to this landing page and remembered in the device
+     (same on-device storage the ¥ counter and MY DEVICE ip use).
+     ===================================================================== */
+  var EQUALS_KEY = "binaryx-equals-language";
+  var alienPush = 70;
+  var alienOpen = false;
+  try {
+    var equalsSaved = JSON.parse(window.localStorage.getItem(EQUALS_KEY) || "null");
+    if (equalsSaved && [60, 70, 80, 90, 100].indexOf(equalsSaved.push) !== -1)
+      alienPush = equalsSaved.push;
+  } catch (e) { /* storage blocked: equals still runs, session only */ }
+  function saveEqualsLanguage() {
+    var record = {
+      name: "equals",
+      code: ["=abcdefghijk", "01=pixel+color+texture", "¥01=01×N",
+             "=call", "=alienX"],
+      landing: "=alienX",
+      push: alienPush,
+      savedAt: new Date().toISOString()
+    };
+    var stored = false;
+    try {
+      window.localStorage.setItem(EQUALS_KEY, JSON.stringify(record));
+      stored = !!window.localStorage.getItem(EQUALS_KEY);
+    } catch (e) { stored = false; }
+    var stateEl = document.getElementById("eqSavedState");
+    if (stateEl) stateEl.textContent = stored
+      ? "equals saved in this device · =alienX attached to the landing page · push " + alienPush + "× remembered."
+      : "equals is written into this device · this browser blocked storage, so the push depth is kept for this session only.";
+    return stored;
+  }
+
+  function playEqTones(tones) {
+    if (!tones || !tones.length || !ensureAudio()) return false;
+    var t0 = audioCtx.currentTime + 0.02;
+    tones.slice(0, 26).forEach(function (tn, i) {
+      var osc = audioCtx.createOscillator();
+      var g = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.value = 196 * Math.pow(2, (tn.level - 1) / 12);
+      g.gain.setValueAtTime(0.0001, t0 + i * 0.16);
+      g.gain.exponentialRampToValueAtTime(0.32, t0 + i * 0.16 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + i * 0.16 + 0.24);
+      osc.connect(g); g.connect(masterGain);
+      osc.start(t0 + i * 0.16); osc.stop(t0 + i * 0.16 + 0.28);
+    });
+    return true;
+  }
+
+  function openCall(ip) {
+    closeAlienX();
+    buildRedButtons(7);
+    setAwake(false);   // the buttons screen and ip bar own the display
+    pressRedButton(1, false, true);
+    var chosen = ip || savedDeviceIp();
+    if (chosen) {
+      ipInputEl.value = chosen;
+      ipEdited = !!ip;
+      sendStatusEl.textContent = "=call · ip chosen: " + chosen +
+        " · ENTER sends one data packet";
+    }
+  }
+
+  var alienEl = document.getElementById("alienX");
+  var alienCv = document.getElementById("alienCanvas");
+  var alienMenuEl = document.getElementById("alienMenu");
+  var alienMenuNoteEl = document.getElementById("alienMenuNote");
+  var alienCodePillEl = document.getElementById("alienCodePill");
+  var alienYenPillEl = document.getElementById("alienYenPill");
+  var alienPushBtnEl = document.getElementById("alienPushBtn");
+  var alienTags = {
+    call: document.getElementById("alienCallTag"),
+    yen: document.getElementById("alienYenTag"),
+    tone: document.getElementById("alienToneTag")
+  };
+  var alienRegions = {
+    call: { x: 0.03, y: 0.62, w: 0.40, h: 0.22 },
+    yen:  { x: 0.57, y: 0.62, w: 0.40, h: 0.22 },
+    tone: { x: 0.31, y: 0.28, w: 0.38, h: 0.34 }
+  };
+  var alienPressed = null, alienBase = null, alienBW = 0, alienBH = 0;
+  var alienBaseKey = "", alienRafOn = false, alienLastDraw = 0, alienFrameNo = 0;
+
+  function alienFract(v) { return v - Math.floor(v); }
+  function buildAlienBase() {
+    var rect = alienEl.getBoundingClientRect();
+    var wCss = rect.width > 10 ? rect.width : cssW;
+    var hCss = rect.height > 10 ? rect.height : cssH;
+    var bw = 176;
+    var bh = clamp(Math.round(bw * hCss / Math.max(1, wCss)), 240, 400);
+    var key = bw + "x" + bh + "x" + alienPush;
+    if (alienBase && key === alienBaseKey) return;
+    alienBaseKey = key; alienBW = bw; alienBH = bh;
+    alienCv.width = bw; alienCv.height = bh;
+    var ctx = alienCv.getContext("2d");
+    var img = ctx.createImageData(bw, bh);
+    var d = img.data;
+    for (var y = 0; y < bh; y++) {
+      var v = (y / (bh - 1)) * 2 - 1;
+      for (var x = 0; x < bw; x++) {
+        var u = (x / (bw - 1)) * 2 - 1;
+        var dy = v + 0.10;                    // vanishing point, up a little
+        var q = Math.max(Math.abs(u), Math.abs(dy) * 0.80);
+        /* Pushed inward: depth races away as q closes on the centre.
+           alienPush is the 70x — change it and the whole tunnel
+           re-spaces its ribs, for real, in the pixel math. */
+        var depth = alienPush / (alienPush * q + 1);
+        var ld = Math.log(1 + depth);
+        var ring = alienFract(ld * 2.4);
+        var rib = Math.pow(1 - Math.abs(ring - 0.5) * 2, 6);
+        var ang = Math.atan2(dy, u);
+        var spoke = Math.pow(Math.abs(Math.sin(ang * 6)), 24);
+        var side = Math.abs(u) > Math.abs(dy) * 1.05;
+        var base, glow;
+        if (side && u < 0)      { base = [54, 7, 22];  glow = [255, 38, 74]; }
+        else if (side)          { base = [6, 18, 66];  glow = [42, 152, 255]; }
+        else if (dy < 0)        { base = [14, 9, 58];  glow = [150, 70, 255]; }
+        else                    { base = [5, 12, 38];  glow = [0, 205, 255]; }
+        var lightF = 0.42 + 0.95 * Math.pow(Math.max(0, 1 - q), 1.35);
+        var glowF = rib * 0.55 + spoke * 0.20 * Math.max(0, 1 - q);
+        var r = base[0] * lightF + glow[0] * glowF;
+        var g = base[1] * lightF + glow[1] * glowF;
+        var b = base[2] * lightF + glow[2] * glowF;
+        /* Round viewport at the far end: space, nebula, bright core. */
+        var e = Math.sqrt(Math.pow(u / 0.36, 2) + Math.pow(dy / 0.44, 2));
+        if (e < 1) {
+          var core = Math.pow(Math.max(0, 1 - e), 2.3);
+          var neb = 0.5 + 0.5 * Math.sin(ang * 3 + ld * 4.2);
+          r = 3 + 130 * neb * (1 - e) + 185 * core;
+          g = 5 + 26 * neb * (1 - e) + 60 * (1 - neb) * (1 - e) + 238 * core;
+          b = 28 + 190 * (1 - neb) * (1 - e) + 255 * core;
+          if (hash2(x, y) > 0.9965) { r = 255; g = 255; b = 255; }
+        } else if (e < 1.09) {
+          var seg = Math.floor((ang + Math.PI) / (Math.PI / 8)) % 2;
+          var rim = seg ? [255, 44, 80] : [50, 175, 255];
+          r = rim[0]; g = rim[1]; b = rim[2];
+        }
+        /* Floor aisle running to the centre, red left, blue right. */
+        var aw = 0.05 + 0.34 * Math.max(0, v - 0.05);
+        if (v > 0.08 && Math.abs(u) < aw) {
+          var refl = (1 - Math.abs(u) / aw) * 0.30;
+          if (u < 0) { r += 255 * refl; g += 40 * refl; b += 70 * refl; }
+          else { r += 40 * refl; g += 150 * refl; b += 255 * refl; }
+        }
+        if (v > 0.08 && Math.abs(Math.abs(u) - aw) < 0.018) {
+          r += 90; g += 210; b += 255;
+        }
+        /* Consoles in the near corners, covered in little buttons. */
+        var consoleTop = 0.66 - 0.30 * Math.abs(u);
+        if (v > consoleTop && Math.abs(u) > 0.14) {
+          var slope = clamp((v - consoleTop) * 2.2, 0, 1);
+          if (u < 0) { r = 40 + 26 * slope; g = 9 + 6 * slope; b = 26 + 14 * slope; }
+          else { r = 7 + 8 * slope; g = 20 + 16 * slope; b = 52 + 30 * slope; }
+          if (v - consoleTop < 0.025) {
+            var edge = u < 0 ? [255, 50, 84] : [60, 180, 255];
+            r = edge[0]; g = edge[1]; b = edge[2];
+          }
+          var cellX = Math.floor((u + 1) * 9), cellY = Math.floor(v * 11);
+          var gx = alienFract((u + 1) * 9), gy = alienFract(v * 11);
+          if (gx > 0.18 && gx < 0.82 && gy > 0.22 && gy < 0.78 &&
+              hash2(cellX * 3 + 1, cellY * 5 + 2) > 0.32) {
+            var bf = 0.35 + 0.75 * hash2(cellY * 7 + 3, cellX * 11 + 4);
+            if (u < 0) { r = 255 * bf; g = 46 * bf; b = 80 * bf; }
+            else { r = 52 * bf; g = 168 * bf; b = 255 * bf; }
+          }
+        }
+        /* Near frame of the ship around the glass. */
+        if (q > 0.965) {
+          r *= 0.5; g *= 0.5; b *= 0.5;
+          if (q < 0.988) {
+            var fg = u < 0 ? [255, 50, 84] : [60, 180, 255];
+            r += fg[0] * 0.75; g += fg[1] * 0.75; b += fg[2] * 0.75;
+          }
+        }
+        /* 01 in the pixels themselves: checker bit + texture noise,
+           so no two neighbouring pixels carry the same finish. */
+        var bit = (x + y) % 2;
+        var tex = 0.86 + hash2(x, y) * 0.26 + (bit ? 0.045 : -0.045) +
+                  hash2(x >> 2, y >> 2) * 0.08;
+        var idx = (y * bw + x) * 4;
+        d[idx]     = clamp(r * tex, 0, 255);
+        d[idx + 1] = clamp(g * tex, 0, 255);
+        d[idx + 2] = clamp(b * tex, 0, 255);
+        d[idx + 3] = 255;
+      }
+    }
+    alienBase = img;
+  }
+
+  function drawAlien(ts, force) {
+    if (!alienOpen) { alienRafOn = false; return; }
+    alienRafOn = true;
+    requestAnimationFrame(drawAlien);
+    var minGap = reduced ? 240 : 33;
+    if (!force && ts - alienLastDraw < minGap) return;
+    alienLastDraw = ts;
+    alienFrameNo++;
+    buildAlienBase();
+    var ctx = alienCv.getContext("2d");
+    ctx.putImageData(alienBase, 0, 0);
+    var t = reduced ? 0 : ts / 1000;
+    var cx = alienBW / 2, cy = alienBH * 0.45;
+    /* Ribs travelling inward, red and blue, into the device. */
+    for (var i = 0; i < 5; i++) {
+      var p = alienFract(t * 0.13 + i / 5);
+      var sc = 0.10 + 0.90 * p * p;
+      ctx.strokeStyle = i % 2
+        ? "rgba(255,52,92," + ((1 - p) * 0.55).toFixed(3) + ")"
+        : "rgba(64,176,255," + ((1 - p) * 0.55).toFixed(3) + ")";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(cx - alienBW * sc / 2, cy - alienBH * 0.40 * sc,
+                     alienBW * sc, alienBH * 0.80 * sc);
+    }
+    /* Viewport ring turning at the far end. */
+    if (ctx.ellipse) {
+      for (var s = 0; s < 8; s++) {
+        var a0 = t * 0.7 + s * Math.PI / 4;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, alienBW * 0.185, alienBH * 0.155, 0, a0, a0 + 0.5);
+        ctx.strokeStyle = s % 2 ? "rgba(255,70,105,0.95)" : "rgba(90,200,255,0.95)";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+    }
+    /* Console lights driven by the real ¥ number, bit by bit. */
+    for (var li = 0; li < 24; li++) {
+      var lit = (yenN >> li) & 1;
+      var leftSide = li < 12, k = li % 12;
+      var lx = (leftSide ? 0.07 + (k % 4) * 0.085 : 0.66 + (k % 4) * 0.085) * alienBW;
+      var ly = (0.575 + Math.floor(k / 4) * 0.045) * alienBH;
+      ctx.fillStyle = leftSide
+        ? "rgba(255,60,95," + (lit ? 1 : 0.16) + ")"
+        : "rgba(70,190,255," + (lit ? 1 : 0.16) + ")";
+      ctx.fillRect(Math.round(lx), Math.round(ly), 5, 3);
+    }
+    /* The pushed-down pixel button, sunk into the console. */
+    if (alienPressed && alienRegions[alienPressed]) {
+      var rg = alienRegions[alienPressed];
+      ctx.fillStyle = "rgba(255,255,255,0.20)";
+      ctx.fillRect(rg.x * alienBW, rg.y * alienBH + 2, rg.w * alienBW, rg.h * alienBH);
+      ctx.strokeStyle = alienPressed === "call"
+        ? "rgba(255,90,125,1)" : "rgba(120,220,255,1)";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(rg.x * alienBW + 1, rg.y * alienBH + 3,
+                     rg.w * alienBW - 2, rg.h * alienBH - 2);
+    }
+    if (!reduced) {
+      ctx.fillStyle = "rgba(120,220,255,0.10)";
+      ctx.fillRect(0, Math.floor(alienFract(t * 0.07) * alienBH), alienBW, 1);
+    }
+    if (alienFrameNo % 6 === 0 && alienYenPillEl)
+      alienYenPillEl.textContent = "¥01=01×" + yenN;
+  }
+
+  function updateAlienPushLabels() {
+    if (alienCodePillEl)
+      alienCodePillEl.textContent = "=alienX · PUSH " + alienPush + "×";
+    if (alienPushBtnEl)
+      alienPushBtnEl.textContent = "PUSH " + alienPush + "×";
+  }
+  function openAlienX() {
+    saveEqualsLanguage();
+    alienOpen = true;
+    alienEl.hidden = false;
+    alienMenuEl.hidden = true;
+    redScreenEl.hidden = true;
+    ipPanelEl.hidden = true;
+    setAwake(false);   // the landing page owns the display
+    updateAlienPushLabels();
+    if (alienYenPillEl) alienYenPillEl.textContent = "¥01=01×" + yenN;
+    buildAlienBase();
+    eqPrint("=alienX · landing page · spacecraft interior · pixels pushed in " +
+            alienPush + "× · code saved in this device");
+    setEqStatus("=alienX · push a glowing button");
+    if (!alienRafOn) requestAnimationFrame(drawAlien);
+    drawAlien(performance.now(), true);
+  }
+  function closeAlienX() {
+    alienOpen = false;
+    if (alienEl) alienEl.hidden = true;
+    if (alienMenuEl) alienMenuEl.hidden = true;
+    alienPressed = null;
+    Object.keys(alienTags).forEach(function (k) {
+      if (alienTags[k]) alienTags[k].classList.remove("pressed");
+    });
+  }
+  function flashAlienTag(name) {
+    var tag = alienTags[name];
+    if (!tag) return;
+    tag.classList.add("pressed");
+    setTimeout(function () { tag.classList.remove("pressed"); }, 190);
+  }
+  function alienAction(name) {
+    flashAlienTag(name);
+    if (name === "call") {
+      alienMenuEl.hidden = false;
+      alienMenuNoteEl.textContent =
+        "The pixels opened the menu. Push again and =call sends one real data packet (POST) to the IP you choose. A browser cannot send through the phone antenna or radio.";
+      eqPrint("=call · pixels opened the menu · push again to send");
+      if (ensureAudio()) playClank(720, 0, 0.4);
+    } else if (name === "yen") {
+      if (alienYenPillEl) {
+        alienYenPillEl.textContent = "¥01=01×" + yenN;
+        alienYenPillEl.classList.add("flash");
+        setTimeout(function () { alienYenPillEl.classList.remove("flash"); }, 260);
+      }
+      eqPrint("¥01 = 01 × " + yenN + " · rapid number, still climbing");
+      if (ensureAudio()) playClank(980, 0, 0.35);
+    } else if (name === "tone") {
+      var tones = "abcdefghijk".split("").map(function (ch, i) {
+        return { tone: ch, level: i + 1 };
+      });
+      playEqTones(tones);
+      eqPrint("=abcdefghijk · tones A B C D E F G H I J K · level 11");
+    }
+  }
+  function alienRegionAt(clientX, clientY) {
+    var rect = alienCv.getBoundingClientRect();
+    var nx = (clientX - rect.left) / Math.max(1, rect.width);
+    var ny = (clientY - rect.top) / Math.max(1, rect.height);
+    var names = Object.keys(alienRegions);
+    for (var i = 0; i < names.length; i++) {
+      var rg = alienRegions[names[i]];
+      if (nx >= rg.x && nx <= rg.x + rg.w && ny >= rg.y && ny <= rg.y + rg.h)
+        return names[i];
+    }
+    return null;
+  }
+  alienCv.addEventListener("pointerdown", function (e) {
+    e.stopPropagation();
+    alienPressed = alienRegionAt(e.clientX, e.clientY);
+    if (alienPressed && alienTags[alienPressed])
+      alienTags[alienPressed].classList.add("pressed");
+    drawAlien(performance.now(), true);
+  });
+  alienCv.addEventListener("pointerup", function (e) {
+    e.stopPropagation();
+    var was = alienPressed;
+    alienPressed = null;
+    Object.keys(alienTags).forEach(function (k) {
+      if (alienTags[k]) alienTags[k].classList.remove("pressed");
+    });
+    drawAlien(performance.now(), true);
+    if (was && alienRegionAt(e.clientX, e.clientY) === was) {
+      /* Seen pressed down first, then the code triggers. */
+      setTimeout(function () { if (alienOpen) alienAction(was); },
+                 reduced ? 0 : 130);
+    }
+  });
+  alienCv.addEventListener("pointercancel", function () {
+    alienPressed = null;
+    Object.keys(alienTags).forEach(function (k) {
+      if (alienTags[k]) alienTags[k].classList.remove("pressed");
+    });
+  });
+  ["pointerdown", "touchstart", "click", "wheel"].forEach(function (ev) {
+    alienEl.addEventListener(ev, function (e) { e.stopPropagation(); },
+                              { passive: true });
+  });
+  document.getElementById("alienCallBtn").addEventListener("click", function () {
+    alienAction("call");
+  });
+  document.getElementById("alienYenBtn").addEventListener("click", function () {
+    alienAction("yen");
+  });
+  document.getElementById("alienToneBtn").addEventListener("click", function () {
+    alienAction("tone");
+  });
+  alienPushBtnEl.addEventListener("click", function () {
+    var steps = [60, 70, 80, 90, 100];
+    alienPush = steps[(steps.indexOf(alienPush) + 1) % steps.length];
+    alienBaseKey = "";   // rebuild: the tunnel really re-spaces
+    updateAlienPushLabels();
+    saveEqualsLanguage();
+    buildAlienBase();
+    drawAlien(performance.now(), true);
+    eqPrint("=alienX · pixels pushed in " + alienPush + "×");
+    if (ensureAudio()) playClank(520 + alienPush * 4, 0, 0.35);
+  });
+  document.getElementById("alienSysBtn").addEventListener("click", function () {
+    closeAlienX();
+    setTerminal(2);
+    eqInputEl.value = "=alienX";
+    setAwake(true);
+    setEqStatus("=alienX written in the terminal · RUN =SYSTEM brings the landing page back · or write =call, ¥01=, =abcdefghijk");
+  });
+  document.getElementById("alienMenuSend").addEventListener("click", function () {
+    setTimeout(function () { openCall(""); }, reduced ? 0 : 130);
+  });
+  document.getElementById("alienMenuDevice").addEventListener("click", function () {
+    var saved = savedDeviceIp();
+    if (!saved) {
+      alienMenuNoteEl.textContent =
+        "No MY DEVICE ip saved yet. Push SEND PACKET, type your ip, tap MY DEVICE to save it on this phone, then ENTER sends the =call packet.";
+      eqPrint("=call · no MY DEVICE ip saved yet");
+      return;
+    }
+    setTimeout(function () { openCall(saved); }, reduced ? 0 : 130);
+  });
+  document.getElementById("alienMenuClose").addEventListener("click", function () {
+    alienMenuEl.hidden = true;
+  });
+  document.querySelectorAll("[data-eqinsert]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      eqInputEl.value = b.getAttribute("data-eqinsert");
+      eqInputEl.focus({ preventScroll: true });
+      setEqStatus("written: " + eqInputEl.value + " · RUN =SYSTEM");
+    });
+  });
+  saveEqualsLanguage();
+  updateAlienPushLabels();
+  if (window.BinaryX) {
+    window.BinaryX.openAlienX = openAlienX;
+    window.BinaryX.closeAlienX = closeAlienX;
+    window.BinaryX.openCall = openCall;
+    window.BinaryX.playEqTones = playEqTones;
+    window.BinaryX.equalsLanguage = saveEqualsLanguage;
+    window.BinaryX.alienState = function () {
+      return { open: alienOpen, push: alienPush, yenN: yenN };
+    };
+  }
+
   window.addEventListener("resize", resize);
   resize();
   requestAnimationFrame(frame);
-  /* Open with the terminal and keyboard already up — never a blank
-     black screen. No code is auto-run or printed; HIDE puts the
-     keyboard away and any touch on the screen pulls it back up. */
-  setAwake(true, false);
-  setStatus("Write only 0 and 1, then RUN PROGRAM");
+  /* Open on the =alienX landing page: the code is attached to it
+     and remembered in this device, so the spacecraft interior is
+     the first thing the pixels show. = SYS on the chin (or the
+     glowing = SYS button in the ship) enters the virtual terminal;
+     writing =alienX there and running it brings this page back.
+     The ¥ counter and the combination engine keep running behind
+     it, and the console lights are driven by the real ¥ number. */
+  setStatus("=alienX · push a glowing button");
   setTerm("Each 01 paints its own detail color · 450 colors and details");
+  openAlienX();
 })();
 </script>
 </body>
