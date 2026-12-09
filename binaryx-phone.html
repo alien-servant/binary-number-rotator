@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
-<title>BinaryX Phone Screen</title>
+<title>alienX virtual terminal phone</title>
 <style>
   :root {
     color-scheme: light dark;
@@ -102,6 +102,10 @@
     font-size: 11px; line-height: 1.45; word-break: break-all; color: #eeeeee;
   }
   #yenLabel { margin-top: 3px; font-size: 11px; color: #bbbbbb; }
+  #translateBox { margin-top: 6px; border-top: 1px solid #555555; padding-top: 5px; }
+  #translateHead { font-size: 10px; letter-spacing: .2em; color: #bbbbbb; }
+  #translateLine { margin-top: 2px; font-size: 11px; line-height: 1.45; word-break: break-all; color: #ffffff; }
+  #translateNote { margin-top: 2px; font-size: 10px; line-height: 1.5; color: #999999; }
   .yennote { margin: 4px 0 0; font-size: 10px; line-height: 1.5; color: #999999; }
 
   .vault {
@@ -329,7 +333,7 @@
     <canvas id="printLayer" aria-hidden="true"></canvas>
 
     <div class="topbar" id="topbar" aria-hidden="false">
-      <div class="topcode" aria-label="BinaryX 0 1 code running">
+      <div class="topcode" aria-label="alienX 0 1 code running">
         <div id="topMeta"></div>
         <div id="topCode"></div>
       </div>
@@ -344,7 +348,13 @@
       <div id="yenLine">01=1</div>
       <div id="yenRow" aria-label="Zeros and ones, one bit per pixel">0</div>
       <div id="yenLabel">1 pixels</div>
-      <p class="yennote">01=N stands for N zeros and ones — one bit per pixel. The last number is erased and replaced with the next higher number, over and over, from the moment this page opens. Runs on its own; the STOP/START button above only stops the main combination engine. N is saved, so a reload picks up from N, never back to 1. Text and 0/1 only — no image or video here.</p>
+      <p class="yennote">01=N stands for N zeros and ones — one bit per pixel. The last number is erased and replaced with the next higher number, over and over, from the moment this page opens. Runs on its own; the STOP/START button above only stops the main combination engine. N is saved, so a reload picks up from N, never back to 1. Text and 0/1 only — no image or video here. alienX only talks to the device it is on when you tap, or when it needs that device's hardware. Nothing goes out on its own.</p>
+      <p class="yennote">alienX is its own unique emulator.</p>
+      <div id="translateBox" aria-label="Translation to regular binary for the current view">
+        <div id="translateHead">TRANSLATION · REGULAR BINARY</div>
+        <div id="translateLine"></div>
+        <div id="translateNote">Shows the current view only. The full 25,000,000-pixel translation cannot fit on one screen.</div>
+      </div>
     </div>
 
     <div class="vault" id="vault" hidden aria-label="Saved combination files">
@@ -446,19 +456,19 @@
   <div class="keyboard" id="keyboard" aria-hidden="false" aria-label="Phone keyboard">
     <div class="kb-handle" aria-hidden="true"></div>
 
-    <div class="kbpanel" id="term1Panel" aria-label="Terminal 1, BinaryX keyboard, only 0 and 1">
+    <div class="kbpanel" id="term1Panel" aria-label="Terminal 1, alienX keyboard, only 0 and 1">
       <div id="termOut">Each 01 paints its own detail color · 450 colors and details</div>
       <div id="eqLogWrap" hidden>
         <div class="eqLogHead">=SYSTEM PRINTS · TERMINAL 1</div>
         <div id="eqLog"></div>
       </div>
-      <label class="termline" id="termline" aria-label="BinaryX code line">
+      <label class="termline" id="termline" aria-label="alienX code line">
         <span class="prompt" aria-hidden="true">&gt;_</span>
         <input id="code" type="text" size="1" readonly
                autocomplete="off" spellcheck="false" value=""
-               placeholder="0101010101" aria-label="BinaryX code, only 0 and 1">
+               placeholder="0101010101" aria-label="alienX code, only 0 and 1">
       </label>
-      <div class="keys" role="group" aria-label="BinaryX keys">
+      <div class="keys" role="group" aria-label="alienX keys">
         <button id="key0" type="button" aria-label="Write 0, its own detail color">
           <span class="digit">0</span><span class="sub">BLACK</span>
         </button>
@@ -1972,12 +1982,59 @@
      #1, "010101" -> combo #2, same pixel, consecutive, in order.
      A pixel is named by its POSITION (5000 across then down),
      never by the window length. The step counter is the Yen
-     counter (Y01=S). Per pixel the sweep runs one full 2^32-step
-     period of the color hash, showing every RGB color exactly 256
-     times with the detail shading cycling. Identical to
-     pixel_sweep.py in the runner: same inputs -> same color. */
+     counter (Y01=S). Per pixel the sweep runs the FULL product:
+     every one of the 16,777,216 colors times every 3-entry mix of
+     the 450 detail entries: 1,528,823,808,000,000 combinations,
+     in order, color fastest. Identical to pixel_sweep.py in the
+     runner: same inputs -> same combination. */
   var SWEEP_W = 5000, SWEEP_H = 5000;
-  var SWEEP_PIXELS = 25000000, SWEEP_COLORS = 4294967296;
+  var SWEEP_PIXELS = 25000000, SWEEP_COLORS = 1528823808000000;
+  function sweepStep(S) {
+    var s = BigInt(S) - 1n;
+    var perCycle = BigInt(SWEEP_PIXELS) * BigInt(SWEEP_COLORS);
+    var cycle = s / perCycle;
+    var rem = s % perCycle;
+    var q = Number(rem / BigInt(SWEEP_COLORS));
+    var c = Number(rem % BigInt(SWEEP_COLORS));
+    return { step: S, cycle: Number(cycle), q: q,
+             x: q % SWEEP_W, y: (q / SWEEP_W) | 0,
+             bit: q % 2, colorStep: c, repetitions: c + 1 };
+  }
+  function sweepCombo(S) {
+    /* Full-product decode: color step -> (rgb, d0, d1, d2), same
+       mixed-radix order as pixel_sweep.sweep_combo. The rendered
+       color IS the decoded color; detailHex is the average of the
+       three detail entries, same averaging as comboFor. */
+    var st = sweepStep(S);
+    var t = st.colorStep;
+    var rgb = t % 16777216; t = Math.floor(t / 16777216);
+    var d0 = t % 450; t = Math.floor(t / 450);
+    var d1 = t % 450; t = Math.floor(t / 450);
+    var d2 = t % 450;
+    function ch(d) {
+      var h = DETAIL[d].hex;
+      return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16),
+              parseInt(h.slice(5, 7), 16)];
+    }
+    var a = ch(d0), b = ch(d1), c = ch(d2);
+    function hx(v) {
+      var s = Math.round(v).toString(16);
+      return s.length < 2 ? "0" + s : s;
+    }
+    function hex6(v) {
+      var s = v.toString(16);
+      return "#" + ("000000" + s).slice(-6);
+    }
+    return { step: S, cycle: st.cycle, q: st.q, x: st.x, y: st.y,
+             bit: st.bit, colorStep: st.colorStep,
+             repetitions: st.repetitions,
+             hex: hex6(rgb),
+             detailHex: "#" + hx((a[0] + b[0] + c[0]) / 3) +
+                              hx((a[1] + b[1] + c[1]) / 3) +
+                              hx((a[2] + b[2] + c[2]) / 3),
+             finish: DETAIL[d0].finish, shade: DETAIL[d1].name,
+             texture: DETAIL[d2].finish, indices: [d0, d1, d2] };
+  }
   function sweepStep(S) {
     var s = BigInt(S) - 1n;
     var perCycle = BigInt(SWEEP_PIXELS) * BigInt(SWEEP_COLORS);
@@ -2501,7 +2558,7 @@
     headerBits: headerBits, decodeHeader: decodeHeader,
     canonicalRecord: canonicalRecord, advanceSection: advanceSection,
     DETAIL: DETAIL, detailIndex: detailIndex, comboFor: comboFor,
-    sweepStep: sweepStep, sweepColor: sweepColor,
+    sweepStep: sweepStep, sweepColor: sweepColor, sweepCombo: sweepCombo,
     sweepAddress: sweepAddress, sweepAddressString: sweepAddressString,
     SWEEP_PIXELS: SWEEP_PIXELS, SWEEP_COLORS: SWEEP_COLORS,
     detailFor: function (x, y, b) { return DETAIL[detailIndex(x, y, b)]; },
