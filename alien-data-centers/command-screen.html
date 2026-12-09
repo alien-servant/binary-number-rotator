@@ -41,6 +41,8 @@
   <div class="panel">
     <div class="sub">COMBINED COVERED, ALL 12 CENTERS (SHARED COUNT)</div>
     <div class="big" id="combined">&mdash;</div>
+    <div class="sub">&yen;01 = 01 &times; COMBINED TOTAL (SHARED COUNT)</div>
+    <div class="big" id="yenLine">&mdash;</div>
     <div class="note" id="syncLine">Last shared advance: &mdash;</div>
   </div>
   <div class="honesty">HOW THIS RUNS, PLAINLY: Each window below is one center page, running its own counter in your browser while this screen is open. A scheduled run on GitHub also moves the shared count forward every 5 minutes, so the number keeps going when the screen is closed. The picture files are made by the machine behind these pages, not by the pages themselves. This screen sends no radio signals and posts nothing to Discord.</div>
@@ -70,9 +72,11 @@
       return r.json();
     }).then(function (s) {
       document.getElementById("combined").textContent = fmt(s.combined_covered);
+      document.getElementById("yenLine").textContent = "¥01 = 01 × " + fmt(s.combined_covered);
       document.getElementById("syncLine").textContent = "Last shared advance: " + (s.last_advance_utc || "never");
     }).catch(function () {
       document.getElementById("combined").textContent = "—";
+      document.getElementById("yenLine").textContent = "—";
       document.getElementById("syncLine").textContent = "Shared count file not reached yet.";
     });
   }

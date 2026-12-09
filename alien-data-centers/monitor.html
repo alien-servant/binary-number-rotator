@@ -34,6 +34,8 @@
   <div class="panel">
     <div class="sub">COMBINED COVERED, ALL 12 CENTERS</div>
     <div class="big" id="combined">&mdash;</div>
+    <div class="sub">&yen;01 = 01 &times; COMBINED TOTAL (SHARED COUNT)</div>
+    <div class="big" id="yenLine">&mdash;</div>
     <div class="note" id="rateLine">Rate: &mdash;</div>
     <div class="note" id="syncLine">Last shared advance: &mdash;</div>
   </div>
@@ -41,7 +43,7 @@
     <thead><tr><th>CENTER</th><th>BLOCK</th><th>POSITION</th><th>STATUS</th></tr></thead>
     <tbody id="rows"><tr><td colspan="4">Loading the shared count&hellip;</td></tr></tbody>
   </table>
-  <div class="honesty">HOW THIS RUNS, PLAINLY: This page climbs in your browser while it is open. A scheduled run on GitHub also moves the shared count forward every 5 minutes, so the number keeps going when the page is closed. The picture files are made by the machine behind this page, not by the page itself. This page sends no radio signals and posts nothing to Discord.</div>
+  <div class="honesty">HOW THIS RUNS, PLAINLY: This page climbs in your browser while it is open. A scheduled run on GitHub also moves the shared count forward every 5 minutes, so the number keeps going when the page is closed. The picture files are made by the machine behind this page, not by the page itself. The on-screen number ticks at a display rate of 1,000,000 per second per center in this browser, and the page shows the rate it actually reaches; that rate is only the display ticking, not a measured machine speed, and the page makes no picture files by itself. This page sends no radio signals and posts nothing to Discord.</div>
   <div class="note">This monitor only reads the shared count file. It does not start, stop, or re-trigger anything. A center is fresh if the shared count moved in the last 10 minutes; stale means the scheduled run has not published a newer count. The pages climb in the browser while open; the scheduled run moves the shared count every 5 minutes.</div>
   <div class="note"><a href="alien-dc-1.html">Center 1</a> &nbsp;<a href="alien-dc-2.html">2</a> &nbsp;<a href="alien-dc-3.html">3</a> &nbsp;<a href="alien-dc-4.html">4</a> &nbsp;<a href="alien-dc-5.html">5</a> &nbsp;<a href="alien-dc-6.html">6</a> &nbsp;<a href="alien-dc-7.html">7</a> &nbsp;<a href="alien-dc-8.html">8</a> &nbsp;<a href="alien-dc-9.html">9</a> &nbsp;<a href="alien-dc-10.html">10</a> &nbsp;<a href="alien-dc-11.html">11</a> &nbsp;<a href="alien-dc-12.html">12</a></div>
 </div>
@@ -54,6 +56,7 @@
       return r.json();
     }).then(function (s) {
       document.getElementById("combined").textContent = fmt(s.combined_covered);
+      document.getElementById("yenLine").textContent = "¥01 = 01 × " + fmt(s.combined_covered);
       document.getElementById("syncLine").textContent = "Last shared advance: " + (s.last_advance_utc || "never");
       var h = s.history || [];
       if (h.length >= 2) {
@@ -70,6 +73,7 @@
       });
       document.getElementById("rows").innerHTML = html;
     }).catch(function () {
+      document.getElementById("yenLine").textContent = "—";
       document.getElementById("rows").innerHTML = "<tr><td colspan=\"4\">Shared count file not reached yet.</td></tr>";
     });
   }
