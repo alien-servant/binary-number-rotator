@@ -295,7 +295,7 @@
       + '</div>';
   }
 
-  var all = [], shown = [], current = -1, generatedNote = "";
+  var all = [], shown = [], current = -1, generatedNote = "", totalNote = "";
   var grid, emptyEl, countEl, lenFilter, lightbox, stage, cap;
 
   function applyFilters(){
@@ -316,7 +316,7 @@
     }
   }
   function render(){
-    countEl.textContent = countText(shown) + (generatedNote ? "  ·  " + generatedNote : "");
+    countEl.textContent = countText(shown) + (generatedNote ? "  ·  " + generatedNote : "") + (totalNote ? "  ·  " + totalNote : "");
     emptyEl.hidden = shown.length !== 0;
     grid.innerHTML = shown.map(function(e, i){ return tileHTML(e, i); }).join("");
     paintRegenCanvases();
@@ -405,6 +405,7 @@
     }).then(function(raw){
       all = normalize(raw);
       if (raw && raw.generated_utc) generatedNote = "List updated " + String(raw.generated_utc).slice(0, 10);
+      if (raw && raw.total_entries != null) totalNote = "Showing latest " + (raw.entries ? raw.entries.length : 0) + " of " + raw.total_entries + " total";
       var lens = [];
       all.forEach(function(e){ if (e.length != null && lens.indexOf(e.length) === -1) lens.push(e.length); });
       lens.sort(function(a, b){ return a - b; });
