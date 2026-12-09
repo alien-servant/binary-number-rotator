@@ -3,509 +3,778 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
-<meta name="color-scheme" content="light dark" />
+<meta name="color-scheme" content="dark" />
 <link rel="icon" href="data:," />
 <title>alienX virtual terminal phone</title>
 <style>
+  /* ============================================================
+     alienX — flagship graphics system.
+     Obsidian glass, titanium frame, smoked panels, hairline
+     borders, specular highlights, restrained crimson + ice
+     practical light. Every control keeps its place and job;
+     only the materials, light and type changed.
+     ============================================================ */
   :root {
-    color-scheme: light dark;
-    --bg: #f2f2f2; --panel: #ffffff; --ink: #111111; --muted: #555555;
-    --line: #b0b0b0; --btn: #ffffff; --field: #ffffff;
-    --active-bg: #111111; --active-ink: #ffffff;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #111111; --panel: #1c1c1c; --ink: #f0f0f0; --muted: #aaaaaa;
-      --line: #555555; --btn: #222222; --field: #000000;
-      --active-bg: #f0f0f0; --active-ink: #111111;
-    }
+    color-scheme: dark;
+    --bg: #050608;
+    --panel: rgba(17, 19, 25, .86);
+    --panel-solid: #101218;
+    --ink: #f4f6f8;
+    --muted: #a3adb8;
+    --faint: #6e7885;
+    --line: rgba(255, 255, 255, .10);
+    --line-strong: rgba(255, 255, 255, .18);
+    --field: rgba(0, 0, 0, .42);
+    --crimson: #e6334c;
+    --crimson-deep: #8f1224;
+    --ice: #79c4ff;
+    --active-bg: #eef2f6;
+    --active-ink: #0a0c10;
+    --radius: 16px;
+    --shadow-panel: 0 24px 60px rgba(0, 0, 0, .62), 0 4px 18px rgba(0, 0, 0, .45);
+    --shadow-key: inset 0 1px 0 rgba(255, 255, 255, .13),
+      inset 0 -1px 0 rgba(0, 0, 0, .45), 0 6px 16px rgba(0, 0, 0, .38);
+    --glass: linear-gradient(165deg, rgba(255, 255, 255, .075), rgba(255, 255, 255, .018) 42%, rgba(255, 255, 255, .004));
+    --key-face: linear-gradient(180deg, rgba(255, 255, 255, .105), rgba(255, 255, 255, .032) 55%, rgba(255, 255, 255, .012));
+    --primary-face: linear-gradient(180deg, #f04a5e, #c81e36 52%, #931226);
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
+      "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   [hidden] { display: none !important; }
   html, body { height: 100%; }
   body {
-    margin: 0; overflow: hidden; background: var(--bg); color: var(--ink);
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    margin: 0; overflow: hidden; color: var(--ink);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+    background:
+      radial-gradient(110% 70% at 12% -10%, rgba(190, 24, 48, .20), transparent 55%),
+      radial-gradient(110% 75% at 92% 0%, rgba(24, 84, 170, .22), transparent 58%),
+      radial-gradient(140% 110% at 50% 115%, rgba(30, 38, 54, .55), transparent 62%),
+      linear-gradient(180deg, #0a0c10, #050608 46%, #030405);
   }
+  ::selection { background: rgba(230, 51, 76, .55); color: #fff; }
   button, input { font: inherit; color: inherit; }
   button {
-    cursor: pointer; background: var(--btn); border: 1px solid var(--line);
-    border-radius: 6px;
+    cursor: pointer; border: 1px solid var(--line); border-radius: var(--radius);
+    background: var(--key-face); color: var(--ink);
+    box-shadow: var(--shadow-key);
+    transition: transform .12s ease, filter .12s ease, background .15s ease,
+      border-color .15s ease, box-shadow .15s ease;
   }
-  button:active { background: var(--active-bg); color: var(--active-ink); }
-  button:disabled { opacity: .5; cursor: default; }
-  button:focus-visible, input:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+  @media (hover: hover) {
+    button:hover { filter: brightness(1.14); border-color: var(--line-strong); }
+  }
+  button:active {
+    transform: translateY(1px) scale(.992); filter: brightness(1.22);
+    box-shadow: inset 0 2px 10px rgba(0, 0, 0, .55),
+      inset 0 1px 0 rgba(255, 255, 255, .08), 0 2px 8px rgba(0, 0, 0, .4);
+  }
+  button:disabled { opacity: .45; cursor: default; filter: saturate(.4); }
+  button:focus-visible, input:focus-visible {
+    outline: 2px solid var(--ice); outline-offset: 2px;
+  }
+  input { caret-color: var(--ice); }
+  *::-webkit-scrollbar { width: 5px; height: 5px; }
+  *::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .22); border-radius: 3px; }
+  *::-webkit-scrollbar-track { background: transparent; }
 
   .app {
     position: relative; height: 100%; height: 100dvh;
     width: 100%; max-width: 640px; margin: 0 auto;
-    display: grid; grid-template-rows: minmax(0, 1fr) calc(64px + env(safe-area-inset-bottom));
+    display: grid;
+    grid-template-rows: minmax(0, 1fr)
+      calc(74px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
     grid-template-columns: minmax(0, 1fr);
   }
   .app > * { min-width: 0; }
-  .screen-shell { margin: 6px 6px 0; min-height: 0; }
+  /* Titanium frame around the glass. */
+  .screen-shell {
+    margin: 10px 10px 0; min-height: 0; padding: 1px; border-radius: 32px;
+    background: linear-gradient(150deg, #4a505c, #171a20 26%, #2c313b 52%, #0b0d11 78%, #3a404b);
+    box-shadow: 0 34px 80px rgba(0, 0, 0, .72), 0 8px 28px rgba(0, 0, 0, .55),
+      inset 0 1px 0 rgba(255, 255, 255, .28), inset 0 -1px 0 rgba(0, 0, 0, .8);
+  }
   .screen {
-    position: relative; overflow: hidden; background: #000; height: 100%;
-    border: 1px solid var(--line); border-radius: 8px;
+    position: relative; overflow: hidden; height: 100%;
+    background: radial-gradient(120% 90% at 50% 32%, #11161f, #05070a 68%);
+    border: 1px solid rgba(0, 0, 0, .85); border-radius: 31px;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .05),
+      inset 0 18px 44px rgba(0, 0, 0, .55), inset 0 -22px 48px rgba(0, 0, 0, .6);
     touch-action: none; user-select: none; -webkit-user-select: none;
+  }
+  /* One quiet sheet of glass over the whole display. */
+  .screen::after {
+    content: ""; position: absolute; inset: 0; z-index: 40; pointer-events: none;
+    border-radius: inherit;
+    background:
+      linear-gradient(112deg, rgba(255, 255, 255, .075), rgba(255, 255, 255, .012) 30%, transparent 46%),
+      radial-gradient(120% 100% at 50% 50%, transparent 72%, rgba(0, 0, 0, .30));
   }
   .screen canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   #printLayer { z-index: 1; pointer-events: none; }
 
+  /* Dock under the glass. */
   .chin {
-    position: relative; margin: 6px; cursor: pointer;
-    background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
+    position: relative; cursor: pointer; border-radius: 24px;
+    margin: 8px 10px calc(8px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    background: var(--glass), var(--panel);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-panel), inset 0 1px 0 rgba(255, 255, 255, .12);
+    -webkit-backdrop-filter: blur(22px) saturate(150%);
+    backdrop-filter: blur(22px) saturate(150%);
   }
   .chinBtn {
     position: absolute; top: 50%; transform: translateY(-50%);
-    min-width: 84px; min-height: 44px; padding: 0 12px;
-    font-weight: 700; font-size: 13px;
+    min-width: 86px; min-height: 46px; padding: 0 14px; border-radius: 15px;
+    font-weight: 650; font-size: 13.5px; letter-spacing: .04em;
   }
-  .chinBtn.left { left: 10px; }
-  .chinBtn.right { right: 10px; }
+  .chinBtn:active { transform: translateY(calc(-50% + 1px)) scale(.992); }
+  .chinBtn.left { left: 9px; }
+  .chinBtn.right { right: 9px; }
   .chinBtn.center {
-    left: 50%; transform: translate(-50%, -50%); min-width: 124px;
-    background: var(--active-bg); color: var(--active-ink); letter-spacing: .08em;
+    left: 50%; transform: translate(-50%, -50%); min-width: 132px;
+    background: var(--primary-face); color: #fff; letter-spacing: .14em;
+    border-color: rgba(255, 140, 155, .45);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .38),
+      inset 0 -1px 0 rgba(0, 0, 0, .4), 0 10px 26px rgba(200, 30, 54, .34);
   }
-  .chinBtn.active { background: var(--active-bg); color: var(--active-ink); }
+  .chinBtn.center:active { transform: translate(-50%, calc(-50% + 1px)) scale(.992); }
+  .chinBtn.active {
+    background: linear-gradient(180deg, #ffffff, #ccd5df); color: var(--active-ink);
+    border-color: rgba(255, 255, 255, .7);
+  }
 
+  /* Floating status bar over the pixel field. */
   .topbar {
-    position: absolute; top: 0; left: 0; right: 0; z-index: 13;
-    display: flex; gap: 6px; align-items: stretch;
-    padding: calc(6px + env(safe-area-inset-top)) 8px 6px;
-    background: var(--panel); border-bottom: 1px solid var(--line);
-    transform: translateY(-115%); opacity: 0; visibility: hidden; pointer-events: none;
-    transition: transform .15s ease, opacity .15s ease, visibility .15s;
+    position: absolute; top: 8px; left: 8px; right: 8px; z-index: 13;
+    display: flex; gap: 7px; align-items: stretch;
+    padding: 7px;
+    background: var(--glass), rgba(13, 15, 20, .82);
+    border: 1px solid var(--line); border-radius: 20px;
+    box-shadow: var(--shadow-panel), inset 0 1px 0 rgba(255, 255, 255, .12);
+    -webkit-backdrop-filter: blur(22px) saturate(150%);
+    backdrop-filter: blur(22px) saturate(150%);
+    transform: translateY(-135%); opacity: 0; visibility: hidden; pointer-events: none;
+    transition: transform .28s cubic-bezier(.32, .9, .3, 1), opacity .2s ease, visibility .28s;
   }
   .app.awake .topbar { transform: none; opacity: 1; visibility: visible; pointer-events: auto; }
   .topcode {
-    flex: 1 1 auto; min-width: 0; overflow: hidden; padding: 4px 8px 5px;
-    background: var(--field); border: 1px solid var(--line); border-radius: 6px;
+    flex: 1 1 auto; min-width: 0; overflow: hidden; padding: 5px 11px 6px;
+    background: var(--field); border: 1px solid rgba(255, 255, 255, .07);
+    border-radius: 13px; box-shadow: inset 0 2px 10px rgba(0, 0, 0, .55);
   }
-  #topMeta { font-size: 9px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  #topCode { font-size: 11px; line-height: 1.3; letter-spacing: .06em; white-space: nowrap; overflow: hidden; }
-  .topbar button { flex: none; min-height: 38px; padding: 0 12px; font-size: 11px; font-weight: 700; }
-  #engineToggle { background: var(--active-bg); color: var(--active-ink); }
-  #engineToggle.start { background: var(--btn); color: var(--ink); }
+  #topMeta {
+    font-size: 9.5px; font-weight: 600; letter-spacing: .14em; color: var(--faint);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  #topCode {
+    font-family: var(--mono); font-size: 11.5px; line-height: 1.35;
+    letter-spacing: .05em; color: #d9e6f2;
+    white-space: nowrap; overflow: hidden;
+  }
+  .topbar button {
+    flex: none; min-height: 40px; padding: 0 14px; border-radius: 13px;
+    font-size: 11px; font-weight: 700; letter-spacing: .12em;
+  }
+  #engineToggle {
+    background: var(--primary-face); color: #fff;
+    border-color: rgba(255, 140, 155, .45);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 8px 20px rgba(200, 30, 54, .30);
+  }
+  #engineToggle.start { background: var(--key-face); color: var(--ink); border-color: var(--line); box-shadow: var(--shadow-key); }
 
-  /* ¥ RUN panel: black/white/gray, plain text only. Sits under the
-     top code window, over the top strip of the pixel field. */
+  /* ¥ RUN: smoked-glass instrument card under the status bar. */
   .yenrun {
-    position: absolute; top: calc(54px + env(safe-area-inset-top)); left: 0; right: 0; z-index: 11;
-    background: #000000; color: #ffffff; border-bottom: 1px solid #555555;
-    padding: 6px 10px 7px;
+    position: absolute; z-index: 11;
+    top: calc(70px + env(safe-area-inset-top)); left: 8px; right: 8px;
+    max-height: 124px; overflow-y: auto; overscroll-behavior: contain;
+    touch-action: pan-y; scrollbar-width: none;
+    padding: 12px 15px 13px; border-radius: 20px;
+    background: var(--glass), rgba(10, 12, 17, .84); color: var(--ink);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-panel), inset 0 1px 0 rgba(255, 255, 255, .11);
+    -webkit-backdrop-filter: blur(22px) saturate(150%);
+    backdrop-filter: blur(22px) saturate(150%);
   }
-  .yenrun h2 { margin: 0 0 2px; font-size: 11px; letter-spacing: .2em; color: #bbbbbb; }
-  #yenLine { font-size: 17px; font-weight: 700; letter-spacing: .04em; }
+  .app.alien-open .yenrun {
+    top: auto; bottom: 88px; left: 10px; right: 10px; z-index: 16;
+    max-height: 74px; padding: 8px 15px 9px; border-radius: 18px;
+  }
+  .app.alien-open .yenrun h2 { display: inline; margin-right: 12px; }
+  .app.alien-open #yenLine { display: inline; font-size: 17px; }
+  .app.alien-open #yenRow { max-height: 16px; margin-top: 2px; }
+  .yenrun h2 {
+    margin: 0 0 3px; font-size: 10.5px; font-weight: 700;
+    letter-spacing: .30em; color: var(--ice);
+  }
+  #yenLine {
+    font-family: var(--mono); font-size: 21px; font-weight: 700;
+    letter-spacing: .03em; font-variant-numeric: tabular-nums;
+  }
   #yenRow {
-    margin-top: 3px; max-height: 42px; overflow-y: auto;
-    font-size: 11px; line-height: 1.45; word-break: break-all; color: #eeeeee;
+    margin-top: 4px; max-height: 42px; overflow-y: auto;
+    font-family: var(--mono); font-size: 11px; line-height: 1.5;
+    word-break: break-all; color: #c8d4e0;
   }
-  #yenLabel { margin-top: 3px; font-size: 11px; color: #bbbbbb; }
-  #translateBox { margin-top: 6px; border-top: 1px solid #555555; padding-top: 5px; }
-  #translateHead { font-size: 10px; letter-spacing: .2em; color: #bbbbbb; }
-  #translateLine { margin-top: 2px; font-size: 11px; line-height: 1.45; word-break: break-all; color: #ffffff; }
-  #translateNote { margin-top: 2px; font-size: 10px; line-height: 1.5; color: #999999; }
-  .yennote { margin: 4px 0 0; font-size: 10px; line-height: 1.5; color: #999999; }
-  /* ¥ LIVE block: the machine's own synced number, inside the same panel.
-     Plain text only, same black/white/gray. */
-  #yenLiveBox { margin-top: 6px; border-top: 1px solid #555555; padding-top: 5px; }
-  #yenLiveHead { font-size: 10px; letter-spacing: .2em; color: #bbbbbb; }
-  #yenLiveN { margin-top: 2px; font-size: 17px; font-weight: 700; letter-spacing: .04em; word-break: break-all; color: #ffffff; }
-  #yenLiveExact, #yenLiveParallel { margin-top: 2px; font-size: 11px; line-height: 1.45; word-break: break-all; color: #eeeeee; }
-  #yenLiveNote { margin-top: 2px; font-size: 10px; line-height: 1.5; color: #999999; }
+  #yenLabel { margin-top: 3px; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  #translateBox, #yenLiveBox {
+    margin-top: 9px; border-top: 1px solid rgba(255, 255, 255, .08); padding-top: 8px;
+  }
+  #translateHead, #yenLiveHead {
+    font-size: 9.5px; font-weight: 700; letter-spacing: .26em; color: var(--faint);
+  }
+  #translateLine {
+    margin-top: 3px; font-family: var(--mono); font-size: 11px; line-height: 1.5;
+    word-break: break-all; color: #e8eef4;
+  }
+  #translateNote, #yenLiveNote, .yennote {
+    margin: 4px 0 0; font-size: 10.5px; line-height: 1.55; color: var(--muted);
+  }
+  #yenLiveN {
+    margin-top: 3px; font-family: var(--mono); font-size: 19px; font-weight: 700;
+    letter-spacing: .03em; word-break: break-all; font-variant-numeric: tabular-nums;
+  }
+  #yenLiveExact, #yenLiveParallel {
+    margin-top: 3px; font-size: 11px; line-height: 1.5;
+    word-break: break-all; color: #c8d4e0;
+  }
 
   .vault {
     position: absolute; inset: 0; z-index: 12; overflow-y: auto;
     overscroll-behavior: contain; touch-action: pan-y;
-    padding: calc(60px + env(safe-area-inset-top)) 14px 440px;
-    background: var(--panel);
+    padding: calc(76px + env(safe-area-inset-top)) 18px 440px;
+    background:
+      radial-gradient(100% 55% at 85% -5%, rgba(24, 84, 170, .20), transparent 60%),
+      radial-gradient(90% 50% at 0% 0%, rgba(190, 24, 48, .14), transparent 55%),
+      linear-gradient(180deg, #10131a, #090b0f 55%);
   }
   .vault-head { display: flex; gap: 10px; align-items: flex-start; justify-content: space-between; }
-  .vault h2 { margin: 0; font-size: 16px; letter-spacing: .2em; }
-  #vaultStats { margin: 4px 0 0; font-size: 11px; line-height: 1.5; color: var(--muted); }
-  .vault button { min-height: 40px; padding: 0 14px; flex: none; font-size: 11px; font-weight: 700; }
-  .vault-open { display: flex; gap: 7px; margin: 14px 0 10px; }
+  .vault h2 { margin: 0; font-size: 19px; font-weight: 700; letter-spacing: .22em; }
+  #vaultStats { margin: 5px 0 0; font-size: 11.5px; line-height: 1.55; color: var(--muted); }
+  .vault button { min-height: 42px; padding: 0 16px; flex: none; font-size: 11px; font-weight: 700; letter-spacing: .12em; }
+  .vault-open { display: flex; gap: 8px; margin: 16px 0 12px; }
   .vault-open input {
-    flex: 1 1 auto; min-width: 0; min-height: 40px; padding: 0 10px;
-    background: var(--field); border: 1px solid var(--line); border-radius: 6px;
-    font-size: 14px; outline: 0;
+    flex: 1 1 auto; min-width: 0; min-height: 46px; padding: 0 14px;
+    background: var(--field); border: 1px solid var(--line); border-radius: 14px;
+    box-shadow: inset 0 2px 10px rgba(0, 0, 0, .5);
+    font-size: 15px; outline: 0;
   }
+  .vault-open input::placeholder { color: var(--faint); }
   .file-detail {
-    border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; margin-bottom: 12px;
-    font-size: 11.5px; line-height: 1.65; word-break: break-all;
+    background: var(--glass), rgba(255, 255, 255, .02);
+    border: 1px solid var(--line); border-radius: 16px;
+    padding: 13px 15px; margin-bottom: 14px;
+    font-family: var(--mono); font-size: 11.5px; line-height: 1.7; word-break: break-all;
   }
   .file-detail .bits { letter-spacing: .06em; }
-  .file-detail button { margin-top: 8px; }
-  .vault h3 { margin: 12px 0 6px; font-size: 11px; letter-spacing: .18em; color: var(--muted); }
+  .file-detail button { margin-top: 9px; font-family: var(--sans); }
+  .vault h3 {
+    margin: 14px 0 7px; font-size: 10.5px; font-weight: 700;
+    letter-spacing: .24em; color: var(--faint);
+  }
   .filerow {
     display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 10px; align-items: center;
-    padding: 7px 0; border-bottom: 1px solid var(--line);
+    padding: 9px 2px; border-bottom: 1px solid rgba(255, 255, 255, .07);
   }
-  .filerow .fname { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .filerow .fname { font-family: var(--mono); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .filerow .fswap { font-size: 10.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .vault-note { margin: 14px 0 0; font-size: 11px; line-height: 1.55; color: var(--muted); }
+  .vault-note { margin: 16px 0 0; font-size: 11.5px; line-height: 1.6; color: var(--muted); }
 
   .fxpanel {
     display: none; position: absolute; z-index: 11;
-    left: 8px; right: 8px; top: calc(56px + env(safe-area-inset-top));
+    left: 8px; right: 8px; top: calc(72px + env(safe-area-inset-top));
     bottom: min(440px, 52vh);
     overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y;
-    background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
-    padding: 12px 14px 16px;
+    background: var(--glass), rgba(13, 15, 20, .90);
+    border: 1px solid var(--line); border-radius: 22px;
+    box-shadow: var(--shadow-panel), inset 0 1px 0 rgba(255, 255, 255, .12);
+    -webkit-backdrop-filter: blur(24px) saturate(150%);
+    backdrop-filter: blur(24px) saturate(150%);
+    padding: 16px 17px 18px;
   }
   .fxpanel.open { display: block; }
-  .fxpanel h2 { margin: 2px 0 4px; font-size: 13px; letter-spacing: .16em; }
-  .fxpanel .how { margin: 0 0 10px; font-size: 11.5px; line-height: 1.55; color: var(--muted); }
+  .fxpanel h2 { margin: 2px 0 5px; font-size: 14px; font-weight: 700; letter-spacing: .18em; }
+  .fxpanel .how { margin: 0 0 11px; font-size: 12px; line-height: 1.6; color: var(--muted); }
   .fxpanel .how b { color: var(--ink); }
-  .fxpanel h3 { margin: 14px 0 6px; font-size: 11px; letter-spacing: .18em; color: var(--muted); }
-  .fxrow {
-    display: grid; grid-template-columns: 64px minmax(0,1fr) 48px; gap: 10px; align-items: center;
-    padding: 3px 0; border-bottom: 1px solid var(--line);
+  .fxpanel h3 {
+    margin: 16px 0 7px; font-size: 10.5px; font-weight: 700;
+    letter-spacing: .24em; color: var(--faint);
   }
-  .fxrow .code { font-size: 11px; color: var(--muted); }
-  .fxrow .name { font-size: 12.5px; min-width: 0; }
-  .fxrow .tog { min-height: 38px; font-size: 15px; font-weight: 700; color: var(--muted); }
-  .fxrow .tog[aria-pressed="true"] { background: var(--active-bg); color: var(--active-ink); }
-  .fxall { display: flex; gap: 8px; margin: 4px 0 2px; }
-  .fxall button { flex: 1; min-height: 42px; font-size: 11px; font-weight: 700; }
+  .fxrow {
+    display: grid; grid-template-columns: 64px minmax(0,1fr) 50px; gap: 10px; align-items: center;
+    padding: 4px 0; border-bottom: 1px solid rgba(255, 255, 255, .06);
+  }
+  .fxrow .code { font-family: var(--mono); font-size: 11px; color: var(--ice); }
+  .fxrow .name { font-size: 13px; min-width: 0; }
+  .fxrow .tog { min-height: 38px; border-radius: 12px; font-size: 15px; font-weight: 700; color: var(--muted); }
+  .fxrow .tog[aria-pressed="true"] {
+    background: linear-gradient(180deg, #ffffff, #ccd5df); color: var(--active-ink);
+    border-color: rgba(255, 255, 255, .7);
+  }
+  .fxall { display: flex; gap: 8px; margin: 5px 0 3px; }
+  .fxall button { flex: 1; min-height: 44px; font-size: 11px; font-weight: 700; letter-spacing: .1em; }
 
+  /* Keyboard sheet: frosted glass rising over the display. */
   .keyboard {
-    position: absolute; z-index: 20; left: 6px; right: 6px;
-    bottom: calc(70px + env(safe-area-inset-bottom));
-    padding: 8px 10px 10px;
-    display: grid; gap: 7px; grid-template-columns: minmax(0, 1fr);
-    background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
-    transform: translateY(108%); opacity: 0; visibility: hidden; pointer-events: none;
-    transition: transform .15s ease, opacity .15s ease, visibility .15s;
+    position: absolute; z-index: 20; left: 10px; right: 10px;
+    bottom: calc(84px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    padding: 10px 12px 13px;
+    display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr);
+    background: var(--glass), rgba(15, 17, 23, .87);
+    border: 1px solid var(--line-strong); border-radius: 27px;
+    box-shadow: 0 34px 80px rgba(0, 0, 0, .72), inset 0 1px 0 rgba(255, 255, 255, .16);
+    -webkit-backdrop-filter: blur(28px) saturate(160%);
+    backdrop-filter: blur(28px) saturate(160%);
+    max-height: calc(100dvh - 332px); overflow-y: auto;
+    overscroll-behavior: contain; touch-action: pan-y; scrollbar-width: none;
+    transform: translateY(112%); opacity: 0; visibility: hidden; pointer-events: none;
+    transition: transform .34s cubic-bezier(.32, .9, .3, 1), opacity .22s ease, visibility .34s;
   }
   .app.awake .keyboard { transform: none; opacity: 1; visibility: visible; pointer-events: auto; }
-  .kb-handle { justify-self: center; width: 56px; height: 5px; border-radius: 3px; background: var(--line); }
+  .kb-handle {
+    justify-self: center; width: 46px; height: 5px; border-radius: 3px;
+    background: rgba(255, 255, 255, .28);
+    box-shadow: inset 0 1px 1px rgba(0, 0, 0, .5);
+  }
   #termOut {
-    min-height: 15px; font-size: 10.5px; line-height: 1.45;
+    min-height: 16px; font-size: 11px; line-height: 1.45;
     color: var(--muted); white-space: pre-wrap; word-break: break-all; text-align: center;
   }
   .termline {
-    display: flex; align-items: center; gap: 8px; min-width: 0; padding: 0 12px;
-    background: var(--field); border: 1px solid var(--line); border-radius: 6px;
+    display: flex; align-items: center; gap: 9px; min-width: 0; padding: 0 15px;
+    background: var(--field); border: 1px solid rgba(255, 255, 255, .09);
+    border-radius: 15px; box-shadow: inset 0 2px 12px rgba(0, 0, 0, .6);
+    transition: border-color .15s ease, box-shadow .15s ease;
   }
-  .prompt { flex: none; font-size: 15px; font-weight: 700; }
+  .termline:focus-within {
+    border-color: rgba(121, 196, 255, .55);
+    box-shadow: inset 0 2px 12px rgba(0, 0, 0, .6), 0 0 0 3px rgba(121, 196, 255, .16);
+  }
+  .prompt { flex: none; font-family: var(--mono); font-size: 15px; font-weight: 700; color: var(--crimson); }
   #code, #eqInput {
     flex: 1 1 0; width: 0; min-width: 0; border: 0; outline: 0; background: transparent;
-    font-size: 17px; letter-spacing: .14em; min-height: 48px; padding: 0;
+    font-family: var(--mono); font-size: 18px; letter-spacing: .16em;
+    min-height: 50px; padding: 0;
   }
-  #code::placeholder, #eqInput::placeholder { color: var(--muted); }
-  .keys { display: grid; grid-template-columns: 1fr 1fr .52fr; gap: 7px; }
-  .keys button { min-height: 66px; padding: 4px 0; }
-  .keys .digit { display: block; font-weight: 700; font-size: 34px; line-height: 1; }
-  .keys .sub { display: block; margin-top: 3px; font-size: 9px; letter-spacing: .24em; color: var(--muted); }
+  #code::placeholder, #eqInput::placeholder { color: var(--faint); }
+  .keys { display: grid; grid-template-columns: 1fr 1fr .52fr; gap: 8px; }
+  .keys button { min-height: 68px; padding: 5px 0; border-radius: 18px; }
+  .keys .digit { display: block; font-weight: 600; font-size: 35px; line-height: 1; letter-spacing: -.01em; }
+  .keys .sub {
+    display: block; margin-top: 4px; font-size: 9px; font-weight: 700;
+    letter-spacing: .30em; color: var(--faint);
+  }
   .keys button:active .sub { color: inherit; }
-  #keyDel .digit { font-size: 24px; padding-top: 6px; }
+  #keyDel .digit { font-size: 24px; padding-top: 7px; }
   #run, .bigRun {
-    min-height: 50px; padding: 0 16px; font-weight: 700; font-size: 14px; letter-spacing: .18em;
-    background: var(--active-bg); color: var(--active-ink);
+    min-height: 54px; padding: 0 16px; border-radius: 17px;
+    font-weight: 700; font-size: 14px; letter-spacing: .20em;
+    background: var(--primary-face); color: #fff;
+    border-color: rgba(255, 140, 155, .45);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .38),
+      inset 0 -1px 0 rgba(0, 0, 0, .4), 0 14px 32px rgba(200, 30, 54, .34);
   }
-  .deckrow2 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .deckrow2 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; }
   .deckrow2.three { grid-template-columns: repeat(3, 1fr); }
-  .deckrow2 button { min-height: 42px; padding: 0 6px; font-size: 10.5px; font-weight: 700; }
-  .front7 { display: grid; gap: 5px; grid-template-columns: minmax(0, 1fr); }
-  .front7-label { font-size: 9.5px; letter-spacing: .16em; color: var(--muted); text-align: center; }
-  .front7-row { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
-  .frontbtn {
-    min-height: 50px; padding: 4px 2px;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  .deckrow2 button {
+    min-height: 44px; padding: 0 6px; border-radius: 14px;
+    font-size: 10.5px; font-weight: 700; letter-spacing: .06em;
   }
-  .frontbtn .num { font-weight: 700; font-size: 22px; line-height: 1; }
-  .frontbtn .tag { font-size: 8px; letter-spacing: .14em; color: var(--muted); }
+  .front7 { display: grid; gap: 6px; grid-template-columns: minmax(0, 1fr); }
+  .front7-label {
+    font-size: 9.5px; font-weight: 700; letter-spacing: .24em;
+    color: var(--faint); text-align: center;
+  }
+  .front7-row { display: grid; grid-template-columns: repeat(7, 1fr); gap: 7px; }
+  .frontbtn {
+    min-height: 52px; padding: 5px 2px; border-radius: 15px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  }
+  .frontbtn .num { font-weight: 650; font-size: 22px; line-height: 1; }
+  .frontbtn .tag { font-size: 8px; font-weight: 700; letter-spacing: .16em; color: var(--crimson); }
   .frontbtn:active .tag { color: inherit; }
   #status, #eqStatus {
-    min-height: 14px; font-size: 10px; color: var(--muted);
+    min-height: 15px; font-size: 10.5px; color: var(--muted);
     text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   .shake { animation: shake .2s ease; }
   @keyframes shake { 25% { transform: translateX(-4px); } 55% { transform: translateX(4px); } 80% { transform: translateX(-2px); } }
 
-  .kbpanel { display: grid; gap: 7px; grid-template-columns: minmax(0, 1fr); }
-  #eqLogWrap { background: var(--field); border: 1px solid var(--line); border-radius: 6px; padding: 7px 10px 8px; }
-  .eqLogHead { font-size: 9px; letter-spacing: .2em; color: var(--muted); margin-bottom: 4px; }
-  #eqLog { max-height: 72px; overflow-y: auto; overscroll-behavior: contain; font-size: 10.5px; line-height: 1.6; word-break: break-all; }
-  .eqhint { font-size: 10.5px; line-height: 1.5; color: var(--muted); text-align: center; }
+  .kbpanel { display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr); }
+  #eqLogWrap {
+    background: var(--field); border: 1px solid rgba(255, 255, 255, .08);
+    border-radius: 14px; padding: 8px 12px 9px;
+    box-shadow: inset 0 2px 12px rgba(0, 0, 0, .55);
+  }
+  .eqLogHead { font-size: 9px; font-weight: 700; letter-spacing: .26em; color: var(--faint); margin-bottom: 4px; }
+  #eqLog {
+    max-height: 72px; overflow-y: auto; overscroll-behavior: contain;
+    font-family: var(--mono); font-size: 10.5px; line-height: 1.65;
+    word-break: break-all; color: #cfdae5;
+  }
+  .eqhint { font-size: 11px; line-height: 1.55; color: var(--muted); text-align: center; }
   .eqhint b { color: var(--ink); }
-  #eqInput { font-size: 15px; letter-spacing: .03em; }
+  #eqInput { font-size: 15.5px; letter-spacing: .03em; }
   #eqInput::placeholder { font-size: 13px; letter-spacing: .02em; }
   .eqkeys { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; }
   .eqnums { display: grid; grid-template-columns: repeat(11, 1fr); gap: 5px; }
-  .eqkeys button, .eqnums button { min-height: 44px; padding: 0 2px; font-weight: 700; font-size: 15px; }
-  .eqnums button { min-height: 40px; font-size: 13px; }
+  .eqkeys button, .eqnums button {
+    min-height: 45px; padding: 0 2px; border-radius: 13px;
+    font-family: var(--mono); font-weight: 700; font-size: 15px;
+  }
+  .eqnums button { min-height: 41px; font-size: 13px; }
   .eqtones { display: grid; grid-template-columns: repeat(9, 1fr); gap: 5px; }
-  .eqtones button { min-height: 36px; font-size: 13px; font-weight: 700; }
-  .eqlang { font-size: 10.5px; line-height: 1.55; color: var(--ink); background: var(--field); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; text-align: left; }
-  .eqlang b { letter-spacing: .08em; }
-  .eqlang .ex { color: var(--muted); }
+  .eqtones button {
+    min-height: 37px; border-radius: 11px;
+    font-family: var(--mono); font-size: 13px; font-weight: 700; color: #d7e4f0;
+  }
+  .eqlang {
+    font-size: 11px; line-height: 1.62; color: #d5dde6;
+    background: var(--field); border: 1px solid rgba(255, 255, 255, .08);
+    border-radius: 14px; padding: 10px 13px; text-align: left;
+    max-height: 116px; overflow-y: auto; overscroll-behavior: contain;
+    box-shadow: inset 0 2px 12px rgba(0, 0, 0, .5);
+  }
+  .eqlang b { letter-spacing: .06em; color: #fff; }
+  .eqlang .ex { color: var(--ice); }
 
   .redscreen {
     /* Above the ¥ RUN panel (z 11): the ip bar must never be buried
        under it when =call / =x7 / 8.4 PULSES asks for the ip. */
     position: absolute; inset: 0; z-index: 12;
-    display: flex; flex-direction: column; gap: 10px;
+    display: flex; flex-direction: column; gap: 11px;
     padding: 14px 12px calc(14px + env(safe-area-inset-bottom));
-    background: var(--bg);
+    background:
+      radial-gradient(100% 55% at 88% -5%, rgba(24, 84, 170, .22), transparent 60%),
+      radial-gradient(95% 55% at 5% 0%, rgba(190, 24, 48, .18), transparent 58%),
+      linear-gradient(180deg, #0d1016, #06080b 60%);
   }
-  .app.awake .redscreen { padding-top: calc(62px + env(safe-area-inset-top)); }
-  .redbuttons { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .app.awake .redscreen { padding-top: calc(78px + env(safe-area-inset-top)); }
+  .redbuttons { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
   .redbtn {
-    padding: 8px 6px; overflow: hidden;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    padding: 10px 6px; overflow: hidden; border-radius: 24px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    background: var(--glass), rgba(255, 255, 255, .015);
   }
   .redbtn:last-child:nth-child(odd) { grid-column: span 2; }
-  .redbtn .num { font-weight: 700; font-size: clamp(32px, 10vw, 52px); line-height: 1; }
-  .redbtn .tag { font-size: 9.5px; letter-spacing: .22em; color: var(--muted); }
-  .redbtn.active { background: var(--active-bg); color: var(--active-ink); }
-  .redbtn.active .tag { color: inherit; }
-  .redscreen.ipopen .redbtn .num { font-size: clamp(22px, 7vw, 36px); }
+  .redbtn .num { font-weight: 600; font-size: clamp(34px, 10vw, 54px); line-height: 1; letter-spacing: -.02em; }
+  .redbtn .tag { font-size: 9.5px; font-weight: 700; letter-spacing: .28em; color: var(--crimson); }
+  .redbtn.active {
+    background: var(--primary-face); color: #fff;
+    border-color: rgba(255, 140, 155, .5);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .38), 0 16px 38px rgba(200, 30, 54, .36);
+  }
+  .redbtn.active .tag { color: rgba(255, 255, 255, .85); }
+  .redscreen.ipopen .redbtn .num { font-size: clamp(23px, 7vw, 37px); }
   .redscreen.ipopen .redbtn .tag { display: none; }
 
-  .ippanel { flex: none; padding: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
-  .ipLabel { font-weight: 700; font-size: 12px; letter-spacing: .2em; }
-  .ipRow { display: flex; gap: 8px; margin-top: 9px; }
-  #ipInput {
-    flex: 1 1 auto; min-width: 0; min-height: 50px; padding: 0 14px;
-    border-radius: 6px; border: 1px solid var(--line);
-    background: var(--field); outline: 0; font-size: 17px;
+  .ippanel {
+    flex: none; padding: 15px; border-radius: 22px;
+    background: var(--glass), rgba(14, 16, 22, .92);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-panel), inset 0 1px 0 rgba(255, 255, 255, .12);
   }
-  #ipInput::placeholder { color: var(--muted); }
+  .ipLabel { font-weight: 700; font-size: 12px; letter-spacing: .24em; }
+  .ipRow { display: flex; gap: 8px; margin-top: 11px; }
+  #ipInput {
+    flex: 1 1 auto; min-width: 0; min-height: 52px; padding: 0 15px;
+    border-radius: 15px; border: 1px solid rgba(255, 255, 255, .12);
+    background: var(--field); outline: 0;
+    font-family: var(--mono); font-size: 17px;
+    box-shadow: inset 0 2px 12px rgba(0, 0, 0, .6);
+    transition: border-color .15s ease, box-shadow .15s ease;
+  }
+  #ipInput:focus {
+    border-color: rgba(121, 196, 255, .55);
+    box-shadow: inset 0 2px 12px rgba(0, 0, 0, .6), 0 0 0 3px rgba(121, 196, 255, .16);
+  }
+  #ipInput::placeholder { color: var(--faint); }
   #ipEnter {
-    flex: none; min-height: 50px; padding: 0 18px;
-    font-weight: 700; font-size: 13px; letter-spacing: .14em;
-    background: var(--active-bg); color: var(--active-ink);
+    flex: none; min-height: 52px; padding: 0 20px; border-radius: 15px;
+    font-weight: 700; font-size: 13px; letter-spacing: .16em;
+    background: var(--primary-face); color: #fff;
+    border-color: rgba(255, 140, 155, .45);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .38), 0 12px 28px rgba(200, 30, 54, .32);
   }
   #myDeviceBtn {
-    width: 100%; margin-top: 8px; min-height: 48px; padding: 0 14px;
-    font-weight: 700; font-size: 12px; letter-spacing: .1em;
+    width: 100%; margin-top: 9px; min-height: 50px; padding: 0 14px;
+    font-weight: 700; font-size: 12px; letter-spacing: .12em;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
-  .ipNote { margin: 9px 2px 0; font-size: 10.5px; line-height: 1.55; color: var(--muted); }
-  #sendStatus { margin-top: 8px; min-height: 15px; font-size: 11.5px; line-height: 1.5; }
-  #sendLog { margin-top: 4px; max-height: 110px; overflow-y: auto; overscroll-behavior: contain; font-size: 10.5px; line-height: 1.55; word-break: break-all; }
-  #sendLog div { border-top: 1px solid var(--line); padding: 3px 0; }
-  #sendStop { margin-top: 9px; width: 100%; min-height: 44px; font-weight: 700; font-size: 12px; letter-spacing: .18em; }
+  .ipNote { margin: 10px 2px 0; font-size: 10.5px; line-height: 1.6; color: var(--muted); }
+  #sendStatus { margin-top: 9px; min-height: 16px; font-size: 11.5px; line-height: 1.5; }
+  #sendLog {
+    margin-top: 5px; max-height: 110px; overflow-y: auto; overscroll-behavior: contain;
+    font-family: var(--mono); font-size: 10.5px; line-height: 1.6; word-break: break-all;
+    color: #cfdae5;
+  }
+  #sendLog div { border-top: 1px solid rgba(255, 255, 255, .07); padding: 4px 0; }
+  #sendStop {
+    margin-top: 10px; width: 100%; min-height: 46px;
+    font-weight: 700; font-size: 12px; letter-spacing: .20em;
+  }
 
   .navcounters {
-    min-height: 14px; font-size: 10px; color: var(--muted);
+    min-height: 15px; font-family: var(--mono); font-size: 10px; color: var(--faint);
     text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
-  .navgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 8px 0 2px; }
-  .navgrid button { min-height: 50px; padding: 0 4px; font-weight: 700; font-size: 12px; }
-  .alpharow { display: grid; grid-template-columns: repeat(13, 1fr); gap: 4px; margin: 6px 0; }
-  .alpharow button { min-height: 40px; padding: 0; font-weight: 700; font-size: 13px; }
-  .lenrow { display: grid; grid-template-columns: repeat(13, 1fr); gap: 4px; margin: 6px 0; }
-  .lenrow button { min-height: 36px; padding: 0; font-size: 11px; font-weight: 700; }
-  .lenrow button[aria-pressed="true"] { background: var(--active-bg); color: var(--active-ink); }
-  .panelhead { display: flex; gap: 10px; align-items: flex-start; justify-content: space-between; }
-  .panelhead h2 { margin: 2px 0 4px; font-size: 13px; letter-spacing: .16em; }
-  .panelhead button { min-height: 38px; padding: 0 12px; flex: none; font-size: 11px; font-weight: 700; }
-  .navpanel p, .detailpanel p { font-size: 11.5px; line-height: 1.55; color: var(--muted); }
-  .navpanel p b, .detailpanel p b { color: var(--ink); }
-  .sectionword { font-size: 11px; line-height: 1.6; word-break: break-all; margin: 6px 0; }
-  .jumpRow { display: flex; gap: 8px; margin: 8px 0 2px; }
-  .jumpRow input {
-    flex: 1 1 auto; min-width: 0; min-height: 44px; padding: 0 10px;
-    background: var(--field); border: 1px solid var(--line); border-radius: 6px;
-    font-size: 14px; outline: 0;
+  .navgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin: 9px 0 3px; }
+  .navgrid button { min-height: 52px; padding: 0 4px; font-weight: 700; font-size: 12px; letter-spacing: .06em; }
+  .alpharow { display: grid; grid-template-columns: repeat(13, 1fr); gap: 4px; margin: 7px 0; }
+  .alpharow button {
+    min-height: 41px; padding: 0; border-radius: 11px;
+    font-family: var(--mono); font-weight: 700; font-size: 13px;
   }
-  .jumpRow button { flex: none; min-height: 44px; padding: 0 14px; font-weight: 700; font-size: 11px; }
-  .widebtn { width: 100%; min-height: 46px; margin: 6px 0; font-weight: 700; font-size: 12px; letter-spacing: .1em; }
-  .detailtable { font-size: 11px; line-height: 1.5; }
+  .lenrow { display: grid; grid-template-columns: repeat(13, 1fr); gap: 4px; margin: 7px 0; }
+  .lenrow button {
+    min-height: 37px; padding: 0; border-radius: 10px;
+    font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--muted);
+  }
+  .lenrow button[aria-pressed="true"] {
+    background: linear-gradient(180deg, #ffffff, #ccd5df); color: var(--active-ink);
+    border-color: rgba(255, 255, 255, .7);
+  }
+  .panelhead { display: flex; gap: 10px; align-items: flex-start; justify-content: space-between; }
+  .panelhead h2 { margin: 2px 0 5px; font-size: 14px; font-weight: 700; letter-spacing: .18em; }
+  .panelhead button {
+    min-height: 40px; padding: 0 15px; flex: none; border-radius: 13px;
+    font-size: 11px; font-weight: 700; letter-spacing: .12em;
+  }
+  .navpanel p, .detailpanel p { font-size: 12px; line-height: 1.62; color: var(--muted); }
+  .navpanel p b, .detailpanel p b { color: var(--ink); }
+  .sectionword {
+    font-family: var(--mono); font-size: 11px; line-height: 1.65;
+    word-break: break-all; margin: 7px 0; color: #cfdae5;
+  }
+  .jumpRow { display: flex; gap: 8px; margin: 9px 0 3px; }
+  .jumpRow input {
+    flex: 1 1 auto; min-width: 0; min-height: 46px; padding: 0 14px;
+    background: var(--field); border: 1px solid var(--line); border-radius: 14px;
+    box-shadow: inset 0 2px 10px rgba(0, 0, 0, .5);
+    font-size: 15px; outline: 0;
+  }
+  .jumpRow input::placeholder { color: var(--faint); }
+  .jumpRow button { flex: none; min-height: 46px; padding: 0 16px; font-weight: 700; font-size: 11px; letter-spacing: .1em; }
+  .widebtn { width: 100%; min-height: 48px; margin: 7px 0; font-weight: 700; font-size: 12px; letter-spacing: .12em; }
+  .detailtable { font-size: 11px; line-height: 1.55; }
   .detailrow {
     display: grid; grid-template-columns: 34px 22px minmax(0, 1fr) 70px; gap: 8px;
-    align-items: center; padding: 3px 0; border-bottom: 1px solid var(--line);
+    align-items: center; padding: 4px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, .06);
   }
-  .detailrow .swatch { width: 18px; height: 18px; border: 1px solid var(--line); border-radius: 3px; }
-  .detailrow .hex { font-size: 10px; color: var(--muted); }
+  .detailrow .swatch {
+    width: 19px; height: 19px; border: 1px solid rgba(255, 255, 255, .22);
+    border-radius: 6px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 3px 8px rgba(0, 0, 0, .4);
+  }
+  .detailrow .hex { font-family: var(--mono); font-size: 10px; color: var(--muted); }
 
-  /* =alienX landing page: built-in graphics, drawn pixel by pixel
-     on the virtual screen. Red/blue spacecraft interior, pixels
-     pushed inward, glowing buttons that really push. */
+  /* =alienX landing page: the spacecraft interior, rendered as a
+     cinematic scene in the virtual pixels — graphite structure,
+     crimson and ice practical light, a real viewport. The glass
+     controls float over it like a flagship OS. */
   .alienx {
     position: absolute; inset: 0; z-index: 15; overflow: hidden;
-    background: #02030a; color: #eaf7ff;
+    background: #04060a; color: #eef4fa;
   }
   #alienCanvas {
     position: absolute; inset: 0; width: 100%; height: 100%; display: block;
-    image-rendering: pixelated; image-rendering: crisp-edges;
     touch-action: manipulation; cursor: pointer;
   }
   .alienHud {
     position: absolute; top: 0; left: 0; right: 0; z-index: 3;
     display: flex; gap: 8px; align-items: flex-start; justify-content: space-between;
-    padding: calc(8px + env(safe-area-inset-top)) 10px 0; pointer-events: none;
+    padding: calc(10px + env(safe-area-inset-top)) 11px 0; pointer-events: none;
   }
   .alienPill {
-    padding: 6px 9px; border-radius: 6px; font-size: 11px; font-weight: 700;
-    letter-spacing: .08em; white-space: nowrap;
-    background: rgba(2, 6, 24, .72); border: 1px solid rgba(64, 180, 255, .8);
-    box-shadow: 0 0 14px rgba(0, 120, 255, .45), inset 0 0 10px rgba(0, 120, 255, .25);
-    text-shadow: 0 0 8px rgba(120, 220, 255, .95);
+    padding: 7px 12px; border-radius: 999px;
+    font-family: var(--mono); font-size: 10.5px; font-weight: 700;
+    letter-spacing: .10em; white-space: nowrap; color: #dcebf7;
+    background: rgba(10, 13, 19, .62); border: 1px solid rgba(121, 196, 255, .34);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .14);
+    -webkit-backdrop-filter: blur(16px) saturate(150%);
+    backdrop-filter: blur(16px) saturate(150%);
+    transition: filter .15s ease;
   }
-  .alienPill.red {
-    border-color: rgba(255, 64, 96, .85); color: #ffe9ee;
-    box-shadow: 0 0 14px rgba(255, 0, 60, .5), inset 0 0 10px rgba(255, 0, 60, .28);
-    text-shadow: 0 0 8px rgba(255, 110, 140, .95);
-  }
-  .alienPill.flash { filter: brightness(1.9); }
+  .alienPill.red { border-color: rgba(255, 96, 118, .42); color: #ffe3e8; }
+  .alienPill.flash { filter: brightness(1.85); }
   .alienTag {
     position: absolute; z-index: 2; transform: translate(-50%, -50%);
-    padding: 7px 12px; border-radius: 7px; pointer-events: none;
-    font-size: 13px; font-weight: 700; letter-spacing: .14em; white-space: nowrap;
-    background: rgba(10, 2, 8, .68); color: #fff0f3;
-    border: 1px solid rgba(255, 70, 100, .95);
-    box-shadow: 0 0 18px rgba(255, 0, 60, .65), inset 0 0 12px rgba(255, 0, 60, .35);
-    text-shadow: 0 0 9px rgba(255, 130, 155, 1);
-    transition: transform .07s ease, filter .07s ease;
+    min-width: 122px; text-align: center;
+    padding: 15px 24px; border-radius: 999px; pointer-events: none;
+    font-family: var(--mono); font-size: 16px; font-weight: 800;
+    letter-spacing: .14em; white-space: nowrap; color: #ffffff;
+    background: linear-gradient(180deg, #e83a52, #a3132b 58%, #7d0d20);
+    border: 1.5px solid rgba(255, 170, 182, .85);
+    box-shadow: 0 18px 42px rgba(0, 0, 0, .62), 0 0 26px rgba(230, 51, 76, .55),
+      inset 0 1.5px 0 rgba(255, 255, 255, .45), inset 0 -2px 0 rgba(0, 0, 0, .35);
+    -webkit-backdrop-filter: blur(16px) saturate(150%);
+    backdrop-filter: blur(16px) saturate(150%);
+    transition: transform .1s ease, filter .1s ease;
   }
   .alienTag.blue {
-    background: rgba(2, 6, 26, .68); color: #e8f6ff;
-    border-color: rgba(80, 190, 255, .95);
-    box-shadow: 0 0 18px rgba(0, 130, 255, .65), inset 0 0 12px rgba(0, 130, 255, .35);
-    text-shadow: 0 0 9px rgba(140, 225, 255, 1);
+    background: linear-gradient(180deg, #2e7fc4, #14538f 58%, #0c3a68);
+    color: #ffffff; border-color: rgba(175, 222, 255, .85);
+    box-shadow: 0 18px 42px rgba(0, 0, 0, .62), 0 0 26px rgba(64, 150, 235, .55),
+      inset 0 1.5px 0 rgba(255, 255, 255, .45), inset 0 -2px 0 rgba(0, 0, 0, .35);
   }
   .alienTag.pressed {
-    transform: translate(-50%, calc(-50% + 4px)) scale(.95);
-    filter: brightness(1.8);
+    transform: translate(-50%, calc(-50% + 3px)) scale(.96);
+    filter: brightness(1.7);
   }
   .alienBar {
-    position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 4;
-    display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px;
+    position: absolute; left: 10px; right: 10px; bottom: 10px; z-index: 4;
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px;
+    padding: 7px; border-radius: 24px;
+    background: rgba(11, 13, 19, .66); border: 1px solid rgba(255, 255, 255, .11);
+    box-shadow: 0 24px 54px rgba(0, 0, 0, .6), inset 0 1px 0 rgba(255, 255, 255, .13);
+    -webkit-backdrop-filter: blur(24px) saturate(160%);
+    backdrop-filter: blur(24px) saturate(160%);
   }
   .alienBar button {
-    min-height: 50px; padding: 4px 2px; border-radius: 8px;
-    background: rgba(2, 7, 28, .86); color: #dff4ff;
-    border: 1px solid rgba(70, 185, 255, .9);
-    box-shadow: 0 0 13px rgba(0, 120, 255, .45), inset 0 0 10px rgba(0, 120, 255, .22);
-    font-size: 11px; font-weight: 700; letter-spacing: .05em;
-    text-shadow: 0 0 8px rgba(130, 220, 255, .9);
+    min-height: 54px; padding: 5px 3px; border-radius: 17px; line-height: 1.3;
+    background: var(--key-face); color: #e6f1fa;
+    border: 1px solid rgba(255, 255, 255, .12);
+    font-size: 10.5px; font-weight: 700; letter-spacing: .07em;
   }
   .alienBar button.red {
-    background: rgba(28, 3, 12, .88); color: #ffe9ee;
-    border-color: rgba(255, 70, 100, .95);
-    box-shadow: 0 0 13px rgba(255, 0, 60, .5), inset 0 0 10px rgba(255, 0, 60, .25);
-    text-shadow: 0 0 8px rgba(255, 130, 155, .95);
+    background: var(--primary-face); color: #fff;
+    border-color: rgba(255, 140, 155, .45);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .38), 0 12px 28px rgba(200, 30, 54, .34);
   }
   .alienBar button:active, .alienMenu button:active {
-    transform: translateY(3px); filter: brightness(1.7);
-    box-shadow: inset 0 4px 14px rgba(0, 0, 0, .75), 0 0 8px rgba(255, 255, 255, .35);
+    transform: translateY(2px) scale(.985); filter: brightness(1.3);
   }
   .alienMenu {
-    position: absolute; z-index: 5; left: 50%; bottom: 72px;
-    transform: translateX(-50%); width: min(92%, 350px);
-    padding: 13px 14px 14px; border-radius: 10px;
-    background: rgba(3, 4, 20, .95); color: #eaf7ff;
-    border: 1px solid rgba(255, 70, 100, .9);
-    box-shadow: 0 0 26px rgba(255, 0, 60, .45), 0 0 26px rgba(0, 120, 255, .35),
-      inset 0 0 18px rgba(0, 80, 255, .18);
+    position: absolute; z-index: 5; left: 50%; bottom: 88px;
+    transform: translateX(-50%); width: min(92%, 356px);
+    padding: 17px 17px 15px; border-radius: 25px;
+    background: var(--glass), rgba(13, 14, 20, .90); color: #eef4fa;
+    border: 1px solid rgba(255, 255, 255, .14);
+    box-shadow: 0 34px 80px rgba(0, 0, 0, .72), inset 0 1px 0 rgba(255, 255, 255, .15);
+    -webkit-backdrop-filter: blur(26px) saturate(160%);
+    backdrop-filter: blur(26px) saturate(160%);
   }
-  .alienMenu h2 {
-    margin: 0; font-size: 15px; letter-spacing: .16em; color: #fff0f3;
-    text-shadow: 0 0 10px rgba(255, 110, 140, .95);
-  }
-  .alienMenu p { margin: 7px 0 0; font-size: 11px; line-height: 1.55; color: #b9dcf5; }
+  .alienMenu h2 { margin: 0; font-family: var(--mono); font-size: 16px; letter-spacing: .18em; color: #fff; }
+  .alienMenu p { margin: 8px 0 0; font-size: 11.5px; line-height: 1.6; color: #b7c4d2; }
   .alienMenu button {
-    width: 100%; min-height: 50px; margin-top: 9px; padding: 6px 10px;
-    border-radius: 8px; font-size: 12px; font-weight: 700; letter-spacing: .1em;
-    background: rgba(30, 3, 14, .92); color: #ffe9ee;
-    border: 1px solid rgba(255, 70, 100, .95);
-    box-shadow: 0 0 14px rgba(255, 0, 60, .5), inset 0 0 10px rgba(255, 0, 60, .25);
+    width: 100%; min-height: 52px; margin-top: 10px; padding: 6px 10px;
+    border-radius: 16px; font-size: 12px; font-weight: 700; letter-spacing: .12em;
+    background: var(--primary-face); color: #fff;
+    border: 1px solid rgba(255, 140, 155, .45);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .38), 0 12px 28px rgba(200, 30, 54, .30);
   }
   .alienMenu button.blue {
-    background: rgba(2, 8, 32, .92); color: #dff4ff;
-    border-color: rgba(70, 185, 255, .95);
-    box-shadow: 0 0 14px rgba(0, 120, 255, .5), inset 0 0 10px rgba(0, 120, 255, .25);
+    background: var(--key-face); color: #e6f1fa;
+    border-color: rgba(255, 255, 255, .13); box-shadow: var(--shadow-key);
   }
   /* alienX search bar: real web search + real file download,
      riding on the host device's network connection and IP. */
   .alienSearch {
-    position: absolute; z-index: 4; left: 8px; right: 8px;
-    top: calc(52px + env(safe-area-inset-top));
-    padding: 9px 10px 10px; border-radius: 10px;
-    background: rgba(3, 4, 20, .88); color: #eaf7ff;
-    border: 1px solid rgba(70, 185, 255, .9);
-    box-shadow: 0 0 18px rgba(0, 120, 255, .45), 0 0 18px rgba(255, 0, 60, .30),
-      inset 0 0 14px rgba(0, 80, 255, .20);
+    position: absolute; z-index: 4; left: 10px; right: 10px;
+    top: calc(54px + env(safe-area-inset-top));
+    padding: 13px 13px 12px; border-radius: 24px;
+    background: var(--glass), rgba(11, 13, 19, .78); color: #eef4fa;
+    border: 1px solid rgba(255, 255, 255, .13);
+    box-shadow: 0 28px 64px rgba(0, 0, 0, .62), inset 0 1px 0 rgba(255, 255, 255, .14);
+    -webkit-backdrop-filter: blur(26px) saturate(160%);
+    backdrop-filter: blur(26px) saturate(160%);
   }
   .alienSearchLabel {
-    display: flex; justify-content: space-between; gap: 8px;
-    font-size: 11px; font-weight: 700; letter-spacing: .16em;
-    color: #fff0f3; text-shadow: 0 0 9px rgba(255, 110, 140, .95);
+    display: flex; justify-content: space-between; gap: 8px; padding: 0 3px;
+    font-size: 11px; font-weight: 700; letter-spacing: .24em; color: #fff;
   }
   .alienSearchLabel span:last-child {
-    color: #b9dcf5; letter-spacing: .04em; text-shadow: none; font-weight: 400;
+    color: #c3d2e0; letter-spacing: .05em; font-weight: 600; font-size: 11.5px;
   }
-  .alienSearchRow { display: flex; gap: 7px; margin-top: 7px; }
+  .alienSearchRow { display: flex; gap: 7px; margin-top: 10px; }
   #alienSearchInput {
-    flex: 1 1 auto; min-width: 0; min-height: 48px; padding: 0 12px;
-    border-radius: 8px; border: 1px solid rgba(70, 185, 255, .95);
-    background: rgba(0, 2, 14, .92); color: #ffffff; outline: 0;
-    font-size: 16px;
+    flex: 1 1 auto; min-width: 0; min-height: 50px; padding: 0 15px;
+    border-radius: 15px; border: 1px solid rgba(255, 255, 255, .12);
+    background: rgba(0, 0, 0, .45); color: #fff; outline: 0;
+    font-size: 16px; box-shadow: inset 0 2px 12px rgba(0, 0, 0, .6);
+    transition: border-color .15s ease, box-shadow .15s ease;
   }
-  #alienSearchInput::placeholder { color: #7fa8c9; }
-  .alienSearchBtns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-top: 7px; }
+  #alienSearchInput:focus {
+    border-color: rgba(121, 196, 255, .55);
+    box-shadow: inset 0 2px 12px rgba(0, 0, 0, .6), 0 0 0 3px rgba(121, 196, 255, .16);
+  }
+  #alienSearchInput::placeholder { color: #7d8b9a; }
+  .alienSearchBtns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-top: 8px; }
   .alienSearchBtns button, .alienOs button {
-    min-height: 46px; padding: 5px 4px; border-radius: 8px;
-    background: rgba(2, 8, 32, .92); color: #dff4ff;
-    border: 1px solid rgba(70, 185, 255, .95);
-    box-shadow: 0 0 12px rgba(0, 120, 255, .45), inset 0 0 10px rgba(0, 120, 255, .22);
-    font-size: 11.5px; font-weight: 700; letter-spacing: .08em;
-    text-shadow: 0 0 8px rgba(130, 220, 255, .9);
+    min-height: 48px; padding: 5px 4px; border-radius: 15px;
+    background: var(--key-face); color: #e6f1fa;
+    border: 1px solid rgba(255, 255, 255, .12);
+    font-size: 11.5px; font-weight: 700; letter-spacing: .10em;
   }
   .alienSearchBtns button.red {
-    background: rgba(30, 3, 14, .92); color: #ffe9ee;
-    border-color: rgba(255, 70, 100, .95);
-    box-shadow: 0 0 12px rgba(255, 0, 60, .5), inset 0 0 10px rgba(255, 0, 60, .25);
-    text-shadow: 0 0 8px rgba(255, 130, 155, .95);
+    background: var(--primary-face); color: #fff;
+    border-color: rgba(255, 140, 155, .45);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .38), 0 12px 28px rgba(200, 30, 54, .30);
   }
   .alienSearchBtns button:active, .alienOs button:active {
-    transform: translateY(3px); filter: brightness(1.7);
+    transform: translateY(2px) scale(.985); filter: brightness(1.3);
   }
   #alienSearchStatus {
-    margin-top: 7px; min-height: 15px; font-size: 11px; line-height: 1.5;
-    color: #b9dcf5; word-break: break-word;
+    margin-top: 10px; min-height: 18px; padding: 0 3px;
+    font-size: 13px; line-height: 1.6; color: #e2ecf5; word-break: break-word;
   }
   #alienSearchLink {
-    display: inline-block; margin-top: 4px; color: #8fdcff; font-weight: 700;
-    font-size: 11.5px; letter-spacing: .06em;
+    display: inline-block; margin: 5px 3px 0; color: var(--ice); font-weight: 700;
+    font-size: 11.5px; letter-spacing: .08em;
   }
   .alienOs {
-    position: absolute; z-index: 6; left: 8px; right: 8px;
-    top: calc(52px + env(safe-area-inset-top));
+    position: absolute; z-index: 6; left: 10px; right: 10px;
+    top: calc(54px + env(safe-area-inset-top));
     max-height: min(80vh, 640px); overflow-y: auto;
     overscroll-behavior: contain; touch-action: pan-y;
-    padding: 13px 14px 14px; border-radius: 10px;
-    background: rgba(3, 4, 20, .97); color: #eaf7ff;
-    border: 1px solid rgba(255, 70, 100, .9);
-    box-shadow: 0 0 26px rgba(255, 0, 60, .45), 0 0 26px rgba(0, 120, 255, .35),
-      inset 0 0 18px rgba(0, 80, 255, .18);
+    padding: 21px 20px 18px; border-radius: 25px;
+    background: var(--glass), rgba(12, 14, 20, .94); color: #eef4fa;
+    border: 1px solid rgba(255, 255, 255, .14);
+    box-shadow: 0 34px 80px rgba(0, 0, 0, .72), inset 0 1px 0 rgba(255, 255, 255, .15);
+    -webkit-backdrop-filter: blur(26px) saturate(160%);
+    backdrop-filter: blur(26px) saturate(160%);
   }
-  .alienOs h2 {
-    margin: 0; font-size: 15px; letter-spacing: .16em; color: #fff0f3;
-    text-shadow: 0 0 10px rgba(255, 110, 140, .95);
+  .alienOs h2 { margin: 0 0 4px; font-size: 19px; font-weight: 700; letter-spacing: .24em; color: #fff; }
+  .alienOs p { margin: 13px 0 0; font-size: 13.5px; line-height: 1.75; color: #d9e4ee; }
+  .alienOs p + p { border-top: 1px solid rgba(255, 255, 255, .09); padding-top: 13px; }
+  .alienOs p b { color: #fff; }
+  .alienOs button { width: 100%; min-height: 54px; margin-top: 13px; font-size: 12.5px; }
+  /* =system sheet: compact enough that every key, RUN, the deck
+     row and the 7 buttons sit on one screen together. */
+  #term2Panel { gap: 6px; }
+  #term2Panel .eqlang { max-height: 66px; }
+  #term2Panel .eqchips button { min-height: 40px; }
+  #term2Panel #eqInput { min-height: 44px; }
+  #term2Panel .eqkeys button { min-height: 40px; }
+  #term2Panel .eqnums button { min-height: 36px; }
+  #term2Panel .eqtones button { min-height: 33px; }
+  #term2Panel .bigRun { min-height: 48px; }
+  .eqchips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+  .eqchips button {
+    min-height: 45px; padding: 4px 2px; border-radius: 14px;
+    font-family: var(--mono); font-weight: 700; font-size: 12px; color: #e6f1fa;
   }
-  .alienOs p { margin: 7px 0 0; font-size: 11.5px; line-height: 1.6; color: #b9dcf5; }
-  .alienOs p b { color: #ffffff; }
-  .alienOs button { width: 100%; margin-top: 9px; }
-  .eqchips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-  .eqchips button { min-height: 44px; padding: 4px 2px; font-weight: 700; font-size: 12px; }
 
+  @media (min-width: 700px) {
+    .app { max-width: none; }
+    .screen-shell { margin: 12px 12px 0; }
+    .chin { margin-left: 12px; margin-right: 12px; }
+    .keyboard { left: 12px; right: 12px; }
+  }
   @media (max-width: 430px) {
-    .topbar button { padding: 0 9px; font-size: 10px; }
-    #run, .bigRun { font-size: 12px; letter-spacing: .12em; }
-    .keys button { min-height: 60px; }
-    .keys .digit { font-size: 30px; }
-    .chinBtn { min-width: 72px; padding: 0 8px; font-size: 12px; }
-    .chinBtn.center { min-width: 108px; padding: 0 6px; }
+    .topbar button { padding: 0 10px; font-size: 10px; }
+    #run, .bigRun { font-size: 12.5px; letter-spacing: .15em; }
+    .keys button { min-height: 62px; }
+    .keys .digit { font-size: 31px; }
+    .chinBtn { min-width: 74px; padding: 0 9px; font-size: 12.5px; }
+    .chinBtn.center { min-width: 116px; padding: 0 6px; }
     .deckrow2 button { font-size: 9.5px; padding: 0 3px; }
+    .alienBar button { font-size: 9.5px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .keyboard, .topbar { transition: none; }
+    .keyboard, .topbar, button, .alienTag, .alienPill { transition: none; }
     .shake { animation: none; }
   }
 </style>
@@ -685,15 +954,15 @@
       </div>
       <div class="alienBar" role="group" aria-label="alienX glowing buttons">
         <button id="alienCallBtn" class="red" type="button"
-          aria-label="Call. Opens the call menu in the pixels.">=CALL</button>
+          aria-label="Call. Opens the call menu in the pixels.">=CALL MENU</button>
         <button id="alienYenBtn" type="button"
-          aria-label="Yen 01 equals. Shows the rapid moving yen number.">&yen;01=</button>
+          aria-label="Yen 01 equals. Shows the rapid moving yen number.">&yen;01= NUMBER</button>
         <button id="alienToneBtn" type="button"
           aria-label="Tones A to K. Plays the equals tones a b c d e f g h i j k.">A&ndash;K TONES</button>
         <button id="alienPushBtn" type="button"
-          aria-label="Push the pixels inward. Cycles the push depth.">PUSH 70&times;</button>
+          aria-label="Push the pixels inward. Cycles the push depth.">PUSH IN 70&times;</button>
         <button id="alienSysBtn" type="button"
-          aria-label="Open the equals system terminal with alienX written in it.">= SYS</button>
+          aria-label="Open the equals system terminal with alienX written in it.">= SYS TERMINAL</button>
       </div>
     </div>
   </section>
@@ -705,7 +974,7 @@
     <button class="chinBtn center" id="pulsesBtn" type="button"
       aria-label="8.4 pulses. Opens the ip bar. Enter sends 10 real network pulses, one per second for 10 seconds. 8.4 gigahertz travels as data inside each pulse; a browser cannot transmit 8.4 gigahertz radio.">8.4 PULSES</button>
     <button class="chinBtn right" id="chinEq" type="button" aria-pressed="false"
-      aria-label="Switch to the second terminal, the =system">= SYS</button>
+      aria-label="Switch to the second terminal, the =system">= SYSTEM</button>
   </div>
 
   <div class="keyboard" id="keyboard" aria-hidden="false" aria-label="Phone keyboard">
@@ -1305,7 +1574,7 @@
         ctx.fillStyle = dEnt.hex;
         ctx.fillRect(x, y, Math.ceil(cell), Math.ceil(cell));
         if (cell >= 6) {
-          ctx.strokeStyle = "#888"; ctx.lineWidth = 1;
+          ctx.strokeStyle = "rgba(255,255,255,0.20)"; ctx.lineWidth = 1;
           ctx.strokeRect(x + 0.5, y + 0.5, cell - 1, cell - 1);
         }
         if (cell >= 28) {
@@ -1350,7 +1619,15 @@
     ctx.globalCompositeOperation = "source-over";
     ctx.globalAlpha = 1;
     try { ctx.filter = "none"; } catch (e) {}
-    ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
+    if (!renderRaw.bgGrad || renderRaw.bgKey !== W + "x" + H) {
+      var bg = ctx.createRadialGradient(W / 2, H * 0.38, 10, W / 2, H * 0.52,
+                                        Math.max(W, H) * 0.78);
+      bg.addColorStop(0, "#10151f");
+      bg.addColorStop(0.55, "#080b10");
+      bg.addColorStop(1, "#040507");
+      renderRaw.bgGrad = bg; renderRaw.bgKey = W + "x" + H;
+    }
+    ctx.fillStyle = renderRaw.bgGrad; ctx.fillRect(0, 0, W, H);
     if (!totalLit) return;
     var size = Math.max(1, cam.scale * dpr);
     tiles.forEach(function (t, k) {
@@ -4117,112 +4394,280 @@
     yen:  { x: 0.57, y: 0.62, w: 0.40, h: 0.22 },
     tone: { x: 0.31, y: 0.28, w: 0.38, h: 0.34 }
   };
-  var alienPressed = null, alienBase = null, alienBW = 0, alienBH = 0;
+  var alienPressed = null, alienBase = null, alienBaseCv = null, alienBW = 0, alienBH = 0, alienViewRy = 0.21;
   var alienBaseKey = "", alienRafOn = false, alienLastDraw = 0, alienFrameNo = 0;
 
   function alienFract(v) { return v - Math.floor(v); }
+  function alienHash(x, y) {
+    var n = (x * 374761393 + y * 668265263) ^ ((x + y) * 1274126177);
+    n = (n ^ (n >> 13)) * 1274126177;
+    return ((n ^ (n >> 16)) >>> 0) / 4294967295;
+  }
+  function alienSmooth(a, b, v) {
+    var t = clamp((v - a) / (b - a), 0, 1);
+    return t * t * (3 - 2 * t);
+  }
+
+  /* The =alienX interior, rendered like a flagship scene instead
+     of a toy: graphite structure with panel seams and metallic
+     ribs, crimson practical light on the left, ice light on the
+     right, a reflective floor aisle, dark consoles with live
+     screens, and a viewport onto deep space with a planet rim.
+     Every pixel is still computed here from the push depth —
+     alienPush really re-spaces the tunnel — then the finished
+     frame is composited smooth at full display resolution and
+     filmic-toned, so the pixels read as light and material. */
   function buildAlienBase() {
     var rect = alienEl.getBoundingClientRect();
     var wCss = rect.width > 10 ? rect.width : cssW;
     var hCss = rect.height > 10 ? rect.height : cssH;
-    var bw = 176;
-    var bh = clamp(Math.round(bw * hCss / Math.max(1, wCss)), 240, 400);
-    var key = bw + "x" + bh + "x" + alienPush;
+    var dispW = Math.max(50, Math.round(wCss * Math.min(dpr || 1, 2)));
+    var dispH = Math.max(50, Math.round(hCss * Math.min(dpr || 1, 2)));
+    if (alienCv.width !== dispW || alienCv.height !== dispH) {
+      alienCv.width = dispW; alienCv.height = dispH;
+    }
+    var bw = 352;
+    var bh = clamp(Math.round(bw * hCss / Math.max(1, wCss)), 460, 760);
+    var aspect = wCss / Math.max(1, hCss);
+    var viewRyU = clamp(0.43125 * aspect, 0.17, 0.425);
+    alienViewRy = viewRyU / 2;
+    var key = bw + "x" + bh + "x" + alienPush + "x" + Math.round(aspect * 100);
     if (alienBase && key === alienBaseKey) return;
     alienBaseKey = key; alienBW = bw; alienBH = bh;
-    alienCv.width = bw; alienCv.height = bh;
-    var ctx = alienCv.getContext("2d");
-    var img = ctx.createImageData(bw, bh);
+    if (!alienBaseCv) alienBaseCv = mkCanvas();
+    alienBaseCv.width = bw; alienBaseCv.height = bh;
+    var bctx = alienBaseCv.getContext("2d");
+    var img = bctx.createImageData(bw, bh);
     var d = img.data;
+    var us = new Float32Array(bw);
+    for (var xi = 0; xi < bw; xi++) us[xi] = (xi / (bw - 1)) * 2 - 1;
     for (var y = 0; y < bh; y++) {
       var v = (y / (bh - 1)) * 2 - 1;
+      var dy = v + 0.10;                    // vanishing point, up a little
       for (var x = 0; x < bw; x++) {
-        var u = (x / (bw - 1)) * 2 - 1;
-        var dy = v + 0.10;                    // vanishing point, up a little
-        var q = Math.max(Math.abs(u), Math.abs(dy) * 0.80);
+        var u = us[x];
+        var au = Math.abs(u), ady = Math.abs(dy);
+        var q = Math.max(au, ady * 0.82);
         /* Pushed inward: depth races away as q closes on the centre.
            alienPush is the 70x — change it and the whole tunnel
            re-spaces its ribs, for real, in the pixel math. */
         var depth = alienPush / (alienPush * q + 1);
         var ld = Math.log(1 + depth);
-        var ring = alienFract(ld * 2.4);
-        var rib = Math.pow(1 - Math.abs(ring - 0.5) * 2, 6);
+        var ring = alienFract(ld * (1.55 + alienPush / 48));
+        var ribCore = Math.pow(1 - Math.abs(ring - 0.5) * 2, 9);
+        var ribBody = Math.pow(1 - Math.abs(ring - 0.5) * 2, 2.4);
         var ang = Math.atan2(dy, u);
-        var spoke = Math.pow(Math.abs(Math.sin(ang * 6)), 24);
-        var side = Math.abs(u) > Math.abs(dy) * 1.05;
-        var base, glow;
-        if (side && u < 0)      { base = [54, 7, 22];  glow = [255, 38, 74]; }
-        else if (side)          { base = [6, 18, 66];  glow = [42, 152, 255]; }
-        else if (dy < 0)        { base = [14, 9, 58];  glow = [150, 70, 255]; }
-        else                    { base = [5, 12, 38];  glow = [0, 205, 255]; }
-        var lightF = 0.42 + 0.95 * Math.pow(Math.max(0, 1 - q), 1.35);
-        var glowF = rib * 0.55 + spoke * 0.20 * Math.max(0, 1 - q);
-        var r = base[0] * lightF + glow[0] * glowF;
-        var g = base[1] * lightF + glow[1] * glowF;
-        var b = base[2] * lightF + glow[2] * glowF;
-        /* Round viewport at the far end: space, nebula, bright core. */
-        var e = Math.sqrt(Math.pow(u / 0.36, 2) + Math.pow(dy / 0.44, 2));
-        if (e < 1) {
-          var core = Math.pow(Math.max(0, 1 - e), 2.3);
-          var neb = 0.5 + 0.5 * Math.sin(ang * 3 + ld * 4.2);
-          r = 3 + 130 * neb * (1 - e) + 185 * core;
-          g = 5 + 26 * neb * (1 - e) + 60 * (1 - neb) * (1 - e) + 238 * core;
-          b = 28 + 190 * (1 - neb) * (1 - e) + 255 * core;
-          if (hash2(x, y) > 0.9965) { r = 255; g = 255; b = 255; }
-        } else if (e < 1.09) {
-          var seg = Math.floor((ang + Math.PI) / (Math.PI / 8)) % 2;
-          var rim = seg ? [255, 44, 80] : [50, 175, 255];
-          r = rim[0]; g = rim[1]; b = rim[2];
+        var seam = Math.pow(Math.abs(Math.sin(ang * 6)), 36);
+        var panelShade = 0.82 + 0.18 * Math.sin(ld * 13.5 + Math.floor(ang * 3.82) * 1.7);
+        var centreLight = Math.pow(Math.max(0, 1 - q), 1.45);
+        var leftWash = Math.pow(Math.max(0, -u), 2.1);
+        var rightWash = Math.pow(Math.max(0, u), 2.1);
+        var ceilWash = Math.pow(Math.max(0, -dy), 2.4);
+        var floorWash = Math.pow(Math.max(0, dy), 2.2);
+
+        /* Graphite hull, lit by the two practicals and the core. */
+        var lum = (0.34 + 0.95 * centreLight) * panelShade;
+        var r = 17 * lum + 68 * leftWash * (0.25 + 0.75 * centreLight)
+              + 5 * rightWash + 7 * ceilWash + 3 * floorWash;
+        var g = 20 * lum + 13 * leftWash
+              + 34 * rightWash * (0.25 + 0.75 * centreLight)
+              + 11 * ceilWash + 9 * floorWash;
+        var b = 27 * lum + 22 * leftWash
+              + 58 * rightWash * (0.25 + 0.75 * centreLight)
+              + 34 * ceilWash + 24 * floorWash;
+
+        /* Panel seams running into the depth, kept quiet. */
+        var seamDark = 1 - seam * 0.34 * (1 - centreLight * 0.55);
+        r *= seamDark; g *= seamDark; b *= seamDark;
+
+        /* Metallic ribs: a broad body, a thin specular edge, and a
+           restrained accent line — crimson left, ice right. */
+        var metal = ribBody * (0.16 + 0.44 * centreLight);
+        r += 118 * metal; g += 132 * metal; b += 152 * metal;
+        var accent = ribCore * (0.15 + 0.48 * centreLight);
+        if (u < 0) { r += 232 * accent; g += 42 * accent; b += 62 * accent; }
+        else { r += 64 * accent; g += 158 * accent; b += 240 * accent; }
+        /* Running lights set into each rib. */
+        var segF = alienFract((ang + Math.PI) / (Math.PI / 6));
+        if (ribCore > 0.55 && segF > 0.455 && segF < 0.545) {
+          var dot = (ribCore - 0.55) * 1.5;
+          if (u < 0) { r += 255 * dot; g += 92 * dot; b += 112 * dot; }
+          else { r += 140 * dot; g += 210 * dot; b += 255 * dot; }
         }
-        /* Floor aisle running to the centre, red left, blue right. */
-        var aw = 0.05 + 0.34 * Math.max(0, v - 0.05);
-        if (v > 0.08 && Math.abs(u) < aw) {
-          var refl = (1 - Math.abs(u) / aw) * 0.30;
-          if (u < 0) { r += 255 * refl; g += 40 * refl; b += 70 * refl; }
-          else { r += 40 * refl; g += 150 * refl; b += 255 * refl; }
-        }
-        if (v > 0.08 && Math.abs(Math.abs(u) - aw) < 0.018) {
-          r += 90; g += 210; b += 255;
-        }
-        /* Consoles in the near corners, covered in little buttons. */
-        var consoleTop = 0.66 - 0.30 * Math.abs(u);
-        if (v > consoleTop && Math.abs(u) > 0.14) {
-          var slope = clamp((v - consoleTop) * 2.2, 0, 1);
-          if (u < 0) { r = 40 + 26 * slope; g = 9 + 6 * slope; b = 26 + 14 * slope; }
-          else { r = 7 + 8 * slope; g = 20 + 16 * slope; b = 52 + 30 * slope; }
-          if (v - consoleTop < 0.025) {
-            var edge = u < 0 ? [255, 50, 84] : [60, 180, 255];
-            r = edge[0]; g = edge[1]; b = edge[2];
+
+        /* Converging rails: hard perspective lines running from the
+           near frame straight into the viewport, so the whole pixel
+           field is visibly pulled inward. */
+        var rail = Math.pow(Math.abs(Math.cos(ang * 4)), 42) *
+                   (0.20 + 0.80 * centreLight);
+        if (u < 0) { r += 82 * rail; g += 20 * rail; b += 32 * rail; }
+        else { r += 26 * rail; g += 72 * rail; b += 118 * rail; }
+        var corner = Math.pow(Math.max(0, 1 - Math.abs(au - ady * 1.18) / 0.030), 2) *
+                     (0.25 + 0.75 * centreLight);
+        r += 54 * corner; g += 64 * corner; b += 78 * corner;
+        /* Fine radial streaks in the hull light — pixels streaming
+           toward the centre along the tunnel. */
+        var streak = Math.pow(0.5 + 0.5 * Math.sin(ang * 72 + ld * 3.0), 8) *
+                     centreLight;
+        r += 6 * streak; g += 10 * streak; b += 16 * streak;
+
+        /* Volumetric light falling from the viewport. */
+        var coneW = 0.16 + 0.62 * Math.max(0, v + 0.08);
+        var cone = Math.pow(Math.max(0, 1 - au / coneW), 2.2) *
+                   alienSmooth(-0.22, 0.35, v) * (1 - alienSmooth(0.75, 1.05, v));
+        r += 46 * cone; g += 72 * cone; b += 104 * cone;
+
+        /* Round viewport at the far end: deep space, nebula wisps,
+           stars at two depths, a dark planet with an ice rim, and
+           the bright core the whole ship is flying toward. */
+        var e = Math.sqrt(Math.pow(u / 0.345, 2) + Math.pow(dy / viewRyU, 2));
+        if (e < 1.14) {
+          if (e < 1) {
+            var nebN = Math.sin(u * 8.5 + dy * 4.6) +
+                       Math.sin(dy * 12.5 - u * 6.8 + 1.7) +
+                       Math.sin((u - dy) * 16.5 + 0.6);
+            var neb = Math.pow(0.5 + nebN / 6, 2.1);
+            var neb2 = Math.pow(0.5 + 0.5 * Math.sin(u * 21 - dy * 15 + nebN * 1.4), 3);
+            var fall = 1 - e;
+            r = 2.5 + 44 * neb * fall + 16 * neb2 * fall;
+            g = 4.5 + 17 * neb * fall + 52 * neb2 * fall;
+            b = 13 + 88 * neb * fall + 74 * neb2 * fall;
+            var star = alienHash(x, y);
+            if (star > 0.9968) {
+              var sb = 130 + 125 * alienHash(y, x);
+              r += sb; g += sb; b += sb;
+            } else if (star > 0.991) {
+              r += 42; g += 48; b += 58;
+            }
+            /* Planet, upper right of the glass, rim-lit by the core. */
+            var pScale = viewRyU / 0.425;
+            var pdx = u - 0.175, pdy = (dy + 0.185 * pScale) / pScale;
+            var pd = Math.sqrt(pdx * pdx + pdy * pdy);
+            if (pd < 0.125) {
+              var rimSide = clamp((-pdx * 0.72 + pdy * 0.70) / 0.125, -1, 1);
+              var shade = 0.25 + 0.75 * Math.max(0, rimSide);
+              r = 7 + 13 * shade; g = 11 + 22 * shade; b = 20 + 40 * shade;
+              var limb = alienSmooth(0.104, 0.125, pd) * Math.max(0, rimSide);
+              r += 52 * limb; g += 118 * limb; b += 168 * limb;
+            }
+            var core = Math.pow(Math.max(0, 1 - e), 3.1);
+            var coreHot = Math.pow(Math.max(0, 1 - e * 2.35), 2);
+            r += 138 * core + 235 * coreHot;
+            g += 176 * core + 242 * coreHot;
+            b += 238 * core + 255 * coreHot;
+            /* Inner glass shadow so the viewport sits in the hull. */
+            var glass = 1 - alienSmooth(0.90, 1.0, e) * 0.42;
+            r *= glass; g *= glass; b *= glass;
+          } else if (e < 1.075) {
+            /* Titanium rim: brushed metal turning with the light,
+               small segmented lamps, no candy stripes. */
+            var brush = 0.5 + 0.5 * Math.sin(ang * 2 + 1.1);
+            var rimL = 0.32 + 0.85 * brush;
+            r = 42 * rimL + 26 * leftWash;
+            g = 48 * rimL + 10 * leftWash + 14 * rightWash;
+            b = 60 * rimL + 30 * rightWash;
+            var lampSeg = Math.floor((ang + Math.PI) / (Math.PI / 14));
+            if (lampSeg % 3 === 0 && e > 1.018 && e < 1.056) {
+              if (u < 0) { r += 196; g += 44; b += 64; }
+              else { r += 58; g += 150; b += 232; }
+            }
+            var rimEdge = alienSmooth(1.0, 1.012, e) * (1 - alienSmooth(1.062, 1.075, e));
+            r += 44 * rimEdge; g += 52 * rimEdge; b += 62 * rimEdge;
+          } else {
+            var halo = 1 - alienSmooth(1.075, 1.14, e);
+            r *= 1 - halo * 0.30; g *= 1 - halo * 0.30; b *= 1 - halo * 0.22;
+            r += 10 * halo; g += 18 * halo; b += 30 * halo;
           }
-          var cellX = Math.floor((u + 1) * 9), cellY = Math.floor(v * 11);
-          var gx = alienFract((u + 1) * 9), gy = alienFract(v * 11);
-          if (gx > 0.18 && gx < 0.82 && gy > 0.22 && gy < 0.78 &&
-              hash2(cellX * 3 + 1, cellY * 5 + 2) > 0.32) {
-            var bf = 0.35 + 0.75 * hash2(cellY * 7 + 3, cellX * 11 + 4);
-            if (u < 0) { r = 255 * bf; g = 46 * bf; b = 80 * bf; }
-            else { r = 52 * bf; g = 168 * bf; b = 255 * bf; }
+        }
+
+        /* Reflective floor aisle running to the core, with a thin
+           guide line each side and light pooled on the surface. */
+        var aw = 0.045 + 0.27 * Math.max(0, v - 0.02);
+        if (v > 0.04 && au < aw) {
+          var refl = Math.pow(1 - au / aw, 2) * alienSmooth(0.04, 0.42, v);
+          if (u < 0) { r += 98 * refl; g += 22 * refl; b += 36 * refl; }
+          else { r += 22 * refl; g += 76 * refl; b += 126 * refl; }
+          var guide = alienFract(ld * 2.6);
+          if (au < 0.008 && guide > 0.44 && guide < 0.56) {
+            r += 72; g += 116; b += 150;
           }
         }
+        if (v > 0.04 && Math.abs(au - aw) < 0.006) {
+          r += 58; g += 118; b += 158;
+        }
+
+        /* Consoles in the near corners: dark graphite decks, a thin
+           accent edge, inset screens carrying data traces, and a
+           row of small keys. */
+        var consoleTop = 0.635 - 0.27 * au;
+        if (v > consoleTop && au > 0.155) {
+          var slope = clamp((v - consoleTop) * 2.4, 0, 1);
+          var deck = 0.55 + 0.45 * slope;
+          if (u < 0) { r = 26 * deck + 22 * slope; g = 13 * deck; b = 19 * deck + 8 * slope; }
+          else { r = 11 * deck; g = 17 * deck + 8 * slope; b = 30 * deck + 22 * slope; }
+          if (v - consoleTop < 0.010) {
+            if (u < 0) { r = 214; g = 52; b = 74; }
+            else { r = 72; g = 172; b = 246; }
+          }
+          var cu = (au - 0.175) / 0.825;             // 0 centre -> 1 edge
+          var cv = (v - consoleTop) / Math.max(0.05, 1 - consoleTop);
+          if (cu > 0.05 && cu < 0.96 && cv > 0.16 && cv < 0.80) {
+            var cellX = Math.floor(cu * 4), cellY = Math.floor((cv - 0.16) / 0.32);
+            var fx = alienFract(cu * 4), fy = alienFract((cv - 0.16) / 0.32);
+            if (fx > 0.07 && fx < 0.93 && fy > 0.10 && fy < 0.90) {
+              var cellSeed = alienHash(cellX * 7 + (u < 0 ? 1 : 40), cellY * 13 + 3);
+              var scr = 0.35 + 0.65 * cellSeed;
+              if (u < 0) { r = 34 * scr; g = 8 * scr; b = 16 * scr; }
+              else { r = 5 * scr; g = 16 * scr; b = 38 * scr; }
+              /* Data trace across each screen. */
+              var traceY = 0.5 + 0.30 * Math.sin(fx * 9 + cellSeed * 17) *
+                           Math.sin(fx * 3.1 + cellY * 2.2);
+              if (Math.abs(fy - traceY) < 0.020) {
+                if (u < 0) { r += 118; g += 38; b += 52; }
+                else { r += 50; g += 110; b += 156; }
+              }
+              /* Bar readouts under the trace. */
+              var barCol = Math.floor(fx * 14);
+              var barH = 0.18 + 0.62 * alienHash(barCol * 3 + cellX * 31, cellY * 7 + (u < 0 ? 2 : 9));
+              if (fy > 0.94 - barH * 0.34 && alienFract(fx * 14) > 0.22 &&
+                  alienFract(fx * 14) < 0.78) {
+                if (u < 0) { r += 88; g += 24; b += 36; }
+                else { r += 26; g += 80; b += 132; }
+              }
+            }
+          }
+          if (cv > 0.86 && cv < 0.97 && cu > 0.05 && cu < 0.96) {
+            var keyF = alienFract(cu * 16);
+            if (keyF > 0.24 && keyF < 0.76 &&
+                alienHash(Math.floor(cu * 16) * 5, u < 0 ? 3 : 8) > 0.38) {
+              if (u < 0) { r += 132; g += 34; b += 50; }
+              else { r += 40; g += 116; b += 188; }
+            }
+          }
+        }
+
         /* Near frame of the ship around the glass. */
-        if (q > 0.965) {
-          r *= 0.5; g *= 0.5; b *= 0.5;
-          if (q < 0.988) {
-            var fg = u < 0 ? [255, 50, 84] : [60, 180, 255];
-            r += fg[0] * 0.75; g += fg[1] * 0.75; b += fg[2] * 0.75;
+        if (q > 0.972) {
+          var frameDark = 1 - alienSmooth(0.972, 1.0, q) * 0.55;
+          r *= frameDark; g *= frameDark; b *= frameDark;
+          if (q > 0.982 && q < 0.990) {
+            if (u < 0) { r += 88; g += 20; b += 32; }
+            else { r += 26; g += 72; b += 112; }
           }
         }
-        /* 01 in the pixels themselves: checker bit + texture noise,
-           so no two neighbouring pixels carry the same finish. */
-        var bit = (x + y) % 2;
-        var tex = 0.86 + hash2(x, y) * 0.26 + (bit ? 0.045 : -0.045) +
-                  hash2(x >> 2, y >> 2) * 0.08;
+
+        /* Vignette and a whisper of grain; then a filmic tone curve
+           so highlights roll off instead of clipping like a toy. */
+        var vig = 1 - 0.34 * Math.pow(clamp(q, 0, 1.15), 3);
+        var grain = 0.975 + alienHash(x * 3 + 11, y * 5 + 7) * 0.05;
         var idx = (y * bw + x) * 4;
-        d[idx]     = clamp(r * tex, 0, 255);
-        d[idx + 1] = clamp(g * tex, 0, 255);
-        d[idx + 2] = clamp(b * tex, 0, 255);
+        d[idx]     = clamp(255 * aces(r * vig * grain / 255 * 0.92), 0, 255);
+        d[idx + 1] = clamp(255 * aces(g * vig * grain / 255 * 0.92), 0, 255);
+        d[idx + 2] = clamp(255 * aces(b * vig * grain / 255 * 0.92), 0, 255);
         d[idx + 3] = 255;
       }
     }
+    bctx.putImageData(img, 0, 0);
     alienBase = img;
   }
 
@@ -4236,70 +4681,118 @@
     alienFrameNo++;
     buildAlienBase();
     var ctx = alienCv.getContext("2d");
-    ctx.putImageData(alienBase, 0, 0);
+    ctx.setTransform(alienCv.width / alienBW, 0, 0, alienCv.height / alienBH, 0, 0);
+    ctx.imageSmoothingEnabled = true;
+    try { ctx.imageSmoothingQuality = "high"; } catch (e) {}
+    ctx.drawImage(alienBaseCv, 0, 0, alienBW, alienBH);
     var t = reduced ? 0 : ts / 1000;
     var cx = alienBW / 2, cy = alienBH * 0.45;
-    /* Ribs travelling inward, red and blue, into the device. */
-    for (var i = 0; i < 5; i++) {
-      var p = alienFract(t * 0.13 + i / 5);
-      var sc = 0.10 + 0.90 * p * p;
-      ctx.strokeStyle = i % 2
-        ? "rgba(255,52,92," + ((1 - p) * 0.55).toFixed(3) + ")"
-        : "rgba(64,176,255," + ((1 - p) * 0.55).toFixed(3) + ")";
-      ctx.lineWidth = 1;
-      ctx.strokeRect(cx - alienBW * sc / 2, cy - alienBH * 0.40 * sc,
-                     alienBW * sc, alienBH * 0.80 * sc);
-    }
-    /* Viewport ring turning at the far end. */
+    var viewRx = alienBW * 0.1725, viewRy = alienBH * alienViewRy;
+    /* Light rings travelling inward through the tunnel, elliptical
+       like the viewport they pour from. */
     if (ctx.ellipse) {
-      for (var s = 0; s < 8; s++) {
-        var a0 = t * 0.7 + s * Math.PI / 4;
+      for (var i = 0; i < 4; i++) {
+        var p = alienFract(t * 0.11 + i / 4);
+        var sc = 0.55 + 2.5 * p * p;
         ctx.beginPath();
-        ctx.ellipse(cx, cy, alienBW * 0.185, alienBH * 0.155, 0, a0, a0 + 0.5);
-        ctx.strokeStyle = s % 2 ? "rgba(255,70,105,0.95)" : "rgba(90,200,255,0.95)";
-        ctx.lineWidth = 2;
+        ctx.ellipse(cx, cy, viewRx * sc, viewRy * sc, 0, 0, Math.PI * 2);
+        ctx.strokeStyle = i % 2
+          ? "rgba(255,86,112," + ((1 - p) * 0.15).toFixed(3) + ")"
+          : "rgba(110,190,255," + ((1 - p) * 0.15).toFixed(3) + ")";
+        ctx.lineWidth = 1;
         ctx.stroke();
       }
+      /* Viewport ring turning at the far end, fine and precise. */
+      for (var s = 0; s < 10; s++) {
+        var a0 = t * 0.55 + s * Math.PI / 5;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, viewRx * 1.045, viewRy * 1.045, 0, a0, a0 + 0.34);
+        ctx.strokeStyle = s % 2 ? "rgba(255,104,128,0.85)" : "rgba(140,210,255,0.85)";
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+      }
+      /* Core breathing: one soft pulse of light from the viewport. */
+      if (!reduced) {
+        var pulse = 0.032 + 0.014 * Math.sin(t * 1.6);
+        var glow = ctx.createRadialGradient(cx, cy, 2, cx, cy, alienBW * 0.52);
+        glow.addColorStop(0, "rgba(170,214,255," + pulse.toFixed(3) + ")");
+        glow.addColorStop(1, "rgba(170,214,255,0)");
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, alienBW, alienBH);
+      }
     }
-    /* Console lights driven by the real ¥ number, bit by bit. */
+    /* Pixel streams pulled inward: points of light rushing from
+       the near frame into the viewport along the tunnel rays. */
+    for (var pi = 0; pi < 38; pi++) {
+      var pAng = alienHash(pi * 3 + 1, 17) * Math.PI * 2;
+      var pOff = alienHash(pi * 7 + 2, 29);
+      var pSpd = 0.10 + alienHash(pi * 11 + 3, 41) * 0.16;
+      var pp = alienFract(pOff + t * pSpd);
+      var psc = 3.1 - 2.72 * pp;
+      var px2 = cx + Math.cos(pAng) * viewRx * psc;
+      var py2 = cy + Math.sin(pAng) * viewRy * psc;
+      if (px2 < -4 || px2 > alienBW + 4 || py2 < -4 || py2 > alienBH + 4) continue;
+      var pAlpha = Math.sin(pp * Math.PI) * 0.30;
+      ctx.beginPath();
+      ctx.arc(px2, py2, 0.6 + pp * 1.1, 0, Math.PI * 2);
+      ctx.fillStyle = Math.cos(pAng) < 0
+        ? "rgba(255,120,142," + pAlpha.toFixed(3) + ")"
+        : "rgba(150,216,255," + pAlpha.toFixed(3) + ")";
+      ctx.fill();
+    }
+    /* Console lights driven by the real ¥ number, bit by bit,
+       set into the decks where the screens are. */
     for (var li = 0; li < 24; li++) {
       var lit = (yenN >> li) & 1;
       var leftSide = li < 12, k = li % 12;
-      var lx = (leftSide ? 0.07 + (k % 4) * 0.085 : 0.66 + (k % 4) * 0.085) * alienBW;
-      var ly = (0.575 + Math.floor(k / 4) * 0.045) * alienBH;
+      var lx = (leftSide ? 0.075 + (k % 4) * 0.082 : 0.665 + (k % 4) * 0.082) * alienBW;
+      var ly = (0.705 + Math.floor(k / 4) * 0.052) * alienBH;
+      ctx.beginPath();
+      ctx.arc(lx, ly, lit ? 2.1 : 1.5, 0, Math.PI * 2);
       ctx.fillStyle = leftSide
-        ? "rgba(255,60,95," + (lit ? 1 : 0.16) + ")"
-        : "rgba(70,190,255," + (lit ? 1 : 0.16) + ")";
-      ctx.fillRect(Math.round(lx), Math.round(ly), 5, 3);
+        ? "rgba(255,96,120," + (lit ? 0.95 : 0.18) + ")"
+        : "rgba(120,205,255," + (lit ? 0.95 : 0.18) + ")";
+      ctx.fill();
+      if (lit) {
+        ctx.beginPath();
+        ctx.arc(lx, ly, 4.6, 0, Math.PI * 2);
+        ctx.fillStyle = leftSide ? "rgba(255,70,100,0.14)" : "rgba(90,180,255,0.14)";
+        ctx.fill();
+      }
     }
     /* The pushed-down pixel button, sunk into the console. */
     if (alienPressed && alienRegions[alienPressed]) {
       var rg = alienRegions[alienPressed];
-      ctx.fillStyle = "rgba(255,255,255,0.20)";
-      ctx.fillRect(rg.x * alienBW, rg.y * alienBH + 2, rg.w * alienBW, rg.h * alienBH);
+      var rx = rg.x * alienBW, ry = rg.y * alienBH + 2;
+      var rw = rg.w * alienBW, rh = rg.h * alienBH;
+      ctx.fillStyle = "rgba(255,255,255,0.10)";
       ctx.strokeStyle = alienPressed === "call"
-        ? "rgba(255,90,125,1)" : "rgba(120,220,255,1)";
-      ctx.lineWidth = 2;
-      ctx.strokeRect(rg.x * alienBW + 1, rg.y * alienBH + 3,
-                     rg.w * alienBW - 2, rg.h * alienBH - 2);
+        ? "rgba(255,120,145,0.95)" : "rgba(150,220,255,0.95)";
+      ctx.lineWidth = 1.4;
+      if (ctx.roundRect) {
+        ctx.beginPath();
+        ctx.roundRect(rx + 1, ry + 1, rw - 2, rh - 2, 16);
+        ctx.fill(); ctx.stroke();
+      } else {
+        ctx.fillRect(rx, ry, rw, rh);
+        ctx.strokeRect(rx + 1, ry + 1, rw - 2, rh - 2);
+      }
     }
-    if (!reduced) {
-      ctx.fillStyle = "rgba(120,220,255,0.10)";
-      ctx.fillRect(0, Math.floor(alienFract(t * 0.07) * alienBH), alienBW, 1);
-    }
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
     if (alienFrameNo % 6 === 0 && alienYenPillEl)
       alienYenPillEl.textContent = "¥01=01×" + yenN;
   }
 
   function updateAlienPushLabels() {
     if (alienCodePillEl)
-      alienCodePillEl.textContent = "=alienX · PUSH " + alienPush + "×";
+      alienCodePillEl.textContent = "=alienX · DEPTH " + alienPush + "×";
     if (alienPushBtnEl)
-      alienPushBtnEl.textContent = "PUSH " + alienPush + "×";
+      alienPushBtnEl.textContent = "PUSH IN " + alienPush + "×";
   }
   function openAlienX() {
     saveEqualsLanguage();
     alienOpen = true;
+    appEl.classList.add("alien-open");
     alienEl.hidden = false;
     alienMenuEl.hidden = true;
     closeAlienOs();
@@ -4317,6 +4810,7 @@
   }
   function closeAlienX() {
     alienOpen = false;
+    appEl.classList.remove("alien-open");
     if (alienEl) alienEl.hidden = true;
     if (alienMenuEl) alienMenuEl.hidden = true;
     closeAlienOs();
