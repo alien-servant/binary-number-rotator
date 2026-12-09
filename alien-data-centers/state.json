@@ -4,84 +4,88 @@
   "centers": [
     {
       "center": 1,
-      "block_index": 0,
+      "block_index": 360,
       "position": 250000,
-      "completed_blocks": 0
+      "completed_blocks": 30
     },
     {
       "center": 2,
-      "block_index": 1,
+      "block_index": 361,
       "position": 250000,
-      "completed_blocks": 0
+      "completed_blocks": 30
     },
     {
       "center": 3,
-      "block_index": 2,
+      "block_index": 362,
       "position": 250000,
-      "completed_blocks": 0
+      "completed_blocks": 30
     },
     {
       "center": 4,
-      "block_index": 3,
+      "block_index": 363,
       "position": 250000,
-      "completed_blocks": 0
+      "completed_blocks": 30
     },
     {
       "center": 5,
-      "block_index": 4,
+      "block_index": 364,
       "position": 250000,
-      "completed_blocks": 0
+      "completed_blocks": 30
     },
     {
       "center": 6,
-      "block_index": 5,
+      "block_index": 365,
       "position": 250000,
-      "completed_blocks": 0
+      "completed_blocks": 30
     },
     {
       "center": 7,
-      "block_index": 6,
+      "block_index": 366,
       "position": 250000,
-      "completed_blocks": 0
+      "completed_blocks": 30
     },
     {
       "center": 8,
-      "block_index": 7,
+      "block_index": 367,
       "position": 250000,
-      "completed_blocks": 0
+      "completed_blocks": 30
     },
     {
       "center": 9,
-      "block_index": 8,
+      "block_index": 368,
       "position": 250000,
-      "completed_blocks": 0
+      "completed_blocks": 30
     },
     {
       "center": 10,
-      "block_index": 9,
+      "block_index": 369,
       "position": 250000,
-      "completed_blocks": 0
+      "completed_blocks": 30
     },
     {
       "center": 11,
-      "block_index": 10,
+      "block_index": 370,
       "position": 250000,
-      "completed_blocks": 0
+      "completed_blocks": 30
     },
     {
       "center": 12,
-      "block_index": 11,
+      "block_index": 371,
       "position": 250000,
-      "completed_blocks": 0
+      "completed_blocks": 30
     }
   ],
-  "combined_covered": 3000000,
-  "run_count": 1,
-  "last_advance_utc": "2026-12-09T10:56:19.247106Z",
+  "combined_covered": 3603000000,
+  "run_count": 2,
+  "last_advance_utc": "2026-12-09T11:59:42.318364Z",
   "history": [
     {
       "utc": "2026-12-09T10:56:19.247106Z",
       "combined": 3000000
+    },
+    {
+      "utc": "2026-12-09T11:59:42.318364Z",
+      "combined": 3603000000
     }
   ]
 }
