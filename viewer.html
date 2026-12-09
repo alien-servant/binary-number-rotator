@@ -106,8 +106,9 @@
   /* --- The number IS the photo: 300 colors + details, comboFor() ---
      Copied faithfully from the BinaryX page script (page-script.js):
      same table, same hash, same combination formula — same number in,
-     same pixels out. Detail colors are always on: no pixel ever
-     falls back to black or white. */
+     same pixels out. Black and white are valid detail colors too
+     (entries 0 and 1): they appear only when the combination formula
+     selects them, never from the bit value. */
   function clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
   function hsl(h, s, l) {
     h = ((h % 360) + 360) % 360 / 360;
@@ -151,6 +152,14 @@
         hue: Math.round(hue)
       });
     }
+    /* Black and white are valid detail colors too: entry 0 is pure
+       black and entry 1 is pure white, selectable by the combination
+       formula like any other entry. The bit value never selects them
+       directly — only a counter-selected combination does. */
+    DETAIL[0].hex = "#000000";
+    DETAIL[0].name = "001 · metallic black";
+    DETAIL[1].hex = "#ffffff";
+    DETAIL[1].name = "002 · rough white";
   })();
   function detailIndex(x, y, bit) {
     var h = ((Math.imul(x | 0, 2654435761) ^ Math.imul(y | 0, 40503) ^
@@ -159,7 +168,10 @@
   }
   /* One pixel's COMBINATION of colors/details, selected by number n.
      A single pixel carries several table components at once. The
-     rendered color is the equal average of the three component hexes. */
+     rendered color is the equal average of the three component hexes.
+     Black (#000000, entry 0) and white (#ffffff, entry 1) are valid
+     components like any other: a pixel may contain them when the
+     formula selects them, never because of the bit value alone. */
   function comboFor(n, x, y, bit) {
     var d0 = (detailIndex(x, y, bit) + n) % 300;
     var d1 = (detailIndex(x, y, bit ? 0 : 1) + 2 * n + 7) % 300;
@@ -190,7 +202,9 @@
     return typeof bits === "string" && bits.length > 0 && /^[01]+$/.test(bits);
   }
   /* Paint one entry's pixels onto a canvas, 26 across then down.
-     Every pixel color comes from comboFor() only — never black/white. */
+     Every pixel color comes from comboFor() only. Black and white
+     may appear, but only when the combination formula produces them
+     — never from the bit value. */
   function paintCanvas(canvas, n, bits, block) {
     block = block || 1;
     var cols = Math.min(26, bits.length);

@@ -1885,6 +1885,16 @@
         hue: Math.round(hue)
       });
     }
+    /* Black and white are valid detail colors too: entry 0 is pure
+       black and entry 1 is pure white, selectable by the combination
+       formula like any other entry. The bit value never selects them
+       directly — only a counter-selected combination does, when one
+       of its three averaged components is entry 0 or 1, or when all
+       three components are the same pure color. */
+    DETAIL[0].hex = "#000000";
+    DETAIL[0].name = "001 · metallic black";
+    DETAIL[1].hex = "#ffffff";
+    DETAIL[1].name = "002 · rough white";
   })();
   function detailIndex(x, y, bit) {
     var h = ((Math.imul(x | 0, 2654435761) ^ Math.imul(y | 0, 40503) ^
@@ -1923,8 +1933,10 @@
       indices: [d0, d1, d2]
     };
   }
-  /* Detail colors are always on: there is no off state, so no
-     pixel can ever fall back to black/white. */
+  /* Detail colors are always on: there is no off state, so a pixel
+     never falls back to black/white by bit value. Black and white
+     can still appear, but only when the combination formula itself
+     produces them (see buildDetail entries 0 and 1). */
   var detailMode = true;
   function detailMark(ctx, x, y, size, finish) {
     ctx.save();
