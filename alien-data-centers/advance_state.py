@@ -2,10 +2,16 @@
 """Advance the Alien Interstellar Data Centers shared count by one step.
 
 Run by the scheduled GitHub Actions workflow every 5 minutes. Each center
-moves forward ADVANCE_PER_RUN numbers inside its own block; when a center
+moves forward ADVANCE_PER_RUN numbers inside its own blocks; when a center
 finishes a block it moves to its next owned block 12 blocks later
 (block_index += 12), so the 12 centers together tile every number exactly
 once with no overlaps and no gaps.
+
+ADVANCE_PER_RUN is exactly what the on-page display tick covers in one
+5-minute interval: the pages display-tick at 1,000,000 per second per
+center, and 1,000,000/sec x 300 sec = 300,000,000 per center per run
+(3,600,000,000 combined per run, i.e. 12,000,000/sec combined), so the
+shared count and the display tick stay in step.
 
 This is bookkeeping for the shared count, not a measured machine speed.
 The live climbing happens in the visitor's browser on each center page.
@@ -16,7 +22,7 @@ from datetime import datetime, timezone
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 STATE_PATH = os.path.join(HERE, "state.json")
-ADVANCE_PER_RUN = 250000
+ADVANCE_PER_RUN = 300000000
 HISTORY_KEEP = 12
 
 

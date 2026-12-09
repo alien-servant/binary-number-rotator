@@ -19,8 +19,10 @@ The 10,000,000 figure is the **block size**, not a measured speed.
   are static files; they cannot run a server process, run while closed,
   send radio signals, or post to Discord.
 - **While closed:** a scheduled GitHub Actions workflow runs every
-  5 minutes and moves the shared count (`state.json`) forward by 250,000
-  per center per run. The pages fetch that file on load and continue
+  5 minutes and moves the shared count (`state.json`) forward by
+  300,000,000 per center per run — exactly what the on-page display
+  tick covers in 5 minutes (1,000,000 per second × 300 seconds), so
+  the shared count stays in step with the display. The pages fetch that file on load and continue
   from it. That advance is bookkeeping for the shared count, not a
   measured machine speed.
 - **The files** are made by the machine behind the pages, not by the
