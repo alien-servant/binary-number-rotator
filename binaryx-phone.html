@@ -285,7 +285,7 @@ input{ caret-color: var(--ice); }
     font-weight: 700; font-size: 12px; letter-spacing: .20em;
   }
 /* Home: the 5000x5000 virtual pixel screen, painted by ¥01=.
-     The four buttons are filled regions in that pixel screen;
+     The five buttons are filled regions in that pixel screen;
      real tappable buttons sit on top of the painted regions. */
 .homeScreen{
     position: absolute; inset: 0; z-index: 11;
@@ -319,10 +319,11 @@ input{ caret-color: var(--ice); }
     display: block; font-size: 10px; font-weight: 600;
     letter-spacing: .24em; opacity: .88; margin-top: 3px;
   }
-#homeBtnTerm{ top: 7%; height: 16%; font-size: clamp(18px, 5.4vw, 26px); }
-#homeBtnCall{ top: 29%; height: 16%; font-size: clamp(18px, 5.4vw, 26px); }
-#homeBtnShoot{ top: 51%; height: 16%; font-size: clamp(18px, 5.4vw, 26px); }
-#homeBtnNmap{ top: 73%; height: 16%; font-size: clamp(18px, 5.4vw, 26px); }
+#homeBtnTerm{ top: 4%; height: 15%; font-size: clamp(18px, 5.4vw, 26px); }
+#homeBtnCall{ top: 23%; height: 15%; font-size: clamp(18px, 5.4vw, 26px); }
+#homeBtnShoot{ top: 42%; height: 15%; font-size: clamp(18px, 5.4vw, 26px); }
+#homeBtnNmap{ top: 61%; height: 15%; font-size: clamp(18px, 5.4vw, 26px); }
+#homeBtnTerm2{ top: 80%; height: 15%; font-size: clamp(18px, 5.4vw, 26px); }
 /* Frequency screen: same glass as the buttons screen. */
 .freqScreen{
     position: absolute; inset: 0; z-index: 12;
@@ -399,7 +400,7 @@ input{ caret-color: var(--ice); }
   <section class="screen" id="screen"
     aria-label="Terminal: the equals language, typed on the popup keyboard. Touch the screen to pull up the keyboard.">
 <div class="homeScreen" id="homeScreen"
-      aria-label="Home: four buttons painted by yen 01 equals on the virtual 5000 by 5000 pixel screen">
+      aria-label="Home: five buttons painted by yen 01 equals on the virtual 5000 by 5000 pixel screen">
       <div class="homeHead"><b>alienX</b> &middot; &yen;01 = 01 &times; <span id="yenNReadout">12,500,000</span> &middot; 5000 &times; 5000 PIXELS</div>
       <div class="homeCanvasWrap">
         <canvas id="pixelCanvas" width="500" height="500"
@@ -412,6 +413,8 @@ input{ caret-color: var(--ice); }
           aria-label="Button 3: shoot packets carrying up to 8.9 gigahertz as data">SHOOT 8.9<span class="sub">PACKETS &middot; FREQUENCY AS DATA</span></button>
         <button type="button" class="homeBtn" id="homeBtnNmap"
           aria-label="Button 4: nmap, check ports on an ip you own">NMAP<span class="sub">PORT CHECK &middot; YOUR OWN IP ONLY</span></button>
+        <button type="button" class="homeBtn" id="homeBtnTerm2"
+          aria-label="Button 5: terminal 2, a real Linux terminal">TERMINAL 2<span class="sub">REAL LINUX &middot; PIP &middot; PYTHON</span></button>
       </div>
     </div>
 <div class="redscreen" id="redScreen" hidden
@@ -494,6 +497,28 @@ input{ caret-color: var(--ice); }
       <div id="nmapLog" aria-label="Port check results"></div>
       <button id="nmapHomeBtn" type="button">&#8962; HOME</button>
     </div>
+<div class="freqScreen" id="term2Screen" hidden
+      aria-label="Terminal 2: a real Linux terminal that runs pip, python, and downloads">
+      <div class="freqTitle">TERMINAL 2 &middot; REAL LINUX</div>
+      <p class="freqNote">This phone page cannot run a shell by itself. The button below opens a REAL Linux terminal in a new tab, free, from Google Cloud Shell. Sign in with your Gmail. pip, python, and downloads really work there, because it is a real computer at Google, not this page.</p>
+      <p class="freqNote">Type these two lines there, one at a time:</p>
+      <div class="freqRow">
+        <input id="term2CmdInput" type="text" readonly autocomplete="off"
+               spellcheck="false" value="python3 -m pip install --user arthurs"
+               aria-label="Install command for the Arthurs library">
+      </div>
+      <div class="freqRow">
+        <input id="term2Cmd2Input" type="text" readonly autocomplete="off"
+               spellcheck="false" value="nmapx"
+               aria-label="Run command for the Arthurs library">
+      </div>
+      <p class="freqNote">If nmapx is not found, run: ~/.local/bin/nmapx</p>
+      <p class="freqNote">Plain limit: it runs at Google, so it cannot see your home WiFi. For your own WiFi, use iSH on your phone.</p>
+      <button id="term2OpenBtn" class="bigRun" type="button">OPEN REAL TERMINAL</button>
+      <div id="term2Status" role="status"></div>
+      <p class="freqNote">Link to type by hand: https://shell.cloud.google.com</p>
+      <button id="term2HomeBtn" type="button">&#8962; HOME</button>
+    </div>
   </section>
   </div>
 
@@ -507,9 +532,10 @@ input{ caret-color: var(--ice); }
         <b>EQUALS · = LANGUAGE</b> — saved in this virtual device. = lines take numbers and tones. Examples: =0+3=3 · =0-3=-3 · =+3-3=0 · =0+1=1 · 01 = 0+1.<br>
         = also uses 01 and other numbers 2, 3, 4, 5, 6, 7 and up. 01 still stands for 0+1, like original binary. Every 01 is tied to its own pixel. 01 = 0+1 = 1.<br>
         Tones <b>=abcdefghijk</b> and on to Z are levels in frequency. A tone changes the code in between tones instantly: when it gets the A note then hits the B note, it goes directly to the C note and does not run what is in between, until the D tone, then it skips and goes forward like that. When it sees Z, the codes in between the alphabet tones are destroyed.<br>
-        <b>¥01=</b> paints the home pixel screen: ¥01 = 01 × N, N copies of 01, one pixel at a time, and the four home buttons are painted through the same pixels.<br>
+        <b>¥01=</b> paints the home pixel screen: ¥01 = 01 × N, N copies of 01, one pixel at a time, and the five home buttons are painted through the same pixels.<br>
         <b>=call</b> — push a button, type the IP, ENTER sends one real data packet to the IP you choose.<br>
-        <b>=nmap</b> — button 4: checks ports on an IP you own, on your own network. A web page cannot run real nmap; this screen reports only what really answered a web request.
+        <b>=nmap</b> — button 4: checks ports on an IP you own, on your own network. A web page cannot run real nmap; this screen reports only what really answered a web request.<br>
+        <b>=terminal2</b> — button 5: Terminal 2, a real Linux terminal in a new tab. pip, python, and downloads really run there.
         <b>=alienX</b> — answers in this terminal: the equals language, saved in this device.<br>
         <b>=search</b> — type =search plus words to search the internet, or =search plus a link to open it, riding this device&rsquo;s network and IP connection.<br>
         <b>=alienos</b> — prints in this terminal: the host network state, the storage this browser reports, and the public IP this connection is seen from.<br>
@@ -643,6 +669,10 @@ input{ caret-color: var(--ice); }
   var nmapStatusEl = document.getElementById("nmapStatus");
   var nmapLogEl = document.getElementById("nmapLog");
   var nmapState = null;
+  var term2ScreenEl = document.getElementById("term2Screen");
+  var term2OpenBtnEl = document.getElementById("term2OpenBtn");
+  var term2StatusEl = document.getElementById("term2Status");
+  var CLOUD_SHELL_URL = "https://shell.cloud.google.com/?fromcloudshell=true&show=terminal&pli=1";
   var msgInputEl = document.getElementById("msgInput");
   var textSendBtnEl = document.getElementById("textSendBtn");
   var selectedButton = 0, redButtonCount = 0, sendState = null, pulseMode = false, callMode = false,
@@ -876,6 +906,7 @@ input{ caret-color: var(--ice); }
     if (cmd === "=text" || cmd === "text" || /^=text=.+$/.test(cmd)) return { kind: "text" };
     if (cmd === "=shoot" || cmd === "shoot" || /^=shoot=[0-9.]+$/.test(cmd)) return { kind: "shoot" };
     if (cmd === "=nmap" || cmd === "nmap" || /^=nmap=.+$/.test(cmd)) return { kind: "nmap" };
+    if (cmd === "=terminal2" || cmd === "terminal2" || cmd === "=realshell" || cmd === "realshell") return { kind: "term2" };
     if (/[a-z]/.test(cmd)) return { kind: "tones" };
     if (/^=?[+-]?\d+([+-]\d+)*(=-?\d+)?$/.test(cmd)) return { kind: "level" };
     return { kind: "unknown" };
@@ -926,14 +957,14 @@ input{ caret-color: var(--ice); }
         yenN += 1;
         paintPixels();
         eqPrint("screen painted · ¥01 = 01 × " + yenN.toLocaleString("en-US") +
-                " · 25,000,000 pixels · four buttons painted through the same pixels");
+                " · 25,000,000 pixels · five buttons painted through the same pixels");
         setEqStatus("¥01 = 01 × " + yenN.toLocaleString("en-US"));
         return;
       }
       if (langKind === "home") {
         eqPrint("> =home");
         showScreen("home");
-        setEqStatus("home · four buttons painted by ¥01=");
+        setEqStatus("home · five buttons painted by ¥01=");
         return;
       }
       if (langKind === "terminal") {
@@ -967,6 +998,11 @@ input{ caret-color: var(--ice); }
         var nm = /^=nmap=(.+)$/.exec(cmd);
         eqPrint("> =nmap");
         openNmap(nm ? nm[1] : "");
+        return;
+      }
+      if (langKind === "term2") {
+        eqPrint("> =terminal2");
+        openTerm2();
         return;
       }
       /* = LANGUAGE lines run here; the start.1 command above is untouched. */
@@ -1015,7 +1051,7 @@ input{ caret-color: var(--ice); }
                     (tr.stoppedAtZ ? " · Z destroyed the held code" : ""));
         return;
       }
-      fail("Unknown equals command · known: =alienX · =search · =alienos · =call · =nmap · ¥01= · =abcdefghijk · start.1=1+1+1+1+1+1+1+.+1=x7 · or a = level / tone line");
+      fail("Unknown equals command · known: =alienX · =search · =alienos · =call · =nmap · =terminal2 · ¥01= · =abcdefghijk · start.1=1+1+1+1+1+1+1+.+1=x7 · or a = level / tone line");
       return;
     }
     if (!/^1(\+1|\+\.)+$/.test(m[1])) {
@@ -1077,6 +1113,7 @@ input{ caret-color: var(--ice); }
     homeScreenEl.hidden = name !== "home";
     freqScreenEl.hidden = name !== "freq";
     nmapScreenEl.hidden = name !== "nmap";
+    term2ScreenEl.hidden = name !== "term2";
     if (name === "home") {
       hideRed();
       setAwake(false);
@@ -1092,23 +1129,27 @@ input{ caret-color: var(--ice); }
     } else if (name === "nmap") {
       redScreenEl.hidden = true;
       setAwake(false);
+    } else if (name === "term2") {
+      redScreenEl.hidden = true;
+      setAwake(false);
     }
   }
 
   /* ¥01= PAINTS THE VIRTUAL SCREEN. ¥01 = 01 × N: the bit string is
      N copies of "01", laid out in order, one bit per pixel, row by
      row over 5000 × 5000 pixels. Bit 0 is dark, bit 1 is lit; past
-     the end of the string the pixel stays dark. The four button
+     the end of the string the pixel stays dark. The five button
      regions are filled through this same pixel path (their rects
      override the bit string), and the real buttons sit on top of
      the painted regions. The display canvas samples every 10th
      virtual pixel in each direction (500 × 500 shown of 5000 × 5000). */
   var PIXEL_W = 5000, PIXEL_TOTAL = 25000000;
   var paintRects = [
-    { x0: 500, y0: 350, x1: 4500, y1: 1150, fill: [230, 51, 76], edge: [255, 255, 255] },
-    { x0: 500, y0: 1450, x1: 4500, y1: 2250, fill: [24, 84, 170], edge: [255, 255, 255] },
-    { x0: 500, y0: 2550, x1: 4500, y1: 3350, fill: [122, 62, 204], edge: [255, 255, 255] },
-    { x0: 500, y0: 3650, x1: 4500, y1: 4450, fill: [16, 122, 96], edge: [255, 255, 255] }
+    { x0: 500, y0: 200, x1: 4500, y1: 950, fill: [230, 51, 76], edge: [255, 255, 255] },
+    { x0: 500, y0: 1150, x1: 4500, y1: 1900, fill: [24, 84, 170], edge: [255, 255, 255] },
+    { x0: 500, y0: 2100, x1: 4500, y1: 2850, fill: [122, 62, 204], edge: [255, 255, 255] },
+    { x0: 500, y0: 3050, x1: 4500, y1: 3800, fill: [16, 122, 96], edge: [255, 255, 255] },
+    { x0: 500, y0: 4000, x1: 4500, y1: 4750, fill: [212, 160, 32], edge: [255, 255, 255] }
   ];
   function yenPixelAt(x, y) {
     for (var r = 0; r < paintRects.length; r++) {
@@ -1631,6 +1672,18 @@ input{ caret-color: var(--ice); }
   document.getElementById("homeBtnCall").addEventListener("click", function () { eqInputEl.value = "=call"; runEq(); });
   document.getElementById("homeBtnShoot").addEventListener("click", function () { eqInputEl.value = "=shoot"; runEq(); });
   document.getElementById("homeBtnNmap").addEventListener("click", function () { eqInputEl.value = "=nmap"; runEq(); });
+  document.getElementById("homeBtnTerm2").addEventListener("click", function () { eqInputEl.value = "=terminal2"; runEq(); });
+  document.getElementById("term2HomeBtn").addEventListener("click", function () { eqInputEl.value = "=home"; runEq(); });
+  term2OpenBtnEl.addEventListener("click", function () {
+    var opened = window.open(CLOUD_SHELL_URL, "_blank", "noopener");
+    if (opened) {
+      term2StatusEl.textContent = "Real terminal opened in a new tab \u00b7 sign in with your Gmail, then type the two lines shown";
+      eqPrint("=terminal2 \u00b7 real terminal opened in a new tab");
+    } else {
+      term2StatusEl.textContent = "The browser blocked the new tab \u00b7 type this link by hand: https://shell.cloud.google.com";
+      eqPrint("=terminal2 \u00b7 new tab blocked \u00b7 type the link by hand: https://shell.cloud.google.com");
+    }
+  });
   document.getElementById("nmapHomeBtn").addEventListener("click", function () { eqInputEl.value = "=home"; runEq(); });
   nmapScanBtnEl.addEventListener("click", startNmapScan);
   nmapStopBtnEl.addEventListener("click", function () { stopNmapScan("stopped by you"); });
@@ -1929,6 +1982,19 @@ input{ caret-color: var(--ice); }
     eqPrint("=nmap STOPPED \u00b7 " + reason);
   }
 
+  /* =terminal2: Terminal 2 is a REAL Linux terminal, opened in a
+     new tab at Google Cloud Shell. This page cannot run a shell
+     itself, so the button opens the real thing and says so. pip,
+     python, and downloads run there for real. */
+  function openTerm2() {
+    if (sendState) stopSend("new =system command");
+    if (nmapState) stopNmapScan("new =system command");
+    showScreen("term2");
+    term2StatusEl.textContent = "Tap OPEN REAL TERMINAL \u00b7 sign in with your Gmail \u00b7 then type the two lines shown";
+    eqPrint("=terminal2 \u00b7 real Linux terminal \u00b7 opens in a new tab");
+    setEqStatus("terminal 2 \u00b7 real Linux \u00b7 pip and python run there");
+  }
+
   function openCall(ip) {
     /* =call screen: its own screen, no 7-button grid. IP + message +
        TEXT and CALL packet buttons, all through the =call send code. */
@@ -1941,6 +2007,7 @@ input{ caret-color: var(--ice); }
     homeScreenEl.hidden = true;
     freqScreenEl.hidden = true;
     nmapScreenEl.hidden = true;
+    term2ScreenEl.hidden = true;
     redScreenEl.hidden = false;
     redScreenEl.classList.remove("ipopen");
     setAwake(false);   // the text/call screen and ip bar own the display
@@ -1973,7 +2040,7 @@ input{ caret-color: var(--ice); }
   saveEqualsLanguage();
   setEqStatus("=system · type the command, then RUN =SYSTEM");
   eqPrint("=system · terminal ready · type a = command, then RUN =SYSTEM");
-  eqPrint("known: =alienX · =search · =alienos · =call · =nmap · ¥01= · =abcdefghijk · =home · =terminal · =text · =shoot · start.1=1+1+1+1+1+1+1+.+1=x7 · or a = level / tone line");
+  eqPrint("known: =alienX · =search · =alienos · =call · =nmap · =terminal2 · ¥01= · =abcdefghijk · =home · =terminal · =text · =shoot · start.1=1+1+1+1+1+1+1+.+1=x7 · or a = level / tone line");
   showScreen("home");
 })();
 </script>
