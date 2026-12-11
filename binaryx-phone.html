@@ -146,141 +146,11 @@
     border-color: rgba(255, 255, 255, .7);
   }
 
-  /* Floating status bar over the pixel field. */
-  .topbar {
-    position: absolute; top: 8px; left: 8px; right: 8px; z-index: 13;
-    display: flex; gap: 7px; align-items: stretch;
-    padding: 7px;
-    background: var(--glass), rgba(13, 15, 20, .82);
-    border: 1px solid var(--line); border-radius: 20px;
-    box-shadow: var(--shadow-panel), inset 0 1px 0 rgba(255, 255, 255, .12);
-    -webkit-backdrop-filter: blur(22px) saturate(150%);
-    backdrop-filter: blur(22px) saturate(150%);
-    transform: translateY(-135%); opacity: 0; visibility: hidden; pointer-events: none;
-    transition: transform .28s cubic-bezier(.32, .9, .3, 1), opacity .2s ease, visibility .28s;
-  }
-  .app.awake .topbar { transform: none; opacity: 1; visibility: visible; pointer-events: auto; }
-  .topcode {
-    flex: 1 1 auto; min-width: 0; overflow: hidden; padding: 5px 11px 6px;
-    background: var(--field); border: 1px solid rgba(255, 255, 255, .07);
-    border-radius: 13px; box-shadow: inset 0 2px 10px rgba(0, 0, 0, .55);
-  }
-  #topMeta {
-    font-size: 9.5px; font-weight: 600; letter-spacing: .14em; color: var(--faint);
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  }
-  #topCode {
-    font-family: var(--mono); font-size: 11.5px; line-height: 1.35;
-    letter-spacing: .05em; color: #d9e6f2;
-    white-space: nowrap; overflow: hidden;
-  }
-  .topbar button {
-    flex: none; min-height: 40px; padding: 0 14px; border-radius: 13px;
-    font-size: 11px; font-weight: 700; letter-spacing: .12em;
-  }
-  #engineToggle {
-    background: var(--primary-face); color: #fff;
-    border-color: rgba(255, 140, 155, .45);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 8px 20px rgba(200, 30, 54, .30);
-  }
-  #engineToggle.start { background: var(--key-face); color: var(--ink); border-color: var(--line); box-shadow: var(--shadow-key); }
 
-  /* ¥ RUN: smoked-glass instrument card under the status bar. */
-  .yenrun {
-    position: absolute; z-index: 11;
-    top: calc(70px + env(safe-area-inset-top)); left: 8px; right: 8px;
-    max-height: 124px; overflow-y: auto; overscroll-behavior: contain;
-    touch-action: pan-y; scrollbar-width: none;
-    padding: 12px 15px 13px; border-radius: 20px;
-    background: var(--glass), rgba(10, 12, 17, .84); color: var(--ink);
-    border: 1px solid var(--line);
-    box-shadow: var(--shadow-panel), inset 0 1px 0 rgba(255, 255, 255, .11);
-    -webkit-backdrop-filter: blur(22px) saturate(150%);
-    backdrop-filter: blur(22px) saturate(150%);
-  }
-  .app.alien-open .yenrun {
-    top: auto; bottom: 88px; left: 10px; right: 10px; z-index: 16;
-    max-height: 74px; padding: 8px 15px 9px; border-radius: 18px;
-  }
-  .app.alien-open .yenrun h2 { display: inline; margin-right: 12px; }
-  .app.alien-open #yenLine { display: inline; font-size: 17px; }
-  .app.alien-open #yenRow { max-height: 16px; margin-top: 2px; }
-  .yenrun h2 {
-    margin: 0 0 3px; font-size: 10.5px; font-weight: 700;
-    letter-spacing: .30em; color: var(--ice);
-  }
-  #yenLine {
-    font-family: var(--mono); font-size: 21px; font-weight: 700;
-    letter-spacing: .03em; font-variant-numeric: tabular-nums;
-  }
-  #yenRow {
-    margin-top: 4px; max-height: 42px; overflow-y: auto;
-    font-family: var(--mono); font-size: 11px; line-height: 1.5;
-    word-break: break-all; color: #c8d4e0;
-  }
-  #yenLabel { margin-top: 3px; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
-  #translateBox, #yenLiveBox {
-    margin-top: 9px; border-top: 1px solid rgba(255, 255, 255, .08); padding-top: 8px;
-  }
-  #translateHead, #yenLiveHead {
-    font-size: 9.5px; font-weight: 700; letter-spacing: .26em; color: var(--faint);
-  }
-  #translateLine {
-    margin-top: 3px; font-family: var(--mono); font-size: 11px; line-height: 1.5;
-    word-break: break-all; color: #e8eef4;
-  }
-  #translateNote, #yenLiveNote, .yennote {
-    margin: 4px 0 0; font-size: 10.5px; line-height: 1.55; color: var(--muted);
-  }
-  #yenLiveN {
-    margin-top: 3px; font-family: var(--mono); font-size: 19px; font-weight: 700;
-    letter-spacing: .03em; word-break: break-all; font-variant-numeric: tabular-nums;
-  }
-  #yenLiveExact, #yenLiveParallel {
-    margin-top: 3px; font-size: 11px; line-height: 1.5;
-    word-break: break-all; color: #c8d4e0;
-  }
 
-  .vault {
-    position: absolute; inset: 0; z-index: 12; overflow-y: auto;
-    overscroll-behavior: contain; touch-action: pan-y;
-    padding: calc(76px + env(safe-area-inset-top)) 18px 440px;
-    background:
-      radial-gradient(100% 55% at 85% -5%, rgba(24, 84, 170, .20), transparent 60%),
-      radial-gradient(90% 50% at 0% 0%, rgba(190, 24, 48, .14), transparent 55%),
-      linear-gradient(180deg, #10131a, #090b0f 55%);
-  }
-  .vault-head { display: flex; gap: 10px; align-items: flex-start; justify-content: space-between; }
-  .vault h2 { margin: 0; font-size: 19px; font-weight: 700; letter-spacing: .22em; }
-  #vaultStats { margin: 5px 0 0; font-size: 11.5px; line-height: 1.55; color: var(--muted); }
-  .vault button { min-height: 42px; padding: 0 16px; flex: none; font-size: 11px; font-weight: 700; letter-spacing: .12em; }
-  .vault-open { display: flex; gap: 8px; margin: 16px 0 12px; }
-  .vault-open input {
-    flex: 1 1 auto; min-width: 0; min-height: 46px; padding: 0 14px;
-    background: var(--field); border: 1px solid var(--line); border-radius: 14px;
-    box-shadow: inset 0 2px 10px rgba(0, 0, 0, .5);
-    font-size: 15px; outline: 0;
-  }
-  .vault-open input::placeholder { color: var(--faint); }
-  .file-detail {
-    background: var(--glass), rgba(255, 255, 255, .02);
-    border: 1px solid var(--line); border-radius: 16px;
-    padding: 13px 15px; margin-bottom: 14px;
-    font-family: var(--mono); font-size: 11.5px; line-height: 1.7; word-break: break-all;
-  }
-  .file-detail .bits { letter-spacing: .06em; }
-  .file-detail button { margin-top: 9px; font-family: var(--sans); }
-  .vault h3 {
-    margin: 14px 0 7px; font-size: 10.5px; font-weight: 700;
-    letter-spacing: .24em; color: var(--faint);
-  }
-  .filerow {
-    display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 10px; align-items: center;
-    padding: 9px 2px; border-bottom: 1px solid rgba(255, 255, 255, .07);
-  }
-  .filerow .fname { font-family: var(--mono); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .filerow .fswap { font-size: 10.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .vault-note { margin: 16px 0 0; font-size: 11.5px; line-height: 1.6; color: var(--muted); }
+
+
+
 
   .fxpanel {
     display: none; position: absolute; z-index: 11;
@@ -430,6 +300,11 @@
     min-height: 37px; border-radius: 11px;
     font-family: var(--mono); font-size: 13px; font-weight: 700; color: #d7e4f0;
   }
+  .eqwide { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .eqwide button {
+    min-height: 45px; padding: 0 2px; border-radius: 13px;
+    font-family: var(--mono); font-weight: 700; font-size: 14px; letter-spacing: .12em;
+  }
   .eqlang {
     font-size: 11px; line-height: 1.62; color: #d5dde6;
     background: var(--field); border: 1px solid rgba(255, 255, 255, .08);
@@ -441,8 +316,7 @@
   .eqlang .ex { color: var(--ice); }
 
   .redscreen {
-    /* Above the ¥ RUN panel (z 11): the ip bar must never be buried
-       under it when =call / =x7 / 8.4 PULSES asks for the ip. */
+    /* The ip bar must never be buried when =call / =x7 / 8.4 PULSES asks for the ip. */
     position: absolute; inset: 0; z-index: 12;
     display: flex; flex-direction: column; gap: 11px;
     padding: 14px 12px calc(14px + env(safe-area-inset-bottom));
@@ -516,47 +390,16 @@
     font-weight: 700; font-size: 12px; letter-spacing: .20em;
   }
 
-  .navcounters {
-    min-height: 15px; font-family: var(--mono); font-size: 10px; color: var(--faint);
-    text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  }
-  .navgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin: 9px 0 3px; }
-  .navgrid button { min-height: 52px; padding: 0 4px; font-weight: 700; font-size: 12px; letter-spacing: .06em; }
-  .alpharow { display: grid; grid-template-columns: repeat(13, 1fr); gap: 4px; margin: 7px 0; }
-  .alpharow button {
-    min-height: 41px; padding: 0; border-radius: 11px;
-    font-family: var(--mono); font-weight: 700; font-size: 13px;
-  }
-  .lenrow { display: grid; grid-template-columns: repeat(13, 1fr); gap: 4px; margin: 7px 0; }
-  .lenrow button {
-    min-height: 37px; padding: 0; border-radius: 10px;
-    font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--muted);
-  }
-  .lenrow button[aria-pressed="true"] {
-    background: linear-gradient(180deg, #ffffff, #ccd5df); color: var(--active-ink);
-    border-color: rgba(255, 255, 255, .7);
-  }
+
   .panelhead { display: flex; gap: 10px; align-items: flex-start; justify-content: space-between; }
   .panelhead h2 { margin: 2px 0 5px; font-size: 14px; font-weight: 700; letter-spacing: .18em; }
   .panelhead button {
     min-height: 40px; padding: 0 15px; flex: none; border-radius: 13px;
     font-size: 11px; font-weight: 700; letter-spacing: .12em;
   }
-  .navpanel p, .detailpanel p { font-size: 12px; line-height: 1.62; color: var(--muted); }
-  .navpanel p b, .detailpanel p b { color: var(--ink); }
-  .sectionword {
-    font-family: var(--mono); font-size: 11px; line-height: 1.65;
-    word-break: break-all; margin: 7px 0; color: #cfdae5;
-  }
-  .jumpRow { display: flex; gap: 8px; margin: 9px 0 3px; }
-  .jumpRow input {
-    flex: 1 1 auto; min-width: 0; min-height: 46px; padding: 0 14px;
-    background: var(--field); border: 1px solid var(--line); border-radius: 14px;
-    box-shadow: inset 0 2px 10px rgba(0, 0, 0, .5);
-    font-size: 15px; outline: 0;
-  }
-  .jumpRow input::placeholder { color: var(--faint); }
-  .jumpRow button { flex: none; min-height: 46px; padding: 0 16px; font-weight: 700; font-size: 11px; letter-spacing: .1em; }
+  .detailpanel p { font-size: 12px; line-height: 1.62; color: var(--muted); }
+  .detailpanel p b { color: var(--ink); }
+
   .widebtn { width: 100%; min-height: 48px; margin: 7px 0; font-weight: 700; font-size: 12px; letter-spacing: .12em; }
   .detailtable { font-size: 11px; line-height: 1.55; }
   .detailrow {
@@ -764,7 +607,6 @@
     .keyboard { left: 12px; right: 12px; }
   }
   @media (max-width: 430px) {
-    .topbar button { padding: 0 10px; font-size: 10px; }
     #run, .bigRun { font-size: 12.5px; letter-spacing: .15em; }
     .keys button { min-height: 62px; }
     .keys .digit { font-size: 31px; }
@@ -774,7 +616,7 @@
     .alienBar button { font-size: 9.5px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .keyboard, .topbar, button, .alienTag, .alienPill { transition: none; }
+    .keyboard, button, .alienTag, .alienPill { transition: none; }
     .shake { animation: none; }
   }
 </style>
@@ -787,89 +629,7 @@
     <canvas id="pixels"></canvas>
     <canvas id="printLayer" aria-hidden="true"></canvas>
 
-    <div class="topbar" id="topbar" aria-hidden="false">
-      <div class="topcode" aria-label="alienX 0 1 code running">
-        <div id="topMeta"></div>
-        <div id="topCode"></div>
-      </div>
-      <button id="engineToggle" type="button" aria-pressed="true"
-        aria-label="Stop or start the combination code">&#9632; STOP</button>
-      <button id="filesBtn" type="button" aria-expanded="false"
-        aria-label="Open the place where all saved files are stored">FILES</button>
-    </div>
-
-    <div class="yenrun" id="yenRunPanel" aria-label="Yen run panel: 01 equals N, running continuously">
-      <h2>&yen; RUN</h2>
-      <div id="yenLine">01=1</div>
-      <div id="yenRow" aria-label="Zeros and ones, one bit per pixel">0</div>
-      <div id="yenLabel">1 pixels</div>
-      <p class="yennote">01=N stands for N zeros and ones — one bit per pixel. The last number is erased and replaced with the next higher number, over and over, from the moment this page opens. Runs on its own; the STOP/START button above only stops the main combination engine. N is saved, so a reload picks up from N, never back to 1. Text and 0/1 only — no image or video here. alienX only talks to the device it is on when you tap, or when it needs that device's hardware. Nothing goes out on its own.</p>
-      <p class="yennote">alienX is its own unique emulator.</p>
-      <div id="translateBox" aria-label="Translation to regular binary for the current view">
-        <div id="translateHead">TRANSLATION · REGULAR BINARY</div>
-        <div id="translateLine"></div>
-        <div id="translateNote">Shows the current view only. The full 25,000,000-pixel translation cannot fit on one screen.</div>
-      </div>
-      <div id="yenLiveBox" aria-label="Live yen number from the machine behind the phone">
-        <div id="yenLiveHead">&#165; LIVE &middot; FROM THE MACHINE</div>
-        <div id="yenLiveN">&yen;01 = 01 &times; &hellip;</div>
-        <div id="yenLiveExact">Loading the machine&rsquo;s &#165; number&hellip;</div>
-        <div id="yenLiveParallel"></div>
-        <div id="yenLiveNote">Estimate — rises at the last measured rate between syncs. The exact value is the last synced value above. Pictures are drawn from their numbers here; the files are made by the machine behind the phone. This page does not write files and does not run when closed.</div>
-      </div>
-    </div>
-
-    <div class="vault" id="vault" hidden aria-label="Saved combination files">
-      <div class="vault-head">
-        <div>
-          <h2>FILES</h2>
-          <p id="vaultStats">0 files saved</p>
-        </div>
-        <button id="vaultClose" type="button">CLOSE</button>
-      </div>
-      <div class="vault-open">
-        <input id="fileNo" type="text" inputmode="numeric" autocomplete="off"
-               placeholder="Open saved file by number">
-        <button id="fileOpen" type="button">OPEN FILE</button>
-      </div>
-      <div class="file-detail" id="fileDetail" hidden></div>
-      <h3>LATEST SAVED</h3>
-      <div id="fileList"></div>
-      <p class="vault-note">Files here are rebuilt exactly from the combination number — the canonical counting record. All 2^25,000,000 combinations can never all be stored; the runner saves sampled files to Google Drive. Download any file to keep it on your phone.</p>
-    </div>
-
     <div class="fxpanel" id="fxpanel" aria-label="Graphics techniques built into the virtual pixels"></div>
-
-    <div class="fxpanel navpanel" id="navPanel" aria-label="Navigation, sections, alphabet switches, window length">
-      <div class="panelhead">
-        <h2>NAV · SECTIONS · ABC</h2>
-        <button id="navClose" type="button">CLOSE</button>
-      </div>
-      <div class="sectionword" id="sectionWord"></div>
-      <p><b>LEFT / RIGHT</b> move across the 26 positions. <b>DOWN</b> only works after a full sweep across the window — every position visited. <b>UP</b> goes back a section. Hold a button to keep travelling. Jumping whole sections counts as steps travelled too.</p>
-      <div class="navgrid" role="group" aria-label="Move left, right, up, down">
-        <button id="navLeft" type="button" aria-label="Move left one position">&#9664; LEFT</button>
-        <button id="navRight" type="button" aria-label="Move right one position">RIGHT &#9654;</button>
-        <button id="navUp" type="button" aria-label="Move up one section">&#9650; UP</button>
-        <button id="navDown" type="button" aria-label="Move down one section, only after a full sweep">&#9660; DOWN</button>
-      </div>
-      <h3>WINDOW LENGTH · 1 TO 26 BITS</h3>
-      <div class="lenrow" id="lenRow" role="group" aria-label="Window length in bits"></div>
-      <p>Counting by 1 walks all 2^n combinations for the chosen length, then DOWN advances a section. Any length under 26 works the same way, left and right included.</p>
-      <h3>ALPHABET · TAP A LETTER TO SWITCH ITS 01 WITH THE NEXT ONE</h3>
-      <div class="alpharow" id="alphaRow" role="group" aria-label="Alphabet switches A to Z"></div>
-      <button id="sweepBtn" class="widebtn" type="button">SWEEP A &#8594; Z</button>
-      <p>Letter <b>A</b> swaps positions 0 and 1, <b>B</b> swaps 1 and 2, and so on through the window; the last letter wraps to position 0. Tap the letters one after another, A to Z, to sweep every swap.</p>
-      <h3>JUMP SECTIONS</h3>
-      <div class="jumpRow">
-        <input id="jumpInput" type="text" inputmode="numeric" autocomplete="off" placeholder="Sections to jump">
-        <button id="jumpBtn" type="button">JUMP DOWN</button>
-      </div>
-      <h3>DETAIL COLORS</h3>
-      <button id="detailToggle" class="widebtn" type="button">DETAIL COLORS: ON</button>
-      <p>Always on: each pixel draws a combination of colors, shades and details from the 450-entry table. There is no off state.</p>
-      <p><b>Honest limit:</b> all 2^25,000,000 combinations of the 5,000 × 5,000 screen can never finish and can never all be saved. The engine counts live, the vault rebuilds any combination number exactly, and the runner saves sampled files to Google Drive.</p>
-    </div>
 
     <div class="fxpanel detailpanel" id="detailPanel" aria-label="450 colors and details inside each pixel">
       <div class="panelhead">
@@ -886,7 +646,7 @@
       <div class="ippanel" id="ipPanel" hidden>
         <div class="ipLabel" id="ipLabel">IP — BUTTON 1</div>
         <div class="ipRow">
-          <input id="ipInput" type="text" inputmode="url" autocomplete="off"
+          <input id="ipInput" type="text" readonly inputmode="none" autocomplete="off"
                  autocapitalize="off" spellcheck="false" placeholder="192.168.1.1"
                  aria-label="IP address">
           <button id="ipEnter" type="button">ENTER</button>
@@ -909,13 +669,13 @@
       <canvas id="alienCanvas" aria-hidden="true"></canvas>
       <div class="alienHud" aria-hidden="true">
         <span class="alienPill red" id="alienCodePill">=alienX · PUSH 70&times;</span>
-        <span class="alienPill" id="alienYenPill">&yen;01=01&times;1</span>
+        <span class="alienPill" id="alienYenPill">&yen;01=01&times;N</span>
       </div>
       <form class="alienSearch" id="alienSearchForm"
         aria-label="alienX search bar. Type words to search the internet, or paste a link to open it. Paste a file link and push download to save it through the browser.">
         <div class="alienSearchLabel"><span>alienX SEARCH</span><span>internet · download</span></div>
         <div class="alienSearchRow">
-          <input id="alienSearchInput" type="search" autocomplete="off"
+          <input id="alienSearchInput" type="search" readonly inputmode="none" autocomplete="off"
             autocapitalize="off" spellcheck="false"
             placeholder="Search the internet, or paste a link"
             aria-label="Search words, or a link to open or download">
@@ -933,7 +693,7 @@
       </form>
       <div class="alienOs" id="alienOsPanel" hidden aria-label="Alien OS panel">
         <h2>ALIEN OS</h2>
-        <p><b>Running now in this page:</b> the 5,000 &times; 5,000 virtual pixels, the equals language (=alienX, =call, =search, ¥01=, tones A&ndash;K), the ¥ counter, FILES rebuilt from their numbers, and this search/download bar.</p>
+        <p><b>Running now in this page:</b> the 5,000 &times; 5,000 virtual pixels, the equals language (=alienX, =call, =search, ¥01=, tones A&ndash;K), and this search/download bar.</p>
         <p id="alienOsNet">Network: checking&hellip;</p>
         <p id="alienOsYen">¥01 = 01 &times; &hellip;</p>
         <p id="alienOsStorage">Storage: checking what this browser reports&hellip;</p>
@@ -988,7 +748,7 @@
       </div>
       <label class="termline" id="termline" aria-label="alienX code line">
         <span class="prompt" aria-hidden="true">&gt;_</span>
-        <input id="code" type="text" size="1" readonly
+        <input id="code" type="text" size="1" readonly inputmode="none"
                autocomplete="off" spellcheck="false" value=""
                placeholder="0101010101" aria-label="alienX code, only 0 and 1">
       </label>
@@ -1012,11 +772,8 @@
         <button id="hideBtn" type="button" aria-label="Hide keyboard">&#9660; HIDE</button>
       </div>
       <div class="deckrow2 three">
-        <button id="navPanelBtn" type="button" aria-expanded="false">NAV · ABC</button>
         <button id="detailPanelBtn" type="button" aria-expanded="false">DETAILS · 450</button>
-        <button id="sweepBtn2" type="button">SWEEP A→Z</button>
       </div>
-      <div class="navcounters" id="navCounters"></div>
       <div id="status">Write only 0 and 1, then RUN PROGRAM</div>
     </div>
 
@@ -1044,7 +801,7 @@
       </div>
       <label class="termline" id="eqline" aria-label="=system command line">
         <span class="prompt" aria-hidden="true">=_</span>
-        <input id="eqInput" type="text" size="1" readonly
+        <input id="eqInput" type="text" size="1" readonly inputmode="none"
                autocomplete="off" spellcheck="false" value=""
                placeholder="start.1=1+1+1+1+1+1+1+.+1=x7"
                aria-label="=system command">
@@ -1102,6 +859,10 @@
         <button type="button" data-eqkey="y">Y</button>
         <button type="button" data-eqkey="z">Z</button>
       </div>
+      <div class="eqwide" role="group" aria-label="Space and enter keys">
+        <button type="button" id="eqSpace" aria-label="Space">SPACE</button>
+        <button type="button" id="eqEnter" aria-label="Enter, run the command">ENTER &#9166;</button>
+      </div>
       <button id="eqRun" class="bigRun" type="button">RUN =SYSTEM</button>
       <div class="deckrow2 three">
         <button id="term1Switch" type="button" aria-label="Switch back to Terminal 1">0·1 TERMINAL 1</button>
@@ -1142,7 +903,6 @@
   var printGrid = null;
   var appEl = document.getElementById("app");
   var keyboardEl = document.getElementById("keyboard");
-  var topbarEl = document.getElementById("topbar");
   var statusEl = document.getElementById("status");
   var codeEl = document.getElementById("code");
   var panelEl = document.getElementById("fxpanel");
@@ -1191,9 +951,7 @@
     awake = !!on;
     appEl.classList.toggle("awake", awake);
     keyboardEl.setAttribute("aria-hidden", awake ? "false" : "true");
-    topbarEl.setAttribute("aria-hidden", awake ? "false" : "true");
     if (awake) {
-      refreshTop();
       if (focusIt !== false) {
         try { (terminalMode === 2 ? eqInputEl : codeEl).focus({ preventScroll: true }); }
         catch (err) { (terminalMode === 2 ? eqInputEl : codeEl).focus(); }
@@ -1215,7 +973,7 @@
     if (awake || alienOpen) return;
     var t = e && e.target;
     if (t && t !== redScreenEl && t !== redButtonsEl && t.closest &&
-        t.closest("#redScreen, #vault, #fxpanel, .topbar, button, input")) return;
+        t.closest("#redScreen, #fxpanel, button, input")) return;
     setAwake(true);
     if (terminalMode === 2) {
       setEqStatus("=system · type the command, then RUN =SYSTEM · prints go to Terminal 1");
@@ -1420,88 +1178,6 @@
     return t ? t.data[(y - ty * TILE) * TILE + (x - tx * TILE)] : 0;
   }
 
-  /* ---------------- ¥ RUN paint layer ----------------
-     Every bit the ¥ counter produces paints one pixel on the
-     virtual screen, in order, 26 across, then down to the next
-     row, wrapping within the 5,000 rows. Each painted pixel
-     draws ONLY its counter-selected detail color from the
-     450-entry table — a bit value never decides black or
-     white. Each counter value selects a whole COMBINATION of
-     colors/details inside the one pixel (finish + shade +
-     texture, blended by comboFor), so different numbers give
-     different combinations in that same pixel. Kept as its own
-     layer over the base tiles so the detail paint is never
-     recolored and never erased by the counted-window strip.
-     Stored values: (bit * 450 + detailIdx) + 1, 1..900;
-     0 = not painted yet. */
-  var yenTiles = new Map();
-  var yenMaxY = -1;
-  /* Every counter value selects its own pixel configuration: the
-     position comes from the bit-stream index p, and the detail /
-     color comes from the 450-entry table, selected by the counter
-     itself — detailIndex(position, bit) shifted by p, mod 450 —
-     so each N paints a different pixel/detail/color combination.
-     Stored per cell: (bit * 450 + detailIdx) + 1, 1..900. */
-  function yenDetailIdx(p, x, y, bit) {
-    return (detailIndex(x, y, bit) + p) % 450;
-  }
-  function yenPaintBitAt(p) {
-    var x = p % 26, y = (((p / 26) | 0) % V), bit = p % 2;
-    var tx = (x / TILE) | 0, ty = (y / TILE) | 0, k = tileKey(tx, ty);
-    var t = yenTiles.get(k);
-    if (!t) { t = { data: new Uint16Array(TILE * TILE), pdata: new Uint32Array(TILE * TILE) }; yenTiles.set(k, t); }
-    if (!t.pdata) t.pdata = new Uint32Array(TILE * TILE);
-    var cell = (y - ty * TILE) * TILE + (x - tx * TILE);
-    t.data[cell] = bit * 450 + yenDetailIdx(p, x, y, bit) + 1;
-    t.pdata[cell] = p >>> 0;
-    if (y > yenMaxY) yenMaxY = y;
-  }
-  function yenCellAt(x, y) {
-    var tx = (x / TILE) | 0, ty = (y / TILE) | 0;
-    var t = yenTiles.get(tileKey(tx, ty));
-    if (!t) return 0;
-    return t.data[(y - ty * TILE) * TILE + (x - tx * TILE)];
-  }
-  function yenPaintedBitAt(p) {
-    var v = yenCellAt(p % 26, (((p / 26) | 0) % V));
-    return v === 0 ? -1 : ((v - 1) / 450) | 0;
-  }
-  function yenDetailAt(x, y) {
-    var v = yenCellAt(x, y);
-    return v === 0 ? -1 : (v - 1) % 450;
-  }
-  function drawYenLayer(ctx, W, H) {
-    if (yenTiles.size === 0) return;
-    var size = Math.max(1, cam.scale * dpr);
-    var ceil = Math.ceil(size);
-    try { ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over"; } catch (e) {}
-    yenTiles.forEach(function (t, k) {
-      var tx = Math.floor(k / 64), ty = k % 64, d = t.data;
-      var rowTop = ty * TILE;
-      if (rowTop > yenMaxY) return;
-      var rowLim = Math.min(TILE, yenMaxY - rowTop + 1);
-      for (var oy = 0; oy < rowLim; oy++) {
-        var vy = rowTop + oy;
-        var dy = Math.floor((vy - cam.cy) * cam.scale * dpr + H / 2);
-        if (dy < -size || dy >= H) continue;
-        var base = oy * TILE;
-        for (var ox = 0; ox < 26; ox++) {
-          var v = d[base + ox];
-          if (!v) continue;
-          var vx = tx * TILE + ox;
-          var dx = Math.floor((vx - cam.cx) * cam.scale * dpr + W / 2);
-          if (dx < -size || dx >= W) continue;
-          var bit = ((v - 1) / 450) | 0;
-          var combo = comboFor(t.pdata ? t.pdata[base + ox] : 0, vx, vy, bit);
-          var dEnt = { hex: combo.hex, finish: combo.finish };
-          ctx.fillStyle = dEnt.hex;
-          ctx.fillRect(dx, dy, ceil, ceil);
-          if (size >= 12) detailMark(ctx, dx, dy, ceil, dEnt.finish);
-        }
-      }
-    });
-  }
-
   /* ---------------- color helpers ---------------- */
   function hsl(h, s, l) {
     h = ((h % 360) + 360) % 360 / 360;
@@ -1649,7 +1325,6 @@
         }
       }
     });
-    drawYenLayer(ctx, W, H);
   }
   function render() {
     frameNo++;
@@ -2081,7 +1756,6 @@
       cg.addColorStop(0, "rgba(0,0,0,0)"); cg.addColorStop(1, "rgba(0,0,0,0.72)");
       ctx.fillStyle = cg; ctx.fillRect(0, 0, W, H);
     }
-    drawYenLayer(ctx, W, H);
   }
 
   var lastAnim = 0;
@@ -2293,7 +1967,7 @@
   chinEl.addEventListener("click", wakeFromTouch);
   document.addEventListener("keydown", function (e) {
     if (!awake) return;
-    if (e.target && (e.target.id === "fileNo" || e.target.id === "ipInput" ||
+    if (e.target && (e.target.id === "ipInput" ||
         e.target.id === "alienSearchInput")) return;
     if (terminalMode === 2) {
       if (e.key === "Enter") { e.preventDefault(); runEq(); }
@@ -2322,125 +1996,7 @@
     setTerm("CLEAR · all 25,000,000 pixels = 0 · write alienX and RUN");
   });
 
-  /* ---------------- RUN PROGRAM ----------------
-     Only 0 and 1. No separators. A square count of bits (25, 100,
-     and so on) prints as a square; any other count wraps to fit. */
-  var running = false;
-  function runProgram() {
-    if (running) return;
-    var bits = (codeEl.value || "").replace(/[^01]/g, "");
-    if (codeEl.value !== bits) codeEl.value = bits;
-    if (!bits.length) {
-      codeEl.classList.remove("shake"); void codeEl.offsetWidth;
-      codeEl.classList.add("shake");
-      setStatus("Write only 0 and 1 on the terminal line");
-      setTerm("Nothing to run · write only 0 and 1");
-      codeEl.focus();
-      return;
-    }
-    var w, h, root = Math.sqrt(bits.length);
-    if (root === Math.floor(root)) { w = h = root; }
-    else {
-      w = clamp(Math.ceil(Math.sqrt(bits.length * cssW / cssH)), 1, V);
-      h = Math.ceil(bits.length / w);
-    }
-    var x0 = Math.round(V / 2 - w / 2), y0 = Math.round(V / 2 - h / 2);
-    for (var y = 0; y < h; y++) fillRun(y0 + y, x0, x0 + w - 1, 0);
-    recountTouched();
-    // every printed pixel paints its own detail color
-    printGrid = { x0: x0, y0: y0, w: w, h: h,
-                  bits: new Uint8Array(bits.length),
-                  births: new Float64Array(bits.length), revealed: 0 };
-    for (var bi = 0; bi < bits.length; bi++)
-      printGrid.bits[bi] = bits.charCodeAt(bi) === 49 ? 1 : 0;
 
-    running = true;
-    hideRed();
-    setAwake(false);
-    var fit = Math.min(cssW / (w * 1.7), cssH / (h * 1.7));
-    flyTo(V / 2, V / 2, clamp(fit, minScale(), 40), 350);
-    var cells = bits;
-    var i = 0, perFrame = Math.max(1, Math.ceil(cells.length / 18));
-    (function step() {
-      var end = Math.min(cells.length, i + perFrame);
-      for (; i < end; i++) {
-        setPixel(x0 + (i % w), y0 + ((i / w) | 0), cells.charCodeAt(i) === 49 ? 1 : 0);
-        printGrid.births[i] = performance.now() / 1000;
-      }
-      printGrid.revealed = end;
-      dirty = true;
-      setStatus("RUNNING · pixel " + fmt(i) + " of " + fmt(cells.length));
-      if (i < cells.length) { requestAnimationFrame(step); return; }
-      recountTouched(); running = false;
-      var ones = 0;
-      for (var si = 0; si < bits.length; si++) ones += printGrid.bits[si];
-      var rmsg = "RUN · " + fmt(ones) + " ones · " + fmt(bits.length - ones) +
-                " zeros · each paints its own detail color · " + fmt(w) + " \u00d7 " + fmt(h) +
-                " at centre (" + fmt(x0) + ", " + fmt(y0) + ")";
-      setStatus(rmsg); setTerm(rmsg + "\ndrag pan, pinch zoom");
-    })();
-  }
-  document.getElementById("run").addEventListener("click", runProgram);
-  codeEl.addEventListener("input", function () {
-    var caret = codeEl.selectionStart || 0;
-    var kept = codeEl.value.slice(0, caret).replace(/[^01]/g, "").length;
-    var clean = codeEl.value.replace(/[^01]/g, "");
-    if (clean !== codeEl.value) {
-      codeEl.value = clean;
-      codeEl.selectionStart = codeEl.selectionEnd = kept;
-    }
-  });
-
-    /* =====================================================================
-     COMBINATION ENGINE — 5,000 x 5,000, counting by 1.
-     N = 25,000,000 pixels. One binary digit stands for one pixel:
-     each 01 paints its own detail color from the 450-entry table.
-     The engine counts one big
-     binary number: counting by 1 through a window of n bits
-     (1..26, default 26) walks every one of the 2^n combinations
-     for that window, then DOWN moves to the next section. Each
-     section carries a header of literal control words: "DOWN"
-     (or "UP") written as ASCII bits, then the section number in
-     16 bits. The engine reads the header word to move on.
-     The engine counts in its own field: a 26-wide strip at the
-     left of the virtual screen, one row per section. It never
-     scrambles the program printed on the terminal screen.
-     Alphabet: letter button A swaps the bit at position 0 with
-     the bit at position 1, B swaps 1 with 2, and so on; Z swaps
-     position 25 with position 0 (wrap). Tapping A through Z in
-     order sweeps the swaps. Combined with counting and DOWN,
-     this walks all combinations.
-     FILES: combination files are rebuilt exactly from the
-     combination number (the canonical counting record). The
-     VM-side runner saves sampled files to Google Drive. All
-     2^25,000,000 combinations can never finish or fit anywhere;
-     that limit is stated in the vault and on the page.
-     ===================================================================== */
-  var NPIX = V * V, WINMAX = 26;
-
-  /* --- section headers: literal words UP / DOWN as ASCII bits --- */
-  function asciiBits(word) {
-    var s = "";
-    for (var i = 0; i < word.length; i++)
-      s += word.charCodeAt(i).toString(2).padStart(8, "0");
-    return s;
-  }
-  function headerBits(dir, section) {
-    return asciiBits(dir) + section.toString(2).padStart(16, "0");
-  }
-  function decodeHeader(bits) {
-    function readWord(s) {
-      var w = "";
-      for (var i = 0; i + 8 <= s.length; i += 8)
-        w += String.fromCharCode(parseInt(s.slice(i, i + 8), 2));
-      return w;
-    }
-    if (readWord(bits.slice(0, 32)) === "DOWN")
-      return { word: "DOWN", section: parseInt(bits.slice(32, 48), 2) };
-    if (readWord(bits.slice(0, 16)) === "UP")
-      return { word: "UP", section: parseInt(bits.slice(16, 32), 2) };
-    return { word: "?", section: NaN };
-  }
 
   /* --- 450 colors + surface details inside each pixel ---
      The table is real data: the screen draws from it. Each entry
@@ -2552,99 +2108,7 @@
       indices: [d0, d1, d2]
     };
   }
-  /* ---------------- PIXEL-BY-PIXEL SWEEP ORDER ----------------
-     Christopher's order (2026-12-08): one pixel at a time, 5000
-     across then down, 25,000,000 pixels total. For one pixel, the
-     address is "01" repeated: "01" gives its first color,
-     "0101" gives that SAME pixel another color, "010101" another,
-     in order, until every color/detail is done for it — then the
-     next pixel. The repetition count of "01" IS the color/detail
-     index (1-based); the combo number fed to comboFor is the
-     repetition minus one, so "01" -> combo #0, "0101" -> combo
-     #1, "010101" -> combo #2, same pixel, consecutive, in order.
-     A pixel is named by its POSITION (5000 across then down),
-     never by the window length. The step counter is the Yen
-     counter (Y01=S). Per pixel the sweep runs the FULL product:
-     every one of the 16,777,216 colors times every 3-entry mix of
-     the 450 detail entries: 1,528,823,808,000,000 combinations,
-     in order, color fastest. Identical to pixel_sweep.py in the
-     runner: same inputs -> same combination. */
-  var SWEEP_W = 5000, SWEEP_H = 5000;
-  var SWEEP_PIXELS = 25000000, SWEEP_COLORS = 1528823808000000;
-  function sweepStep(S) {
-    var s = BigInt(S) - 1n;
-    var perCycle = BigInt(SWEEP_PIXELS) * BigInt(SWEEP_COLORS);
-    var cycle = s / perCycle;
-    var rem = s % perCycle;
-    var q = Number(rem / BigInt(SWEEP_COLORS));
-    var c = Number(rem % BigInt(SWEEP_COLORS));
-    return { step: S, cycle: Number(cycle), q: q,
-             x: q % SWEEP_W, y: (q / SWEEP_W) | 0,
-             bit: q % 2, colorStep: c, repetitions: c + 1 };
-  }
-  function sweepCombo(S) {
-    /* Full-product decode: color step -> (rgb, d0, d1, d2), same
-       mixed-radix order as pixel_sweep.sweep_combo. The rendered
-       color IS the decoded color; detailHex is the average of the
-       three detail entries, same averaging as comboFor. */
-    var st = sweepStep(S);
-    var t = st.colorStep;
-    var rgb = t % 16777216; t = Math.floor(t / 16777216);
-    var d0 = t % 450; t = Math.floor(t / 450);
-    var d1 = t % 450; t = Math.floor(t / 450);
-    var d2 = t % 450;
-    function ch(d) {
-      var h = DETAIL[d].hex;
-      return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16),
-              parseInt(h.slice(5, 7), 16)];
-    }
-    var a = ch(d0), b = ch(d1), c = ch(d2);
-    function hx(v) {
-      var s = Math.round(v).toString(16);
-      return s.length < 2 ? "0" + s : s;
-    }
-    function hex6(v) {
-      var s = v.toString(16);
-      return "#" + ("000000" + s).slice(-6);
-    }
-    return { step: S, cycle: st.cycle, q: st.q, x: st.x, y: st.y,
-             bit: st.bit, colorStep: st.colorStep,
-             repetitions: st.repetitions,
-             hex: hex6(rgb),
-             detailHex: "#" + hx((a[0] + b[0] + c[0]) / 3) +
-                              hx((a[1] + b[1] + c[1]) / 3) +
-                              hx((a[2] + b[2] + c[2]) / 3),
-             finish: DETAIL[d0].finish, shade: DETAIL[d1].name,
-             texture: DETAIL[d2].finish, indices: [d0, d1, d2] };
-  }
-  function sweepStep(S) {
-    var s = BigInt(S) - 1n;
-    var perCycle = BigInt(SWEEP_PIXELS) * BigInt(SWEEP_COLORS);
-    var cycle = s / perCycle;
-    var rem = s % perCycle;
-    var q = Number(rem / BigInt(SWEEP_COLORS));
-    var c = Number(rem % BigInt(SWEEP_COLORS));
-    return { step: S, cycle: Number(cycle), q: q,
-             x: q % SWEEP_W, y: (q / SWEEP_W) | 0,
-             bit: q % 2, colorStep: c, repetitions: c + 1 };
-  }
-  function sweepColor(S) {
-    var st = sweepStep(S);
-    var combo = comboFor(st.colorStep, st.x, st.y, st.bit);
-    return { step: S, cycle: st.cycle, q: st.q, x: st.x, y: st.y,
-             bit: st.bit, colorStep: st.colorStep,
-             repetitions: st.repetitions,
-             hex: combo.hex, detailHex: combo.detailHex,
-             finish: combo.finish, shade: combo.shade,
-             texture: combo.texture, indices: combo.indices };
-  }
-  function sweepAddressString(S, limit) {
-    var r = sweepStep(S).repetitions;
-    if (limit !== undefined && r > limit)
-      throw new Error("repetition count too large to spell out");
-    return "01".repeat(r);
-  }
-  function sweepAddress(bits, index) { return index; }
+
   /* Detail colors are always on: there is no off state, so a pixel
      never falls back to black/white by bit value. Black and white
      can still appear, but only when the combination formula itself
@@ -2683,307 +2147,12 @@
     ctx.restore();
   }
 
-  /* --- engine state --- */
-  var bx = {
-    section: 0, col: 0, row: 0, len: 26, bits: 0n,
-    visited: { 0: true }, steps: 0, combos: 0, sweeps: 0, dir: "DOWN"
-  };
-  var comboCount = 0, engineRunning = true, swapsPerSec = 0;
-  var topMeta = document.getElementById("topMeta");
-  var topCode = document.getElementById("topCode");
-  var toggleBtn = document.getElementById("engineToggle");
-  var filesBtn = document.getElementById("filesBtn");
-  var vaultEl = document.getElementById("vault");
-  var vaultStats = document.getElementById("vaultStats");
-  var fileListEl = document.getElementById("fileList");
-  var fileDetailEl = document.getElementById("fileDetail");
-  var fileNoEl = document.getElementById("fileNo");
-  var navCountersEl = document.getElementById("navCounters");
-  var sectionWordEl = document.getElementById("sectionWord");
-
-  function winBits() { return bx.bits.toString(2).padStart(bx.len, "0"); }
-  function setBitsString(s) {
-    bx.bits = BigInt("0b" + s.replace(/[^01]/g, ""));
-  }
-  function visitedCount() {
-    var c = 0;
-    for (var i = 0; i < bx.len; i++) if (bx.visited[i]) c++;
-    return c;
-  }
-  function sweepComplete() { return visitedCount() >= bx.len; }
-
-  /* The counted window is drawn as a real strip on the virtual
-     screen: row = section, columns 0..25. 1s draw with their
-     detail color; 0s are unpainted there, so the black screen
-     background shows through — a 0 never paints a black pixel. */
-  function drawWindowStrip() {
-    var y = bx.section % V;
-    fillRun(y, 0, WINMAX - 1, 0);
-    var s = winBits();
-    for (var i = 0; i < bx.len; i++)
-      setPixel(i, y, s.charCodeAt(i) === 49 ? 1 : 0);
-    recountTouched();
-    dirty = true;
-  }
-  function advanceSection(dir) {
-    if (dir === "UP") {
-      bx.section = Math.max(0, bx.section - 1);
-      bx.row = Math.max(0, bx.row - 1);
-    } else {
-      bx.section++; bx.row++; bx.sweeps++;
-    }
-    bx.dir = dir;
-    bx.col = 0; bx.visited = { 0: true }; bx.steps++;
-    drawWindowStrip();
-  }
-  function countStep(k) {
-    var limit = 1n << BigInt(bx.len);
-    for (var s = 0; s < k; s++) {
-      bx.bits += 1n; bx.combos++;
-      if (bx.bits >= limit) {
-        bx.bits = 0n;
-        if (sweepComplete()) advanceSection("DOWN");
-      }
-    }
-    comboCount = bx.combos;
-  }
-  function moveLeft() {
-    bx.col = clamp(bx.col - 1, 0, WINMAX - 1);
-    bx.visited[bx.col] = true; bx.steps++;
-    refreshNav(); refreshTop();
-    return bx.col;
-  }
-  function moveRight() {
-    bx.col = clamp(bx.col + 1, 0, WINMAX - 1);
-    bx.visited[bx.col] = true; bx.steps++;
-    refreshNav(); refreshTop();
-    return bx.col;
-  }
-  function moveDown() {
-    if (!sweepComplete()) {
-      setStatus("DOWN is gated · finish the sweep first · " +
-        visitedCount() + " of " + bx.len + " positions visited · LEFT/RIGHT to travel");
-      return false;
-    }
-    advanceSection("DOWN");
-    refreshNav(); refreshTop();
-    setStatus("DOWN · section " + bx.section + " · header word DOWN · " +
-      headerBits("DOWN", bx.section));
-    return true;
-  }
-  function moveUp() {
-    if (bx.section === 0) {
-      setStatus("Already at the first section · UP has nowhere to go");
-      return false;
-    }
-    advanceSection("UP");
-    refreshNav(); refreshTop();
-    setStatus("UP · section " + bx.section + " · header word UP · " +
-      headerBits("UP", bx.section));
-    return true;
-  }
-  function jumpSections(k) {
-    k = Math.floor(k);
-    if (!(k > 0)) return false;
-    bx.section += k; bx.row += k; bx.steps += k; bx.dir = "DOWN";
-    bx.col = 0; bx.visited = { 0: true };
-    drawWindowStrip(); refreshNav(); refreshTop();
-    setStatus("Jumped " + k + " sections down · now section " + bx.section);
-    return true;
-  }
-  function swapLetter(i) {
-    if (bx.len < 2 || i < 0 || i >= bx.len) return false;
-    var j = (i + 1) % bx.len;
-    var s = winBits().split("");
-    var t = s[i]; s[i] = s[j]; s[j] = t;
-    bx.bits = BigInt("0b" + s.join(""));
-    bx.combos++; comboCount = bx.combos; bx.steps++;
-    drawWindowStrip(); refreshNav(); refreshTop();
-    return true;
-  }
-  function sweepAlphabet() {
-    var n = 0;
-    for (var i = 0; i < bx.len; i++) if (swapLetter(i)) n++;
-    setStatus("Swept A to " + String.fromCharCode(64 + bx.len) +
-      " · " + n + " swaps · window now " + winBits());
-    return n;
-  }
-  function setLength(n) {
-    n = clamp(Math.floor(n), 1, WINMAX);
-    bx.len = n; bx.bits = 0n; bx.col = 0; bx.visited = { 0: true };
-    refreshAlpha(); drawWindowStrip(); refreshNav(); refreshTop();
-    setStatus("Window length " + n + " · counting walks all " +
-      fmt(Math.pow(2, n)) + " combinations · then DOWN advances");
-    return n;
-  }
-  function canonicalRecord(n) {
-    var per = Math.pow(2, bx.len);
-    var idx = Math.max(0, n - 1);
-    var section = Math.floor(idx / per);
-    var rem = idx % per;
-    return {
-      section: section,
-      bits: rem.toString(2).padStart(bx.len, "0"),
-      header: headerBits("DOWN", section)
-    };
-  }
-
-  function compact(n) {
-    if (n < 1000) return String(n);
-    if (n < 1e6) return (n / 1e3).toFixed(1) + "K";
-    if (n < 1e9) return (n / 1e6).toFixed(2) + "M";
-    return (n / 1e9).toFixed(2) + "B";
-  }
-  function refreshNav() {
-    var txt = "SECTION " + bx.section + " · WORD " + bx.dir +
-      " · COL " + bx.col + "/26 · ROW " + bx.row +
-      " · STEPS " + fmt(bx.steps) + " · COMBOS " + fmt(comboCount) +
-      " · LEN " + bx.len + " · SWEEP " + visitedCount() + "/" + bx.len;
-    if (navCountersEl) navCountersEl.textContent = txt;
-    if (sectionWordEl) {
-      var hb = headerBits(bx.dir, bx.section);
-      var dec = decodeHeader(hb);
-      sectionWordEl.textContent = "HEADER · " + hb + " → decoded: word " +
-        dec.word + ", section " + dec.section;
-    }
-  }
-  var lastRateT = performance.now(), lastRateCount = 0, lastVaultT = 0, lastTopT = 0;
-  function refreshTop() {
-    topCode.textContent = headerBits(bx.dir, bx.section) + " " + winBits();
-    topMeta.textContent = engineRunning
-      ? "● RUNNING · #" + fmt(comboCount) + " · section " + bx.section +
-        " · word " + bx.dir + " · col " + bx.col + "/26 · row " + bx.row +
-        " · " + fmt(swapsPerSec) + " per sec"
-      : "■ STOPPED · #" + fmt(comboCount) + " · section " + bx.section +
-        " · tap START to run again";
-    filesBtn.textContent = "FILES " + compact(comboCount);
-    refreshNav();
-  }
-  function engineTick(ts) {
-    if (engineRunning) {
-      var start = performance.now();
-      while (performance.now() - start < 7) countStep(2000);
-      drawWindowStrip();
-      if (awake && ts - lastTopT >= 250) { lastTopT = ts; refreshTop(); }
-      if (ts - lastRateT >= 500) {
-        swapsPerSec = Math.round((comboCount - lastRateCount) * 1000 / (ts - lastRateT));
-        lastRateT = ts; lastRateCount = comboCount;
-      }
-      if (!vaultEl.hidden && ts - lastVaultT >= 2000) { lastVaultT = ts; refreshVault(); }
-    }
-    requestAnimationFrame(engineTick);
-  }
-
-  toggleBtn.addEventListener("click", function () {
-    engineRunning = !engineRunning;
-    toggleBtn.textContent = engineRunning ? "■ STOP" : "▶ START";
-    toggleBtn.classList.toggle("start", !engineRunning);
-    toggleBtn.setAttribute("aria-pressed", engineRunning ? "true" : "false");
-    if (engineRunning) {
-      lastRateT = performance.now(); lastRateCount = comboCount;
-      setStatus("Combination code running · 5,000 × 5,000 · counting by 1");
-    } else {
-      topMeta.textContent = "■ STOPPED · #" + fmt(comboCount) +
-                            " combinations · tap START to run again";
-      setStatus("Stopped at combination #" + fmt(comboCount) + " · state kept");
-      if (!vaultEl.hidden) refreshVault();
-    }
-  });
-
-  /* ---------------- FILES vault ----------------
-     Files are rebuilt exactly from the combination number: the
-     canonical counting record for that number. They are not one
-     stored file per combination — all 2^25,000,000 combinations
-     can never be stored. The VM-side runner saves sampled
-     combination files to Google Drive. */
-  function fileName(n) { return "alienx-5000x5000-combo-" + n + ".txt"; }
-  function refreshVault() {
-    vaultStats.textContent = fmt(comboCount) + " combinations counted · 5,000 × 5,000 = 25,000,000 pixels · " +
-      fmt(swapsPerSec) + " per sec · section " + bx.section + " · " + (engineRunning ? "RUNNING" : "STOPPED");
-    var html = "";
-    for (var n = comboCount; n >= Math.max(1, comboCount - 23); n--) {
-      var r = canonicalRecord(n);
-      html += "<div class='filerow'><div><div class='fname'>" + fileName(n) + "</div>" +
-              "<div class='fswap'>SECTION " + r.section + " · " + r.bits + "</div></div>" +
-              "<button type='button' data-dl='" + n + "'>DOWNLOAD</button></div>";
-    }
-    fileListEl.innerHTML = html || "<p class='vault-note'>No files yet — tap START.</p>";
-  }
-  function downloadFile(n) {
-    var r = canonicalRecord(n);
-    var body =
-      "ALIENX COMBINATION FILE\n" +
-      "file: " + fileName(n) + "\n" +
-      "combination: " + n + "\n" +
-      "virtual screen: 5000 x 5000 = 25000000 pixels\n" +
-      "window length: " + bx.len + " bits\n" +
-      "section: " + r.section + "\n" +
-      "section header (ASCII bits, word + 16-bit section number):\n" + r.header + "\n" +
-      "window bits (0/1, one per pixel):\n" + r.bits + "\n" +
-      "This file is rebuilt exactly from the combination number: " +
-      "the canonical counting record. Manual alphabet swaps and " +
-      "navigation change the live window; the counting sequence " +
-      "itself is exact. All 2^25000000 combinations can never all " +
-      "be saved; the runner saves sampled files to Google Drive.\n";
-    var url = URL.createObjectURL(new Blob([body], { type: "text/plain" }));
-    var a = document.createElement("a");
-    a.href = url; a.download = fileName(n);
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
-    setStatus("Downloaded " + fileName(n));
-  }
-  function openFile(n) {
-    if (!n || n < 1) {
-      fileDetailEl.hidden = false;
-      fileDetailEl.textContent = "Type a file number, 1 to " + fmt(comboCount) + ".";
-      return;
-    }
-    if (n > comboCount) {
-      fileDetailEl.hidden = false;
-      fileDetailEl.textContent = "File #" + fmt(n) + " has not been counted yet — latest is #" +
-                                 fmt(comboCount) + ".";
-      return;
-    }
-    var r = canonicalRecord(n);
-    fileDetailEl.hidden = false;
-    fileDetailEl.innerHTML =
-      "<b>" + fileName(n) + "</b><br>Combination #" + fmt(n) +
-      " · section " + r.section +
-      "<br>Header bits: <span class='bits'>" + r.header + "</span>" +
-      "<br>Window bits: <span class='bits'>" + r.bits + "</span><br>" +
-      "<button type='button' data-dl='" + n + "'>DOWNLOAD THIS FILE</button>";
-  }
-  filesBtn.addEventListener("click", function () {
-    var open = vaultEl.hidden;
-    vaultEl.hidden = !open;
-    filesBtn.setAttribute("aria-expanded", open ? "true" : "false");
-    if (open) { refreshVault(); lastVaultT = performance.now(); }
-  });
-  document.getElementById("vaultClose").addEventListener("click", function () {
-    vaultEl.hidden = true;
-    filesBtn.setAttribute("aria-expanded", "false");
-  });
-  document.getElementById("fileOpen").addEventListener("click", function () {
-    openFile(parseInt(fileNoEl.value.replace(/[^0-9]/g, ""), 10));
-  });
-  fileNoEl.addEventListener("keydown", function (e) {
-    if (e.key === "Enter") openFile(parseInt(fileNoEl.value.replace(/[^0-9]/g, ""), 10));
-  });
-  vaultEl.addEventListener("click", function (e) {
-    var n = e.target.getAttribute && e.target.getAttribute("data-dl");
-    if (n) downloadFile(parseInt(n, 10));
-  });
-
   /* ---------------- NAV / ALPHABET / DETAIL panels ---------------- */
-  var navPanelEl = document.getElementById("navPanel");
   var detailPanelEl = document.getElementById("detailPanel");
-  var navPanelBtn = document.getElementById("navPanelBtn");
   var detailPanelBtn = document.getElementById("detailPanelBtn");
   function closePanels() {
-    if (navPanelEl) navPanelEl.classList.remove("open");
     if (detailPanelEl) detailPanelEl.classList.remove("open");
     panelEl.classList.remove("open");
-    if (navPanelBtn) navPanelBtn.setAttribute("aria-expanded", "false");
     if (detailPanelBtn) detailPanelBtn.setAttribute("aria-expanded", "false");
     var fxB = document.getElementById("fxbtn");
     if (fxB) fxB.setAttribute("aria-expanded", "false");
@@ -2996,100 +2165,12 @@
       if (btn) btn.setAttribute("aria-expanded", "true");
     }
   }
-  if (navPanelBtn) navPanelBtn.addEventListener("click", function () { togglePanel(navPanelEl, navPanelBtn); });
   if (detailPanelBtn) detailPanelBtn.addEventListener("click", function () { togglePanel(detailPanelEl, detailPanelBtn); });
-  var navCloseBtn = document.getElementById("navClose");
-  if (navCloseBtn) navCloseBtn.addEventListener("click", closePanels);
   var detailCloseBtn = document.getElementById("detailClose");
   if (detailCloseBtn) detailCloseBtn.addEventListener("click", closePanels);
 
-  /* hold-to-run: press and hold a nav button to keep travelling */
-  function holdable(el, fn) {
-    if (!el) return;
-    var to = null, iv = null;
-    function clearHold() {
-      if (to) clearTimeout(to); to = null;
-      if (iv) clearInterval(iv); iv = null;
-    }
-    el.addEventListener("pointerdown", function (e) {
-      e.preventDefault();
-      fn();
-      clearHold();
-      to = setTimeout(function () { iv = setInterval(fn, 90); }, 350);
-    });
-    ["pointerup", "pointercancel", "pointerleave"].forEach(function (ev) {
-      el.addEventListener(ev, clearHold);
-    });
-    el.addEventListener("click", function (e) {
-      if (e.detail === 0) fn(); // keyboard activation only; pointer already ran fn
-    });
-  }
-  holdable(document.getElementById("navLeft"), moveLeft);
-  holdable(document.getElementById("navRight"), moveRight);
-  holdable(document.getElementById("navUp"), moveUp);
-  holdable(document.getElementById("navDown"), moveDown);
 
-  /* window length 1..26 */
-  var lenRowEl = document.getElementById("lenRow");
-  if (lenRowEl) {
-    for (var li = 1; li <= WINMAX; li++) {
-      (function (n) {
-        var b = document.createElement("button");
-        b.type = "button";
-        b.textContent = String(n);
-        b.setAttribute("data-len", String(n));
-        b.setAttribute("aria-label", "Window length " + n + " bits");
-        b.addEventListener("click", function () { setLength(n); refreshLenRow(); });
-        lenRowEl.appendChild(b);
-      })(li);
-    }
-  }
-  function refreshLenRow() {
-    if (!lenRowEl) return;
-    lenRowEl.querySelectorAll("button").forEach(function (b) {
-      b.setAttribute("aria-pressed",
-        parseInt(b.getAttribute("data-len"), 10) === bx.len ? "true" : "false");
-    });
-  }
-  /* alphabet A..Z in order; letter i swaps positions i and i+1 */
-  var alphaRowEl = document.getElementById("alphaRow");
-  var alphaBtns = [];
-  if (alphaRowEl) {
-    for (var ai = 0; ai < WINMAX; ai++) {
-      (function (i) {
-        var b = document.createElement("button");
-        b.type = "button";
-        b.textContent = String.fromCharCode(65 + i);
-        b.setAttribute("aria-label", "Letter " + String.fromCharCode(65 + i) +
-          ", swap positions " + i + " and " + ((i + 1) % WINMAX));
-        b.addEventListener("click", function () {
-          if (swapLetter(i)) {
-            var j = (i + 1) % bx.len;
-            setStatus(String.fromCharCode(65 + i) + " swapped positions " +
-              i + " and " + j + " · window now " + winBits());
-          }
-        });
-        alphaRowEl.appendChild(b);
-        alphaBtns.push(b);
-      })(ai);
-    }
-  }
-  function refreshAlpha() {
-    alphaBtns.forEach(function (b, i) {
-      b.disabled = (bx.len < 2 || i >= bx.len);
-    });
-    refreshLenRow();
-  }
-  var sweepBtn = document.getElementById("sweepBtn");
-  if (sweepBtn) sweepBtn.addEventListener("click", sweepAlphabet);
-  var sweepBtn2 = document.getElementById("sweepBtn2");
-  if (sweepBtn2) sweepBtn2.addEventListener("click", sweepAlphabet);
-  var jumpBtn = document.getElementById("jumpBtn");
-  if (jumpBtn) jumpBtn.addEventListener("click", function () {
-    var inp = document.getElementById("jumpInput");
-    var k = parseInt((inp.value || "").replace(/[^0-9]/g, ""), 10);
-    if (!jumpSections(k)) setStatus("Type how many sections to jump, then JUMP DOWN");
-  });
+
   var detailToggleBtn = document.getElementById("detailToggle");
   function refreshDetailToggle() {
     if (detailToggleBtn)
@@ -3114,13 +2195,10 @@
     });
     detailTableEl.innerHTML = dh;
   }
-  refreshAlpha();
   refreshDetailToggle();
-  refreshNav();
-  drawWindowStrip();
 
-  // the top window, vault and panels sit on the screen; taps there are not pan/zoom
-  ["topbar", "vault", "keyboard", "fxpanel", "redScreen", "navPanel", "detailPanel"].forEach(function (id) {
+  // panels sit on the screen; taps there are not pan/zoom
+  ["keyboard", "fxpanel", "redScreen", "detailPanel"].forEach(function (id) {
     var el = document.getElementById(id);
     if (!el) return;
     el.addEventListener("pointerdown", function (e) { e.stopPropagation(); });
@@ -3129,234 +2207,10 @@
 
   /* Test / inspection hooks: the same real functions the buttons call. */
   window.BinaryX = {
-    state: bx,
-    countStep: countStep,
-    moveLeft: moveLeft, moveRight: moveRight,
-    moveDown: moveDown, moveUp: moveUp,
-    jumpSections: jumpSections,
-    swapLetter: swapLetter, sweepAlphabet: sweepAlphabet,
-    setLength: setLength, sweepComplete: sweepComplete,
-    winBits: winBits, setBitsString: setBitsString,
-    headerBits: headerBits, decodeHeader: decodeHeader,
-    canonicalRecord: canonicalRecord, advanceSection: advanceSection,
     DETAIL: DETAIL, detailIndex: detailIndex, comboFor: comboFor,
-    sweepStep: sweepStep, sweepColor: sweepColor, sweepCombo: sweepCombo,
-    sweepAddress: sweepAddress, sweepAddressString: sweepAddressString,
-    eqLevelValue: eqLevelValue, eqToneTrace: eqToneTrace, eqParseCommand: eqParseCommand,
-    SWEEP_PIXELS: SWEEP_PIXELS, SWEEP_COLORS: SWEEP_COLORS,
     detailFor: function (x, y, b) { return DETAIL[detailIndex(x, y, b)]; },
     setDetailMode: function (v) { detailMode = true; dirty = true; },
-    probeRender: function () {
-      setBitsString(new Array(bx.len + 1).join("1"));
-      drawWindowStrip();
-      renderRaw(pixCv.width, pixCv.height);
-      return true;
-    }
-  };
-
-  requestAnimationFrame(engineTick);
-
-  /* ---------------- ¥ RUN panel ----------------
-     Runs 01=N continuously from the moment the page opens: the ¥
-     action erases the last number and writes the next higher one,
-     over and over, once per animation frame. Y01=N means "01" x N:
-     N copies of "01", in order — N=1 is "01", N=2 is "0101",
-     N=3 is "010101". The row under the line shows that whole
-     address string: 2N alternating bits, 0 first. The repetition
-     count N IS the combination index for the current pixel, in
-     order; then the next pixel, through all 5000 x 5000 pixels.
-     N is the real counter, saved to localStorage so a
-     reload resumes from N, never back to 1. Text and the 0/1 row
-     only — no image or video is ever opened, rendered, or
-     inspected here. This panel runs on its own; the STOP/START
-     button above controls the main combination engine only. */
-  var YEN_KEY = "binaryxYenN";
-  var yenN = 1;
-  try {
-    var yenSaved = window.localStorage.getItem(YEN_KEY);
-    if (yenSaved !== null) {
-      var yenParsed = parseInt(yenSaved, 10);
-      if (yenParsed >= 1) yenN = yenParsed;
-    }
-  } catch (e) { /* storage unavailable: start at 1, keep running */ }
-  var yenLineEl = document.getElementById("yenLine");
-  var yenRowEl = document.getElementById("yenRow");
-  var yenLabelEl = document.getElementById("yenLabel");
-  function yenBits(n) {
-    /* Y01=N means "01" x N: N copies of "01", in order. The row
-       shows the whole address string: 2N alternating bits, 0 first. */
-    return "01".repeat(n);
-  }
-  var translateLineEl = document.getElementById("translateLine");
-  /* TRANSLATION TO REGULAR BINARY, for the view on screen now.
-     The pixels the ¥ run paints come from yenPaintBitAt: stream
-     position p paints cell (p % 26, (p/26) % 5000) with bit p % 2
-     and the detail/color comboFor(p, x, y, bit) — the same call
-     the paint layer draws with. This readout shows that same
-     data as regular binary: the stream position and the detail
-     index, each in plain base-2, plus the bit and the color the
-     formula drew. Nothing is invented: every number here comes
-     from the painted cell. The full 25,000,000-pixel translation
-     cannot fit on one screen, so this shows the current view. */
-  function translationFor(p) {
-    var x = p % 26, y = (((p / 26) | 0) % V), bit = p % 2;
-    var detail = yenDetailIdx(p, x, y, bit);
-    var combo = comboFor(p, x, y, bit);
-    return { p: p, x: x, y: y, bit: bit, detail: detail,
-             hex: combo.hex, detailHex: combo.detailHex,
-             finish: combo.finish,
-             posBin: (p >>> 0).toString(2),
-             detailBin: (detail >>> 0).toString(2) };
-  }
-  function translationText() {
-    var t = translationFor(2 * yenN - 1);
-    return "01×" + yenN + " · stream " + t.p + " = binary " + t.posBin +
-      " · x " + t.x + " y " + t.y + " · bit " + t.bit +
-      " · detail " + t.detail + " = binary " + t.detailBin +
-      " · color " + t.hex;
-  }
-  function updateTranslation() {
-    if (translateLineEl) translateLineEl.textContent = translationText();
-  }
-  function yenRender() {
-    if (yenLineEl) yenLineEl.textContent = "01=" + yenN;
-    if (yenRowEl) yenRowEl.textContent = yenBits(yenN);
-    if (yenLabelEl) yenLabelEl.textContent = "01 × " + yenN;
-    updateTranslation();
-  }
-  function yenSave() {
-    try { window.localStorage.setItem(YEN_KEY, String(yenN)); } catch (e) {}
-  }
-  function yenTick() {
-    yenN++;
-    /* Each tick appends one more "01": two new stream bits. */
-    yenPaintBitAt(2 * yenN - 2);
-    yenPaintBitAt(2 * yenN - 1);
-    dirty = true;
-    yenRender();
-    if (yenN % 60 === 0) yenSave();
-    requestAnimationFrame(yenTick);
-  }
-  for (var yenP = 0; yenP < 2 * yenN; yenP++) yenPaintBitAt(yenP);
-  dirty = true;
-  yenRender();
-  window.addEventListener("beforeunload", yenSave);
-  document.addEventListener("visibilitychange", function () {
-    if (document.hidden) yenSave();
-  });
-  requestAnimationFrame(yenTick);
-  /* ---------------- ¥ LIVE: the machine's synced number ----------------
-     Added 2026-12-08. Reads yen.json and parallel-status.json published
-     by publish_manifest.py from the runner's own state files. This block
-     NEVER touches the local ¥ RUN counter above, the = language box, any
-     control, or the writing surface. The big number is an estimate that
-     ticks at the last measured rate between syncs and is labelled so;
-     the exact last-synced value is shown separately. If a file is
-     missing, the block says so and the rest of the page is unaffected.
-     This page draws pictures from numbers; it does not write files. */
-  var yenLiveState = null; /* {yen_n, updated_utc, rate_per_sec, fetchedAt} */
-  var yenLiveParallel = null; /* published parallel-status.json, or null */
-  var yenLiveNEl = document.getElementById("yenLiveN");
-  var yenLiveExactEl = document.getElementById("yenLiveExact");
-  var yenLiveParallelEl = document.getElementById("yenLiveParallel");
-  var yenLiveNoteEl = document.getElementById("yenLiveNote");
-  function yenLiveFmt(n) { return Number(n).toLocaleString("en-US"); }
-  function yenLiveEstimate() {
-    if (!yenLiveState) return null;
-    if (yenLiveState.rate_per_sec == null) return yenLiveState.yen_n;
-    var el = (Date.now() - yenLiveState.fetchedAt) / 1000;
-    if (el < 0) el = 0;
-    return Math.floor(yenLiveState.yen_n + yenLiveState.rate_per_sec * el);
-  }
-  function yenLiveRenderParallel() {
-    if (!yenLiveParallelEl) return;
-    if (!yenLiveParallel) {
-      yenLiveParallelEl.textContent = "Parallel pixel run: status not published yet.";
-      return;
-    }
-    var cursors = null;
-    if (yenLiveParallel.cursor_count != null) cursors = yenLiveParallel.cursor_count;
-    else if (yenLiveParallel.cursors != null) cursors = yenLiveParallel.cursors;
-    else if (Array.isArray(yenLiveParallel.pixels)) {
-      /* pixels is either a list of pixel ids or a [first, last] range. */
-      if (yenLiveParallel.pixels.length === 2 &&
-          typeof yenLiveParallel.pixels[0] === "number" &&
-          typeof yenLiveParallel.pixels[1] === "number")
-        cursors = yenLiveParallel.pixels[1] - yenLiveParallel.pixels[0] + 1;
-      else cursors = yenLiveParallel.pixels.length;
-    }
-    var rate = yenLiveParallel.total_rate_per_sec != null ? yenLiveParallel.total_rate_per_sec
-      : (yenLiveParallel.steps_per_sec != null ? yenLiveParallel.steps_per_sec : null);
-    var bits = [];
-    if (cursors != null) bits.push(yenLiveFmt(cursors) + " pixel cursors running");
-    if (rate != null) bits.push("about " + yenLiveFmt(Math.round(rate)) + " combinations a second, all pixels together");
-    if (yenLiveParallel.updated_utc) bits.push("status synced " + String(yenLiveParallel.updated_utc).replace("T", " ").replace("+00:00", " UTC"));
-    yenLiveParallelEl.textContent = bits.length ? "Parallel pixel run: " + bits.join(" · ") + "." : "Parallel pixel run: status published, no counts in it yet.";
-  }
-  function yenLiveRender() {
-    if (yenLiveNEl && yenLiveState) {
-      if (yenLiveState.rate_per_sec != null) {
-        yenLiveNEl.textContent = "¥01 = 01 × " + yenLiveFmt(yenLiveEstimate());
-      } else {
-        yenLiveNEl.textContent = "¥01 = 01 × " + yenLiveFmt(yenLiveState.yen_n);
-      }
-    }
-    if (yenLiveExactEl && yenLiveState) {
-      yenLiveExactEl.textContent = "Last synced value: " + yenLiveFmt(yenLiveState.yen_n) +
-        " · synced " + String(yenLiveState.updated_utc).replace("T", " ").replace("+00:00", " UTC");
-    }
-    if (yenLiveNoteEl && yenLiveState) {
-      yenLiveNoteEl.textContent = yenLiveState.rate_per_sec != null
-        ? "Estimate — rises at the last measured rate (" + yenLiveFmt(Math.round(yenLiveState.rate_per_sec)) +
-          " per second) between syncs. The exact value is the last synced value above. Pictures are drawn from their numbers here; the files are made by the machine behind the phone. This page does not write files and does not run when closed."
-        : "Live rise rate not measured yet — showing the last synced value only. Pictures are drawn from their numbers here; the files are made by the machine behind the phone. This page does not write files and does not run when closed.";
-    }
-    yenLiveRenderParallel();
-  }
-  function yenLiveFetch() {
-    if (typeof fetch !== "function") return;
-    fetch("yen.json").then(function (r) {
-      if (!r.ok) throw new Error("yen not found");
-      return r.json();
-    }).then(function (d) {
-      if (d && d.yen_n != null) {
-        yenLiveState = { yen_n: d.yen_n, updated_utc: d.updated_utc,
-          rate_per_sec: (typeof d.rate_per_sec === "number" ? d.rate_per_sec : null),
-          fetchedAt: Date.now() };
-        yenLiveRender();
-      }
-    }).catch(function () { yenLiveRender(); });
-    fetch("parallel-status.json").then(function (r) {
-      if (!r.ok) throw new Error("parallel status not found");
-      return r.json();
-    }).then(function (d) {
-      if (d) { yenLiveParallel = d; yenLiveRenderParallel(); }
-    }).catch(function () { /* status not published yet: renderParallel says so */ });
-  }
-  yenLiveRender();
-  yenLiveFetch();
-  if (typeof setInterval === "function") {
-    setInterval(yenLiveFetch, 30000);
-    setInterval(yenLiveRender, 100);
-  }
-  window.__binaryxYen = {
-    getN: function () { return yenN; }, bits: yenBits,
-    translation: translationFor, translationText: translationText,
-    render: yenRender, tick: yenTick, save: yenSave,
-    paintedBits: function (n) {
-      var s = "";
-      for (var p = 0; p < n; p++) {
-        var b = yenPaintedBitAt(p);
-        s += (b < 0) ? "?" : String(b);
-      }
-      return s;
-    },
-    cellBit: function (x, y) {
-      var v = yenCellAt(x, y);
-      return v === 0 ? -1 : ((v - 1) / 450) | 0;
-    },
-    cellDetail: function (x, y) { return yenDetailAt(x, y); },
-    paintCount: function () { return yenN; }
+    eqLevelValue: eqLevelValue, eqToneTrace: eqToneTrace, eqParseCommand: eqParseCommand
   };
 
   /* =====================================================================
@@ -3439,11 +2293,69 @@
     }
     eqInputEl.focus({ preventScroll: true });
   }
+  /* The custom keyboard is the only way to type in this page: the
+     terminal, search and ip inputs are readonly with
+     inputmode="none", so the phone's own keyboard never opens
+     inside this app. Tapping an input aims the custom keys at
+     it; otherwise the = keys write into the =system line. */
+  var kbTargetEl = null;
+  function insertInto(el, ch) {
+    var a = el.selectionStart, b = el.selectionEnd;
+    if (a === null || a === undefined) { el.value += ch; }
+    else {
+      el.value = el.value.slice(0, a) + ch + el.value.slice(b);
+      el.selectionStart = el.selectionEnd = a + ch.length;
+    }
+    el.focus({ preventScroll: true });
+  }
+  function deleteFrom(el) {
+    var a = el.selectionStart, b = el.selectionEnd;
+    if (a === null || a === undefined) { el.value = el.value.slice(0, -1); }
+    else if (a !== b) {
+      el.value = el.value.slice(0, a) + el.value.slice(b);
+      el.selectionStart = el.selectionEnd = a;
+    } else if (a > 0) {
+      el.value = el.value.slice(0, a - 1) + el.value.slice(a);
+      el.selectionStart = el.selectionEnd = a - 1;
+    }
+    el.focus({ preventScroll: true });
+  }
+  function kbInsert(ch) {
+    if (kbTargetEl === ipInputEl || kbTargetEl === alienSearchInputEl)
+      insertInto(kbTargetEl, ch);
+    else insertEq(ch);
+  }
+  function kbDelete() {
+    if (kbTargetEl === ipInputEl || kbTargetEl === alienSearchInputEl)
+      deleteFrom(kbTargetEl);
+    else deleteEq();
+  }
+  function kbEnter() {
+    if (kbTargetEl === ipInputEl) startSend();
+    else if (kbTargetEl === alienSearchInputEl) runAlienSearch();
+    else runEq();
+  }
   document.querySelectorAll("[data-eqkey]").forEach(function (b) {
-    b.addEventListener("click", function () { insertEq(b.getAttribute("data-eqkey")); });
+    b.addEventListener("click", function () { kbInsert(b.getAttribute("data-eqkey")); });
   });
-  document.getElementById("eqDel").addEventListener("click", deleteEq);
+  document.getElementById("eqDel").addEventListener("click", kbDelete);
   document.getElementById("eqRun").addEventListener("click", runEq);
+  document.getElementById("eqSpace").addEventListener("click", function () { kbInsert(" "); });
+  document.getElementById("eqEnter").addEventListener("click", kbEnter);
+  /* Tapping a terminal line pops the custom keyboard up and aims
+     the keys at that line. */
+  codeEl.addEventListener("focus", function () { kbTargetEl = codeEl; });
+  eqInputEl.addEventListener("focus", function () { kbTargetEl = eqInputEl; });
+  codeEl.addEventListener("click", function () { kbTargetEl = codeEl; setAwake(true); });
+  eqInputEl.addEventListener("click", function () { kbTargetEl = eqInputEl; setAwake(true); });
+  document.getElementById("termline").addEventListener("click", function () { setAwake(true); });
+  document.getElementById("eqline").addEventListener("click", function () { setAwake(true); });
+  ipInputEl.addEventListener("focus", function () { kbTargetEl = ipInputEl; });
+  ipInputEl.addEventListener("click", function () {
+    kbTargetEl = ipInputEl;
+    setAwake(true);
+    ipInputEl.focus({ preventScroll: true });
+  });
 
   /* = LANGUAGE — additions on top of the existing = system.
      Nothing about what = and + / - already do is changed here.
@@ -3593,10 +2505,9 @@
       }
       if (langKind === "yen") {
         eqPrint("> ¥01=");
-        eqPrint("¥01 = 01 × " + yenN + " · rapid number, still climbing");
-        eqPrint("01 tied to pixels, colors, textures · stream " +
-                (2 * yenN - 1) + " · " + translationText());
-        setEqStatus("¥01 = 01 × " + yenN);
+        eqPrint("¥01 = 01 × N · N copies of 01, one pixel at a time");
+        eqPrint("01 tied to its pixel, color and texture from the 450 table");
+        setEqStatus("¥01 = 01 × N");
         return;
       }
       /* = LANGUAGE lines run here; the start.1 command above is untouched. */
@@ -3907,7 +2818,7 @@
     eqPrint(st.name + " RUN · " +
       (st.pulseMode || st.callMode ? "" : "BUTTON " + st.button + " · ") + target.url);
     eqPrint(st.callMode
-      ? "=call sending one data packet · ¥01=" + yenN + " as data in the packet"
+      ? "=call sending one data packet"
       : st.name + " sending 10 seconds · 10 " + st.unit + "s · " +
         st.carrier + " GHz as data in each " + st.unit);
     sendStatusEl.textContent = st.callMode
@@ -3949,7 +2860,7 @@
     sendLogEl.scrollTop = sendLogEl.scrollHeight;
     var payload = JSON.stringify(st.callMode ? {
       command: "=call", language: "equals", code: "=call",
-      yen01: yenN, tones: "abcdefghijk",
+      tones: "abcdefghijk",
       packet: 1, packets: 1, sentAt: new Date().toISOString()
     } : {
       command: st.pulseMode ? "8.4-pulses" : "=x6",
@@ -4343,18 +3254,18 @@
     if (netEl) netEl.innerHTML = "<b>Network:</b> " + (navigator.onLine
       ? "online through the host device — search, download and =call packets ride this connection."
       : "offline right now — search and download need the host device back online.");
-    if (yenEl) yenEl.innerHTML = "<b>¥01 = 01 × " + yenN + "</b> and climbing · 5,000 × 5,000 = 25,000,000 virtual pixels.";
+    if (yenEl) yenEl.innerHTML = "<b>¥01 = 01 × N</b> · N copies of 01, one pixel at a time · 5,000 × 5,000 = 25,000,000 virtual pixels.";
     if (stoEl) {
       if (navigator.storage && navigator.storage.estimate) {
         navigator.storage.estimate().then(function (est) {
           stoEl.innerHTML = "<b>Storage this browser reports:</b> " +
             fmtBytes(est.usage || 0) + " used of " + fmtBytes(est.quota || 0) +
-            " allowed for this site. FILES are rebuilt from their numbers, so a file number is the file.";
+            " allowed for this site.";
         }).catch(function () {
-          stoEl.textContent = "Storage: this browser would not report it. FILES are rebuilt from their numbers, so a file number is the file.";
+          stoEl.textContent = "Storage: this browser would not report it.";
         });
       } else {
-        stoEl.textContent = "Storage: this browser does not report it. FILES are rebuilt from their numbers, so a file number is the file.";
+        stoEl.textContent = "Storage: this browser does not report it.";
       }
     }
   }
@@ -4740,10 +3651,10 @@
         : "rgba(150,216,255," + pAlpha.toFixed(3) + ")";
       ctx.fill();
     }
-    /* Console lights driven by the real ¥ number, bit by bit,
+    /* Console lights driven by the frame count, bit by bit,
        set into the decks where the screens are. */
     for (var li = 0; li < 24; li++) {
-      var lit = (yenN >> li) & 1;
+      var lit = (alienFrameNo >> li) & 1;
       var leftSide = li < 12, k = li % 12;
       var lx = (leftSide ? 0.075 + (k % 4) * 0.082 : 0.665 + (k % 4) * 0.082) * alienBW;
       var ly = (0.705 + Math.floor(k / 4) * 0.052) * alienBH;
@@ -4779,8 +3690,6 @@
       }
     }
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    if (alienFrameNo % 6 === 0 && alienYenPillEl)
-      alienYenPillEl.textContent = "¥01=01×" + yenN;
   }
 
   function updateAlienPushLabels() {
@@ -4800,7 +3709,7 @@
     ipPanelEl.hidden = true;
     setAwake(false);   // the landing page owns the display
     updateAlienPushLabels();
-    if (alienYenPillEl) alienYenPillEl.textContent = "¥01=01×" + yenN;
+    if (alienYenPillEl) alienYenPillEl.textContent = "¥01=01×N";
     buildAlienBase();
     eqPrint("=alienX · landing page · spacecraft interior · pixels pushed in " +
             alienPush + "× · code saved in this device");
@@ -4836,11 +3745,11 @@
       if (ensureAudio()) playClank(720, 0, 0.4);
     } else if (name === "yen") {
       if (alienYenPillEl) {
-        alienYenPillEl.textContent = "¥01=01×" + yenN;
+        alienYenPillEl.textContent = "¥01=01×N";
         alienYenPillEl.classList.add("flash");
         setTimeout(function () { alienYenPillEl.classList.remove("flash"); }, 260);
       }
-      eqPrint("¥01 = 01 × " + yenN + " · rapid number, still climbing");
+      eqPrint("¥01 = 01 × N · N copies of 01, one pixel at a time");
       if (ensureAudio()) playClank(980, 0, 0.35);
     } else if (name === "tone") {
       var tones = "abcdefghijk".split("").map(function (ch, i) {
@@ -4940,6 +3849,13 @@
     e.preventDefault();
     runAlienSearch();
   });
+  alienSearchInputEl.addEventListener("focus", function () { kbTargetEl = alienSearchInputEl; });
+  alienSearchInputEl.addEventListener("click", function () {
+    kbTargetEl = alienSearchInputEl;
+    setAwake(true);
+    try { alienSearchInputEl.focus({ preventScroll: true }); }
+    catch (e) { alienSearchInputEl.focus(); }
+  });
   document.getElementById("alienDownloadBtn").addEventListener("click", runAlienDownload);
   alienOsBtnEl.addEventListener("click", function () {
     if (alienOsPanelEl.hidden) openAlienOs(); else closeAlienOs();
@@ -4965,7 +3881,7 @@
     window.BinaryX.playEqTones = playEqTones;
     window.BinaryX.equalsLanguage = saveEqualsLanguage;
     window.BinaryX.alienState = function () {
-      return { open: alienOpen, push: alienPush, yenN: yenN };
+      return { open: alienOpen, push: alienPush };
     };
   }
 
@@ -4977,8 +3893,7 @@
      the first thing the pixels show. = SYS on the chin (or the
      glowing = SYS button in the ship) enters the virtual terminal;
      writing =alienX there and running it brings this page back.
-     The ¥ counter and the combination engine keep running behind
-     it, and the console lights are driven by the real ¥ number. */
+     The console lights are driven by the frame count. */
   setStatus("=alienX · push a glowing button");
   setTerm("Each 01 paints its own detail color · 450 colors and details");
   openAlienX();
