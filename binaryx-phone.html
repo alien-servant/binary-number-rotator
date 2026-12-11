@@ -337,6 +337,7 @@ input{ caret-color: var(--ice); }
   }
 .freqTitle{ font-weight: 700; font-size: 13px; letter-spacing: .24em; text-align: center; }
 .freqNote{ margin: 0; font-size: 11px; line-height: 1.6; color: var(--muted); text-align: center; }
+.term2Log{ min-height: 150px; max-height: 300px; overflow-y: auto; background: rgba(0,0,0,.45); border: 1px solid rgba(255,255,255,.18); border-radius: 8px; padding: 9px 10px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; line-height: 1.55; white-space: pre-wrap; word-break: break-word; text-align: left; }
 .freqValRow{ display: flex; gap: 8px; align-items: stretch; }
 .freqStep{ flex: 1 1 0; min-height: 52px; font-size: 22px; font-weight: 700; }
 #freqValue{
@@ -414,7 +415,7 @@ input{ caret-color: var(--ice); }
         <button type="button" class="homeBtn" id="homeBtnNmap"
           aria-label="Button 4: nmap, check ports on an ip you own">NMAP<span class="sub">PORT CHECK &middot; YOUR OWN IP ONLY</span></button>
         <button type="button" class="homeBtn" id="homeBtnTerm2"
-          aria-label="Button 5: terminal 2, a real Linux terminal">TERMINAL 2<span class="sub">REAL LINUX &middot; PIP &middot; PYTHON</span></button>
+          aria-label="Button 5: terminal 2, the phone's own shell">TERMINAL 2<span class="sub">OWN SHELL</span></button>
       </div>
     </div>
 <div class="redscreen" id="redScreen" hidden
@@ -498,25 +499,16 @@ input{ caret-color: var(--ice); }
       <button id="nmapHomeBtn" type="button">&#8962; HOME</button>
     </div>
 <div class="freqScreen" id="term2Screen" hidden
-      aria-label="Terminal 2: a real Linux terminal that runs pip, python, and downloads">
-      <div class="freqTitle">TERMINAL 2 &middot; REAL LINUX</div>
-      <p class="freqNote">This phone page cannot run a shell by itself. The button below opens a REAL Linux terminal in a new tab, free, from Google Cloud Shell. Sign in with your Gmail. pip, python, and downloads really work there, because it is a real computer at Google, not this page.</p>
-      <p class="freqNote">Type these two lines there, one at a time:</p>
+      aria-label="Terminal 2: the phone's own shell">
+      <div class="freqTitle">TERMINAL 2 &middot; OWN SHELL</div>
+      <p class="freqNote">The phone's own shell. It runs real commands in this phone, in your browser. It is not Linux, and it cannot install pip packages or download files. Type help and run it to see what it can do.</p>
+      <div class="term2Log" id="term2Log" aria-live="polite"></div>
       <div class="freqRow">
-        <input id="term2CmdInput" type="text" readonly autocomplete="off"
-               spellcheck="false" value="python3 -m pip install --user arthurs"
-               aria-label="Install command for the Arthurs library">
+        <input id="term2Input" type="text" autocomplete="off"
+               spellcheck="false" placeholder="type a command, try: help"
+               aria-label="Terminal 2 command">
       </div>
-      <div class="freqRow">
-        <input id="term2Cmd2Input" type="text" readonly autocomplete="off"
-               spellcheck="false" value="nmapx"
-               aria-label="Run command for the Arthurs library">
-      </div>
-      <p class="freqNote">If nmapx is not found, run: ~/.local/bin/nmapx</p>
-      <p class="freqNote">Plain limit: it runs at Google, so it cannot see your home WiFi. For your own WiFi, use iSH on your phone.</p>
-      <button id="term2OpenBtn" class="bigRun" type="button">OPEN REAL TERMINAL</button>
-      <div id="term2Status" role="status"></div>
-      <p class="freqNote">Link to type by hand: https://shell.cloud.google.com</p>
+      <button id="term2RunBtn" class="bigRun" type="button">RUN</button>
       <button id="term2HomeBtn" type="button">&#8962; HOME</button>
     </div>
   </section>
@@ -535,7 +527,7 @@ input{ caret-color: var(--ice); }
         <b>¥01=</b> paints the home pixel screen: ¥01 = 01 × N, N copies of 01, one pixel at a time, and the five home buttons are painted through the same pixels.<br>
         <b>=call</b> — push a button, type the IP, ENTER sends one real data packet to the IP you choose.<br>
         <b>=nmap</b> — button 4: checks ports on an IP you own, on your own network. A web page cannot run real nmap; this screen reports only what really answered a web request.<br>
-        <b>=terminal2</b> — button 5: Terminal 2, a real Linux terminal in a new tab. pip, python, and downloads really run there.
+        <b>=terminal2</b> — button 5: Terminal 2, the phone's own shell. Real commands in this phone's browser; not Linux, no pip installs.
         <b>=alienX</b> — answers in this terminal: the equals language, saved in this device.<br>
         <b>=search</b> — type =search plus words to search the internet, or =search plus a link to open it, riding this device&rsquo;s network and IP connection.<br>
         <b>=alienos</b> — prints in this terminal: the host network state, the storage this browser reports, and the public IP this connection is seen from.<br>
@@ -670,9 +662,9 @@ input{ caret-color: var(--ice); }
   var nmapLogEl = document.getElementById("nmapLog");
   var nmapState = null;
   var term2ScreenEl = document.getElementById("term2Screen");
-  var term2OpenBtnEl = document.getElementById("term2OpenBtn");
-  var term2StatusEl = document.getElementById("term2Status");
-  var CLOUD_SHELL_URL = "https://shell.cloud.google.com/?fromcloudshell=true&show=terminal&pli=1";
+  var term2LogEl = document.getElementById("term2Log");
+  var term2InputEl = document.getElementById("term2Input");
+  var term2RunBtnEl = document.getElementById("term2RunBtn");
   var msgInputEl = document.getElementById("msgInput");
   var textSendBtnEl = document.getElementById("textSendBtn");
   var selectedButton = 0, redButtonCount = 0, sendState = null, pulseMode = false, callMode = false,
@@ -769,7 +761,8 @@ input{ caret-color: var(--ice); }
   function kbInsert(ch) {
     if (kbTargetEl === ipInputEl || kbTargetEl === msgInputEl ||
         kbTargetEl === freqIpInputEl || kbTargetEl === freqValueEl ||
-        kbTargetEl === nmapIpInputEl || kbTargetEl === nmapPortsInputEl) {
+        kbTargetEl === nmapIpInputEl || kbTargetEl === nmapPortsInputEl ||
+        kbTargetEl === term2InputEl) {
       insertInto(kbTargetEl, ch);
       if (kbTargetEl === nmapIpInputEl || kbTargetEl === nmapPortsInputEl) updateNmapCmd();
     }
@@ -778,7 +771,8 @@ input{ caret-color: var(--ice); }
   function kbDelete() {
     if (kbTargetEl === ipInputEl || kbTargetEl === msgInputEl ||
         kbTargetEl === freqIpInputEl || kbTargetEl === freqValueEl ||
-        kbTargetEl === nmapIpInputEl || kbTargetEl === nmapPortsInputEl) {
+        kbTargetEl === nmapIpInputEl || kbTargetEl === nmapPortsInputEl ||
+        kbTargetEl === term2InputEl) {
       deleteFrom(kbTargetEl);
       if (kbTargetEl === nmapIpInputEl || kbTargetEl === nmapPortsInputEl) updateNmapCmd();
     }
@@ -789,6 +783,7 @@ input{ caret-color: var(--ice); }
     else if (kbTargetEl === msgInputEl) startTextPacket();
     else if (kbTargetEl === freqIpInputEl || kbTargetEl === freqValueEl) freqEnterShoot();
     else if (kbTargetEl === nmapIpInputEl || kbTargetEl === nmapPortsInputEl) startNmapScan();
+    else if (kbTargetEl === term2InputEl) runTerm2();
     else runEq();
   }
   document.querySelectorAll("[data-eqkey]").forEach(function (b) {
@@ -1674,15 +1669,15 @@ input{ caret-color: var(--ice); }
   document.getElementById("homeBtnNmap").addEventListener("click", function () { eqInputEl.value = "=nmap"; runEq(); });
   document.getElementById("homeBtnTerm2").addEventListener("click", function () { eqInputEl.value = "=terminal2"; runEq(); });
   document.getElementById("term2HomeBtn").addEventListener("click", function () { eqInputEl.value = "=home"; runEq(); });
-  term2OpenBtnEl.addEventListener("click", function () {
-    var opened = window.open(CLOUD_SHELL_URL, "_blank", "noopener");
-    if (opened) {
-      term2StatusEl.textContent = "Real terminal opened in a new tab \u00b7 sign in with your Gmail, then type the two lines shown";
-      eqPrint("=terminal2 \u00b7 real terminal opened in a new tab");
-    } else {
-      term2StatusEl.textContent = "The browser blocked the new tab \u00b7 type this link by hand: https://shell.cloud.google.com";
-      eqPrint("=terminal2 \u00b7 new tab blocked \u00b7 type the link by hand: https://shell.cloud.google.com");
-    }
+  term2RunBtnEl.addEventListener("click", runTerm2);
+  term2InputEl.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") { e.preventDefault(); runTerm2(); }
+  });
+  term2InputEl.addEventListener("focus", function () { kbTargetEl = term2InputEl; });
+  term2InputEl.addEventListener("click", function () {
+    kbTargetEl = term2InputEl;
+    setAwake(true);
+    term2InputEl.focus({ preventScroll: true });
   });
   document.getElementById("nmapHomeBtn").addEventListener("click", function () { eqInputEl.value = "=home"; runEq(); });
   nmapScanBtnEl.addEventListener("click", startNmapScan);
@@ -1982,17 +1977,77 @@ input{ caret-color: var(--ice); }
     eqPrint("=nmap STOPPED \u00b7 " + reason);
   }
 
-  /* =terminal2: Terminal 2 is a REAL Linux terminal, opened in a
-     new tab at Google Cloud Shell. This page cannot run a shell
-     itself, so the button opens the real thing and says so. pip,
-     python, and downloads run there for real. */
+  /* =terminal2: Terminal 2 is the phone's own shell. It runs real
+     commands inside this phone's browser. It is not Linux and cannot
+     install pip packages or download files; that is stated on the
+     screen, and no outside terminal is opened. */
   function openTerm2() {
     if (sendState) stopSend("new =system command");
     if (nmapState) stopNmapScan("new =system command");
     showScreen("term2");
-    term2StatusEl.textContent = "Tap OPEN REAL TERMINAL \u00b7 sign in with your Gmail \u00b7 then type the two lines shown";
-    eqPrint("=terminal2 \u00b7 real Linux terminal \u00b7 opens in a new tab");
-    setEqStatus("terminal 2 \u00b7 real Linux \u00b7 pip and python run there");
+    if (!term2LogEl.hasChildNodes()) term2Print("Terminal 2 \u00b7 the phone's own shell \u00b7 type help");
+    eqPrint("=terminal2 \u00b7 the phone's own shell");
+    setEqStatus("terminal 2 \u00b7 own shell \u00b7 type help");
+  }
+  function term2Print(line) {
+    var div = document.createElement("div");
+    div.textContent = line;
+    term2LogEl.appendChild(div);
+    term2LogEl.scrollTop = term2LogEl.scrollHeight;
+  }
+  function runTerm2() {
+    var cmd = term2InputEl.value.replace(/^\s+|\s+$/g, "");
+    if (!cmd) return;
+    term2Print("> " + cmd);
+    term2InputEl.value = "";
+    var parts = cmd.split(/\s+/);
+    var head = parts[0].toLowerCase();
+    if (head === "help") {
+      term2Print("help \u00b7 echo \u00b7 calc \u00b7 date \u00b7 fetch \u00b7 save \u00b7 read \u00b7 clear");
+      term2Print("echo hello \u2014 prints hello");
+      term2Print("calc 2+3*4 \u2014 real math");
+      term2Print("date \u2014 the real time on this phone");
+      term2Print("fetch https://example.com \u2014 one real web request, prints the status");
+      term2Print("save note hello \u2014 saves on this phone only");
+      term2Print("read note \u2014 reads it back");
+      term2Print("clear \u2014 clears this screen");
+      return;
+    }
+    if (head === "clear") { term2LogEl.textContent = ""; return; }
+    if (head === "echo") { term2Print(parts.slice(1).join(" ")); return; }
+    if (head === "date") { term2Print(new Date().toString()); return; }
+    if (head === "calc") {
+      var expr = cmd.slice(4).replace(/^\s+/, "");
+      if (!expr || !/^[0-9+\-*/().\s]+$/.test(expr)) { term2Print("calc: numbers and + - * / ( ) only"); return; }
+      try { term2Print("= " + Function("\"use strict\"; return (" + expr + ");")()); }
+      catch (e) { term2Print("calc: could not work that out"); }
+      return;
+    }
+    if (head === "save") {
+      if (parts.length < 3) { term2Print("save: save name words..."); return; }
+      try { localStorage.setItem("term2:" + parts[1], parts.slice(2).join(" ")); term2Print("saved " + parts[1] + " on this phone"); }
+      catch (e) { term2Print("save: this browser would not store it"); }
+      return;
+    }
+    if (head === "read") {
+      if (parts.length < 2) { term2Print("read: read name"); return; }
+      var val = null;
+      try { val = localStorage.getItem("term2:" + parts[1]); } catch (e) {}
+      term2Print(val === null ? "nothing saved under " + parts[1] : val);
+      return;
+    }
+    if (head === "fetch") {
+      var url = parts[1] || "";
+      if (!/^https?:\/\//.test(url)) { term2Print("fetch: give a full https:// address"); return; }
+      term2Print("fetching " + url + " ...");
+      fetch(url, { method: "GET", mode: "cors" }).then(function (r) {
+        term2Print("status " + r.status + " \u00b7 " + r.statusText);
+      }).catch(function (err) {
+        term2Print("fetch failed: " + (err && err.message ? err.message : "blocked by the site or the browser"));
+      });
+      return;
+    }
+    term2Print("unknown command \u00b7 type help");
   }
 
   function openCall(ip) {
