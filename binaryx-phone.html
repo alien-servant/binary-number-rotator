@@ -698,20 +698,20 @@ input{ caret-color: var(--ice); }
   var kbTargetEl = null;
   function kbInsert(ch) {
     if (kbTargetEl === ipInputEl || kbTargetEl === msgInputEl ||
-        kbTargetEl === freqIpInputEl || kbTargetEl === freqValEl)
+        kbTargetEl === freqIpInputEl || kbTargetEl === freqValueEl)
       insertInto(kbTargetEl, ch);
     else insertEq(ch);
   }
   function kbDelete() {
     if (kbTargetEl === ipInputEl || kbTargetEl === msgInputEl ||
-        kbTargetEl === freqIpInputEl || kbTargetEl === freqValEl)
+        kbTargetEl === freqIpInputEl || kbTargetEl === freqValueEl)
       deleteFrom(kbTargetEl);
     else deleteEq();
   }
   function kbEnter() {
     if (kbTargetEl === ipInputEl) startSend();
     else if (kbTargetEl === msgInputEl) startTextPacket();
-    else if (kbTargetEl === freqIpInputEl || kbTargetEl === freqValEl) freqEnterShoot();
+    else if (kbTargetEl === freqIpInputEl || kbTargetEl === freqValueEl) freqEnterShoot();
     else runEq();
   }
   document.querySelectorAll("[data-eqkey]").forEach(function (b) {
