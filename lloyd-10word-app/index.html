@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lloyd Copy 5 — 10 Word Chain</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: Arial, Helvetica, sans-serif; margin: 16px; color: #111; background: #fff; }
+  h1 { font-size: 24px; margin-bottom: 4px; }
+  p { line-height: 1.5; }
+  .note { background: #f2f2f2; border: 1px solid #999; padding: 10px; max-width: 760px; }
+  .controls { margin: 16px 0; }
+  button { font-size: 16px; padding: 8px 12px; margin: 4px 4px 4px 0; cursor: pointer; }
+  #chain { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; margin: 12px 0; }
+  .spot { border: 2px solid #111; padding: 8px; width: 150px; background: #fff; }
+  .spot .spotnum { font-weight: bold; font-size: 14px; }
+  .spot label { display: block; font-size: 13px; margin-top: 6px; }
+  .spot input { width: 100%; font-size: 16px; padding: 4px; margin-top: 2px; }
+  .spot .move { display: flex; gap: 4px; margin-top: 8px; }
+  .spot .move button { flex: 1; font-size: 15px; padding: 6px 2px; margin: 0; }
+  .spot .remove { width: 100%; margin-top: 4px; }
+  #chainline { font-size: 18px; word-break: break-word; max-width: 900px; }
+  #counts { font-weight: bold; }
+  #savedmsg { color: #0a6a0a; font-weight: bold; }
+</style>
+</head>
+<body>
+<h1>Lloyd Copy 5 — 10 Word Chain</h1>
+<div class="note">
+  <p>This is a <strong>copy</strong>, not live Lloyd. Live Lloyd is not changed by anything here.</p>
+  <p>The 10 starter words below can be changed here. Type in a word box to change a word. Type in a weight box to change a weight.</p>
+  <p>Each word has one weight. The chain is one straight line. A word and its weight stay together in the same spot when you move the spot.</p>
+</div>
+
+<div class="controls">
+  <button id="addWord" type="button">Add word</button>
+  <button id="addWeight" type="button">Add weight</button>
+  <button id="save" type="button">Save</button>
+  <button id="export" type="button">Export JSON</button>
+  <button id="reset" type="button">Reset</button>
+  <span id="savedmsg"></span>
+</div>
+
+<p id="counts"></p>
+<div id="chain"></div>
+<p>Chain:</p>
+<p id="chainline"></p>
+
+<script>
+(function () {
+  var STARTER_WORDS = ["hi", "how", "are", "you", "who", "am", "i", "lloyd", "colet", "good"];
+  var STARTER_WEIGHTS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+  var SAVE_KEY = "lloyd-copy5-chain";
+
+  var spots = load();
+
+  function starter() {
+    var out = [];
+    for (var i = 0; i < STARTER_WORDS.length; i++) {
+      out.push({ word: STARTER_WORDS[i], weight: STARTER_WEIGHTS[i] });
+    }
+    return out;
+  }
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return starter();
+      var data = JSON.parse(raw);
+      if (!data || !Array.isArray(data.words) || !Array.isArray(data.weights)) return starter();
+      if (data.words.length !== data.weights.length) return starter();
+      var out = [];
+      for (var i = 0; i < data.words.length; i++) {
+        out.push({ word: String(data.words[i]), weight: Number(data.weights[i]) || 0 });
+      }
+      return out;
+    } catch (e) {
+      return starter();
+    }
+  }
+
+  function nextWeight() {
+    var max = 0;
+    for (var i = 0; i < spots.length; i++) {
+      if (spots[i].weight > max) max = spots[i].weight;
+    }
+    return max + 1;
+  }
+
+  function render(focusWeightIndex) {
+    var chainEl = document.getElementById("chain");
+    chainEl.innerHTML = "";
+    spots.forEach(function (spot, index) {
+      var card = document.createElement("div");
+      card.className = "spot";
+
+      var num = document.createElement("div");
+      num.className = "spotnum";
+      num.textContent = "Spot " + (index + 1);
+      card.appendChild(num);
+
+      var wordLabel = document.createElement("label");
+      wordLabel.textContent = "Word";
+      var wordInput = document.createElement("input");
+      wordInput.type = "text";
+      wordInput.value = spot.word;
+      wordInput.setAttribute("aria-label", "Word in spot " + (index + 1));
+      wordInput.addEventListener("input", function () {
+        spot.word = wordInput.value;
+        updateLine();
+      });
+      wordLabel.appendChild(wordInput);
+      card.appendChild(wordLabel);
+
+      var weightLabel = document.createElement("label");
+      weightLabel.textContent = "Weight";
+      var weightInput = document.createElement("input");
+      weightInput.type = "number";
+      weightInput.value = spot.weight;
+      weightInput.setAttribute("aria-label", "Weight in spot " + (index + 1));
+      weightInput.addEventListener("input", function () {
+        spot.weight = Number(weightInput.value) || 0;
+        updateLine();
+      });
+      weightLabel.appendChild(weightInput);
+      card.appendChild(weightLabel);
+
+      var moveRow = document.createElement("div");
+      moveRow.className = "move";
+      var leftBtn = document.createElement("button");
+      leftBtn.type = "button";
+      leftBtn.textContent = "Move left";
+      leftBtn.disabled = index === 0;
+      leftBtn.addEventListener("click", function () { move(index, -1); });
+      var rightBtn = document.createElement("button");
+      rightBtn.type = "button";
+      rightBtn.textContent = "Move right";
+      rightBtn.disabled = index === spots.length - 1;
+      rightBtn.addEventListener("click", function () { move(index, 1); });
+      moveRow.appendChild(leftBtn);
+      moveRow.appendChild(rightBtn);
+      card.appendChild(moveRow);
+
+      var removeBtn = document.createElement("button");
+      removeBtn.type = "button";
+      removeBtn.className = "remove";
+      removeBtn.textContent = "Remove";
+      removeBtn.addEventListener("click", function () {
+        spots.splice(index, 1);
+        render();
+      });
+      card.appendChild(removeBtn);
+
+      chainEl.appendChild(card);
+      if (focusWeightIndex === index) {
+        weightInput.focus();
+        weightInput.select();
+      }
+    });
+    updateLine();
+  }
+
+  function updateLine() {
+    var words = spots.map(function (s) { return s.word; });
+    var weights = spots.map(function (s) { return s.weight; });
+    document.getElementById("counts").textContent =
+      "Words: " + spots.length + "   Weights: " + spots.length;
+    document.getElementById("chainline").textContent =
+      words.join("  ->  ") + (words.length ? "    |    Weights: " + weights.join(", ") : "");
+  }
+
+  function move(index, dir) {
+    var target = index + dir;
+    if (target < 0 || target >= spots.length) return;
+    var tmp = spots[index];
+    spots[index] = spots[target];
+    spots[target] = tmp;
+    render();
+  }
+
+  function addSpot(focusWeight) {
+    spots.push({ word: "", weight: nextWeight() });
+    render(focusWeight ? spots.length - 1 : -1);
+    if (!focusWeight) {
+      var inputs = document.querySelectorAll("#chain .spot input[type=text]");
+      var last = inputs[inputs.length - 1];
+      if (last) last.focus();
+    }
+  }
+
+  document.getElementById("addWord").addEventListener("click", function () { addSpot(false); });
+  document.getElementById("addWeight").addEventListener("click", function () { addSpot(true); });
+
+  document.getElementById("save").addEventListener("click", function () {
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify({
+        words: spots.map(function (s) { return s.word; }),
+        weights: spots.map(function (s) { return s.weight; })
+      }));
+      document.getElementById("savedmsg").textContent = "Saved.";
+    } catch (e) {
+      document.getElementById("savedmsg").textContent = "Could not save in this browser.";
+    }
+  });
+
+  document.getElementById("export").addEventListener("click", function () {
+    var words = spots.map(function (s) { return s.word; });
+    var weights = spots.map(function (s) { return s.weight; });
+    var data = {
+      vocabulary: words,
+      weights: weights,
+      chain_ids: weights,
+      chain_words: words
+    };
+    var blob = new Blob([JSON.stringify(data, null, 1) + "\n"], { type: "application/json" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "lloyd-copy5-vocabulary-weights.json";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  });
+
+  document.getElementById("reset").addEventListener("click", function () {
+    spots = starter();
+    try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+    document.getElementById("savedmsg").textContent = "";
+    render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
