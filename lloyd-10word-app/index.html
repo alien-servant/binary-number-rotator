@@ -27,6 +27,7 @@
   .addword label { display: block; font-size: 15px; margin-bottom: 4px; }
   .addword input { font-size: 16px; padding: 6px; width: 260px; max-width: 100%; }
   #addWordMsg { font-weight: bold; }
+  #comboStatus { font-weight: bold; }
   #vocabList { font-size: 16px; line-height: 1.6; }
 </style>
 </head>
@@ -57,6 +58,14 @@
   <input id="newWord" type="text" placeholder="Type a word">
   <button id="addVocabWord" type="button">Add word to vocabulary</button>
   <p id="addWordMsg"></p>
+</div>
+
+<div class="addword">
+  <h2>Run all combinations</h2>
+  <p>Each press shows one new order. Every word is used once in every order.</p>
+  <button id="runNext" type="button">Run next combination</button>
+  <button id="startOver" type="button">Start combinations over</button>
+  <p id="comboStatus"></p>
 </div>
 
 <p id="counts"></p>
@@ -131,6 +140,7 @@
           out.push({ word: String(words[i]), weight: Number(weights[i]) || 0 });
         }
         spots = out;
+        resetCombinations();
         render();
         if (showMessage) document.getElementById("savedmsg").textContent = "Loaded vocabulary files.";
         return true;
@@ -156,6 +166,78 @@
     return max + 1;
   }
 
+  // --- Run all combinations, one press at a time ---
+  // A combination is a rearrangement of the spots now in the chain:
+  // every word is used exactly once, none is left out, and only the
+  // spots change. The starting order is the chain's order at the
+  // last reset. Rearrangements follow the standard next-rearrangement
+  // (lexicographic) order of the spot positions, so every
+  // rearrangement appears exactly once. Totals use BigInt so they
+  // are exact even for more than 10 boxes.
+  var comboBase = [];
+  var comboPerm = [];
+  var comboPos = 0n;
+  var comboTotal = 1n;
+
+  function factorialBig(n) {
+    var total = 1n;
+    for (var i = 2; i <= n; i++) total *= BigInt(i);
+    return total;
+  }
+
+  function updateComboStatus() {
+    var el = document.getElementById("comboStatus");
+    if (!el) return;
+    var left = comboTotal - comboPos - 1n;
+    var text = "Combination " + (comboPos + 1n).toString() + " of " +
+      comboTotal.toString() + " — " + left.toString() + " left";
+    if (left <= 0n) text += " — all finished";
+    el.textContent = text;
+  }
+
+  function resetCombinations() {
+    comboBase = spots.map(function (s) { return { word: s.word, weight: s.weight }; });
+    comboPerm = [];
+    for (var i = 0; i < spots.length; i++) comboPerm.push(i);
+    comboPos = 0n;
+    comboTotal = factorialBig(spots.length);
+    updateComboStatus();
+  }
+
+  function nextPermutation(a) {
+    var i = a.length - 2;
+    while (i >= 0 && a[i] >= a[i + 1]) i--;
+    if (i < 0) return false;
+    var j = a.length - 1;
+    while (a[j] <= a[i]) j--;
+    var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+    var lo = i + 1, hi = a.length - 1;
+    while (lo < hi) { tmp = a[lo]; a[lo] = a[hi]; a[hi] = tmp; lo++; hi--; }
+    return true;
+  }
+
+  document.getElementById("runNext").addEventListener("click", function () {
+    if (comboPos + 1n >= comboTotal) {
+      updateComboStatus();
+      return;
+    }
+    if (!nextPermutation(comboPerm)) {
+      updateComboStatus();
+      return;
+    }
+    comboPos += 1n;
+    spots = comboPerm.map(function (i) { return comboBase[i]; });
+    render();
+  });
+
+  document.getElementById("startOver").addEventListener("click", function () {
+    spots = comboBase.slice();
+    comboPerm = [];
+    for (var i = 0; i < spots.length; i++) comboPerm.push(i);
+    comboPos = 0n;
+    render();
+  });
+
   function render(focusWeightIndex) {
     var chainEl = document.getElementById("chain");
     chainEl.innerHTML = "";
@@ -176,6 +258,7 @@
       wordInput.setAttribute("aria-label", "Word in spot " + (index + 1));
       wordInput.addEventListener("input", function () {
         spot.word = wordInput.value;
+        resetCombinations();
         updateLine();
       });
       wordLabel.appendChild(wordInput);
@@ -189,6 +272,7 @@
       weightInput.setAttribute("aria-label", "Weight in spot " + (index + 1));
       weightInput.addEventListener("input", function () {
         spot.weight = Number(weightInput.value) || 0;
+        resetCombinations();
         updateLine();
       });
       weightLabel.appendChild(weightInput);
@@ -216,6 +300,7 @@
       removeBtn.textContent = "Remove";
       removeBtn.addEventListener("click", function () {
         spots.splice(index, 1);
+        resetCombinations();
         render();
       });
       card.appendChild(removeBtn);
@@ -245,6 +330,7 @@
       li.textContent = (i + 1) + ". " + s.word + " — weight " + s.weight;
       listEl.appendChild(li);
     });
+    updateComboStatus();
   }
 
   function move(index, dir) {
@@ -253,11 +339,13 @@
     var tmp = spots[index];
     spots[index] = spots[target];
     spots[target] = tmp;
+    resetCombinations();
     render();
   }
 
   function addSpot(focusWeight) {
     spots.push({ word: "", weight: nextWeight() });
+    resetCombinations();
     render(focusWeight ? spots.length - 1 : -1);
     if (!focusWeight) {
       var inputs = document.querySelectorAll("#chain .spot input[type=text]");
@@ -286,6 +374,7 @@
     spots.push({ word: word, weight: nextWeight() });
     box.value = "";
     msg.textContent = "Added: " + word;
+    resetCombinations();
     render();
   });
 
@@ -348,9 +437,11 @@
     spots = starter();
     try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
     document.getElementById("savedmsg").textContent = "";
+    resetCombinations();
     render();
   });
 
+  resetCombinations();
   render();
 })();
 </script>
