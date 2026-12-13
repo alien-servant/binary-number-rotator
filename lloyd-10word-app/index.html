@@ -31,13 +31,16 @@
   <p>This is a <strong>copy</strong>, not live Lloyd. Live Lloyd is not changed by anything here.</p>
   <p>The 10 starter words below can be changed here. Type in a word box to change a word. Type in a weight box to change a weight.</p>
   <p>Each word has one weight. The chain is one straight line. A word and its weight stay together in the same spot when you move the spot.</p>
+  <p>This app reads the copy's vocabulary files (vocab.json and weights.json) in this same folder. Changes you make here are saved in this browser only until you Export. Exported files are what replace the vocabulary files. This page cannot write to GitHub by itself.</p>
 </div>
 
 <div class="controls">
   <button id="addWord" type="button">Add word</button>
   <button id="addWeight" type="button">Add weight</button>
   <button id="save" type="button">Save</button>
+  <button id="loadFiles" type="button">Load vocabulary files</button>
   <button id="export" type="button">Export JSON</button>
+  <button id="exportVocab" type="button">Export vocab.json and weights.json</button>
   <button id="reset" type="button">Reset</button>
   <span id="savedmsg"></span>
 </div>
@@ -78,6 +81,53 @@
     } catch (e) {
       return starter();
     }
+  }
+
+  function hasSaved() {
+    try {
+      var raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return false;
+      var data = JSON.parse(raw);
+      return !!(data && Array.isArray(data.words) && Array.isArray(data.weights) &&
+        data.words.length === data.weights.length);
+    } catch (e) {
+      return false;
+    }
+  }
+
+  // Read vocab.json and weights.json from the same folder as this page.
+  // Returns true when both loaded and match in count; false on any failure.
+  function loadVocabularyFiles(showMessage) {
+    return fetch("vocab.json").then(function (res) {
+      if (!res.ok) throw new Error("vocab.json not found");
+      return res.json();
+    }).then(function (words) {
+      return fetch("weights.json").then(function (res) {
+        if (!res.ok) throw new Error("weights.json not found");
+        return res.json();
+      }).then(function (weights) {
+        if (!Array.isArray(words) || !Array.isArray(weights)) throw new Error("bad files");
+        if (words.length !== weights.length) throw new Error("count mismatch");
+        var out = [];
+        for (var i = 0; i < words.length; i++) {
+          out.push({ word: String(words[i]), weight: Number(weights[i]) || 0 });
+        }
+        spots = out;
+        render();
+        if (showMessage) document.getElementById("savedmsg").textContent = "Loaded vocabulary files.";
+        return true;
+      });
+    }).catch(function () {
+      if (showMessage) document.getElementById("savedmsg").textContent = "Could not load vocabulary files.";
+      return false;
+    });
+  }
+
+  // On load: a version the user Saved in this browser wins. Otherwise
+  // try the vocabulary files first; only if that fails, keep the
+  // baked-in starters already on screen.
+  if (!hasSaved()) {
+    loadVocabularyFiles(false);
   }
 
   function nextWeight() {
@@ -204,7 +254,36 @@
     }
   });
 
+  function downloadFile(filename, text) {
+    var blob = new Blob([text], { type: "application/json" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  }
+
+  function exportVocabAndWeights() {
+    var words = spots.map(function (s) { return s.word; });
+    var weights = spots.map(function (s) { return s.weight; });
+    // Two separate files in the copy's own format, so the downloaded
+    // files can replace vocab.json and weights.json exactly.
+    downloadFile("vocab.json", JSON.stringify(words, null, 1) + "\n");
+    setTimeout(function () {
+      downloadFile("weights.json", JSON.stringify(weights, null, 1) + "\n");
+    }, 250);
+  }
+
+  document.getElementById("loadFiles").addEventListener("click", function () {
+    loadVocabularyFiles(true);
+  });
+
+  document.getElementById("exportVocab").addEventListener("click", exportVocabAndWeights);
+
   document.getElementById("export").addEventListener("click", function () {
+    exportVocabAndWeights();
     var words = spots.map(function (s) { return s.word; });
     var weights = spots.map(function (s) { return s.weight; });
     var data = {
@@ -213,14 +292,9 @@
       chain_ids: weights,
       chain_words: words
     };
-    var blob = new Blob([JSON.stringify(data, null, 1) + "\n"], { type: "application/json" });
-    var a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = "lloyd-copy5-vocabulary-weights.json";
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    setTimeout(function () {
+      downloadFile("lloyd-copy5-vocabulary-weights.json", JSON.stringify(data, null, 1) + "\n");
+    }, 500);
   });
 
   document.getElementById("reset").addEventListener("click", function () {
