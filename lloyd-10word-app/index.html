@@ -23,6 +23,11 @@
   #chainline { font-size: 18px; word-break: break-word; max-width: 900px; }
   #counts { font-weight: bold; }
   #savedmsg { color: #0a6a0a; font-weight: bold; }
+  .addword { border: 2px solid #111; padding: 10px; max-width: 760px; margin: 16px 0; }
+  .addword label { display: block; font-size: 15px; margin-bottom: 4px; }
+  .addword input { font-size: 16px; padding: 6px; width: 260px; max-width: 100%; }
+  #addWordMsg { font-weight: bold; }
+  #vocabList { font-size: 16px; line-height: 1.6; }
 </style>
 </head>
 <body>
@@ -32,6 +37,7 @@
   <p>The 10 starter words below can be changed here. Type in a word box to change a word. Type in a weight box to change a weight.</p>
   <p>Each word has one weight. The chain is one straight line. A word and its weight stay together in the same spot when you move the spot.</p>
   <p>This app reads the copy's vocabulary files (vocab.json and weights.json) in this same folder. Changes you make here are saved in this browser only until you Export. Exported files are what replace the vocabulary files. This page cannot write to GitHub by itself.</p>
+  <p>Adding a word here adds it to the vocabulary in this browser. Export the vocab.json and weights.json files to make it permanent in the copy's vocabulary files (the page cannot write to GitHub by itself).</p>
 </div>
 
 <div class="controls">
@@ -45,10 +51,22 @@
   <span id="savedmsg"></span>
 </div>
 
+<div class="addword">
+  <h2>Add a word to the vocabulary</h2>
+  <label for="newWord">New word</label>
+  <input id="newWord" type="text" placeholder="Type a word">
+  <button id="addVocabWord" type="button">Add word to vocabulary</button>
+  <p id="addWordMsg"></p>
+</div>
+
 <p id="counts"></p>
 <div id="chain"></div>
 <p>Chain:</p>
 <p id="chainline"></p>
+
+<h2>Vocabulary</h2>
+<p id="vocabCount"></p>
+<ol id="vocabList"></ol>
 
 <script>
 (function () {
@@ -218,6 +236,15 @@
       "Words: " + spots.length + "   Weights: " + spots.length;
     document.getElementById("chainline").textContent =
       words.join("  ->  ") + (words.length ? "    |    Weights: " + weights.join(", ") : "");
+    document.getElementById("vocabCount").textContent =
+      "Vocabulary: " + spots.length + " words";
+    var listEl = document.getElementById("vocabList");
+    listEl.innerHTML = "";
+    spots.forEach(function (s, i) {
+      var li = document.createElement("li");
+      li.textContent = (i + 1) + ". " + s.word + " — weight " + s.weight;
+      listEl.appendChild(li);
+    });
   }
 
   function move(index, dir) {
@@ -241,6 +268,26 @@
 
   document.getElementById("addWord").addEventListener("click", function () { addSpot(false); });
   document.getElementById("addWeight").addEventListener("click", function () { addSpot(true); });
+
+  document.getElementById("addVocabWord").addEventListener("click", function () {
+    var box = document.getElementById("newWord");
+    var msg = document.getElementById("addWordMsg");
+    var word = box.value.trim().toLowerCase();
+    if (!word) {
+      msg.textContent = "Type a word first.";
+      return;
+    }
+    for (var i = 0; i < spots.length; i++) {
+      if (String(spots[i].word).trim().toLowerCase() === word) {
+        msg.textContent = "That word is already in the vocabulary.";
+        return;
+      }
+    }
+    spots.push({ word: word, weight: nextWeight() });
+    box.value = "";
+    msg.textContent = "Added: " + word;
+    render();
+  });
 
   document.getElementById("save").addEventListener("click", function () {
     try {
