@@ -4,85 +4,81 @@
   "centers": [
     {
       "center": 1,
-      "block_index": 104400,
+      "block_index": 104760,
       "position": 250000,
-      "completed_blocks": 8700
+      "completed_blocks": 8730
     },
     {
       "center": 2,
-      "block_index": 104401,
+      "block_index": 104761,
       "position": 250000,
-      "completed_blocks": 8700
+      "completed_blocks": 8730
     },
     {
       "center": 3,
-      "block_index": 104402,
+      "block_index": 104762,
       "position": 250000,
-      "completed_blocks": 8700
+      "completed_blocks": 8730
     },
     {
       "center": 4,
-      "block_index": 104403,
+      "block_index": 104763,
       "position": 250000,
-      "completed_blocks": 8700
+      "completed_blocks": 8730
     },
     {
       "center": 5,
-      "block_index": 104404,
+      "block_index": 104764,
       "position": 250000,
-      "completed_blocks": 8700
+      "completed_blocks": 8730
     },
     {
       "center": 6,
-      "block_index": 104405,
+      "block_index": 104765,
       "position": 250000,
-      "completed_blocks": 8700
+      "completed_blocks": 8730
     },
     {
       "center": 7,
-      "block_index": 104406,
+      "block_index": 104766,
       "position": 250000,
-      "completed_blocks": 8700
+      "completed_blocks": 8730
     },
     {
       "center": 8,
-      "block_index": 104407,
+      "block_index": 104767,
       "position": 250000,
-      "completed_blocks": 8700
+      "completed_blocks": 8730
     },
     {
       "center": 9,
-      "block_index": 104408,
+      "block_index": 104768,
       "position": 250000,
-      "completed_blocks": 8700
+      "completed_blocks": 8730
     },
     {
       "center": 10,
-      "block_index": 104409,
+      "block_index": 104769,
       "position": 250000,
-      "completed_blocks": 8700
+      "completed_blocks": 8730
     },
     {
       "center": 11,
-      "block_index": 104410,
+      "block_index": 104770,
       "position": 250000,
-      "completed_blocks": 8700
+      "completed_blocks": 8730
     },
     {
       "center": 12,
-      "block_index": 104411,
+      "block_index": 104771,
       "position": 250000,
-      "completed_blocks": 8700
+      "completed_blocks": 8730
     }
   ],
-  "combined_covered": 1044003000000,
-  "run_count": 291,
-  "last_advance_utc": "2026-12-29T22:21:26.311340Z",
+  "combined_covered": 1047603000000,
+  "run_count": 292,
+  "last_advance_utc": "2026-12-30T02:47:49.111149Z",
   "history": [
-    {
-      "utc": "2026-12-26T23:41:25.234261Z",
-      "combined": 1004403000000
-    },
     {
       "utc": "2026-12-27T02:51:19.969989Z",
       "combined": 1008003000000
@@ -126,6 +122,10 @@
     {
       "utc": "2026-12-29T22:21:26.311340Z",
       "combined": 1044003000000
+    },
+    {
+      "utc": "2026-12-30T02:47:49.111149Z",
+      "combined": 1047603000000
     }
   ]
 }
